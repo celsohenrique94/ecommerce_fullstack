@@ -19,7 +19,6 @@
   }
 }
 
-/* ===== Cartão e títulos ===== */
 .painelCartaoCarrinho {
   margin-bottom: 24px;
   box-shadow: var(--sombraCartao);
@@ -203,4 +202,48 @@
 .botaoLink {
   margin-top: 20px;
   text-decoration: none;
+}
+
+.skeletonTituloCarrinho {
+  margin-bottom: 20px;
+  width: 40%;
+  height: 24px;
+}
+
+.skeletonInformacaoItem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skeletonNomeItem {
+  width: 60%;
+  height: 14px;
+}
+
+.skeletonPrecoUnitario {
+  width: 30%;
+  height: 12px;
+}
+
+.skeletonQuantidade {
+  border-radius: 8px;
+  width: 100px;
+  height: 36px;
+}
+
+.skeletonPrecoItem {
+  width: 90px;
+  height: 18px;
+}
+
+.skeletonResumo {
+  margin-bottom: 20px;
+  height: 80px;
+}
+
+.skeletonBotaoCheckout {
+  border-radius: 10px;
+  height: 50px;
 }

@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model categoria {
+  id      Int       @id @default(autoincrement()) @db.SmallInt
+  nome    String    @unique(map: "uq_categoria_nome") @db.VarChar(50)
+  slug    String    @unique(map: "uq_categoria_slug") @db.VarChar(50)
+  url_banner String?
+  produto produto[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model itens_pedido {
+  pedido_id     Int
+  produto_id    Int
+  quantidade    Int    @db.SmallInt
+  preco_unidade Int
+  pedido        pedido @relation(fields: [pedido_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_itens_pedido_pedido")
+
+  @@id([pedido_id, produto_id], map: "pk_itens_pedido")
+  @@index([produto_id], map: "idx_itens_pedido_produto_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pedido {
+  id               Int            @id @default(autoincrement())
+  status           status_pedido  @default(PENDENTE)
+  total_centavos   Int
+  stripe_sessao_id String         @unique(map: "uq_pedido_stripe_sessao_id")
+  usuario_id       Int
+  criado_em        DateTime       @default(now()) @db.Timestamptz(6)
+  itens_pedido     itens_pedido[]
+  usuario          usuario        @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pedido_usuario")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model produto {
+  id             Int       @id @default(autoincrement())
+  nome           String    @db.VarChar(100)
+  slug           String    @unique(map: "uq_produto_slug") @db.VarChar(100)
+  descricao      String
+  detalhes       Json      @default("{}")
+  preco_centavos Int
+  estoque        Int       @default(0) @db.SmallInt
+  url_imagem     String
+  categoria_id   Int       @db.SmallInt
+  ativo          Boolean   @default(true)
+  criado_em      DateTime  @default(now()) @db.Timestamptz(6)
+  categoria      categoria @relation(fields: [categoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_produto_categoria")
+
+  @@index([categoria_id], map: "idx_produto_categoria_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model usuario {
+  id        Int      @id @default(autoincrement())
+  clerk_id  String   @unique(map: "uq_usuario_clerk_id")
+  email     String   @unique(map: "uq_usuario_email") @db.VarChar(100)
+  nome      String   @db.VarChar(100)
+  admin     Boolean  @default(false)
+  criado_em DateTime @default(now()) @db.Timestamptz(6)
+  pedido    pedido[]
+}
+
+enum status_pedido {
+  PENDENTE
+  PAGO
+  CANCELADO
+}

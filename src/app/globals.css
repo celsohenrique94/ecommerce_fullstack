@@ -139,3 +139,13 @@ body {
   font-size: 14px;
   text-align: center;
 }
+
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

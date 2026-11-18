@@ -57,6 +57,27 @@
   padding: 10px 10px 0 10px;
 }
 
+.bannerCategoria img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.bannerCategoria:hover {
+  transform: translateY(-6px);
+}
+
 .bannerProdutosLink {
   padding: 10px;
+}
+
+.skeleton {
+  animation: pulsar 1.5s ease-in-out infinite;
+  border-radius: 8px;
+  background: #e5e7eb;
+}
+
+.skeletonBannerCategoria {
+  aspect-ratio: 7 / 9;
+  width: 100%;
 }

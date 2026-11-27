@@ -1,0 +1,212 @@
+"use server"
+
+import { auth } from "@clerk/nextjs/server";
+import { createHash } from "crypto";
+import { updateTag } from "next/cache";
+
+import { prisma } from "@/lib/prisma";
+import { stripe } from "@/lib/stripe";
+
+interface ItemDoCarrinho {
+    id: number;
+    quantidade: number;
+}
+
+type ResultadoDoPedido =
+    | { url: string }
+    | {
+          erro: "NAO_AUTENTICADO" | "PRODUTO_INDISPONIVEL" | "ESTOQUE" | "GENERICO";
+          produto?: string;
+      };
+
+// Usado para desfazer a transação quando falta estoque
+class SemEstoqueError extends Error {
+    constructor(public nomeDoProduto: string) {
+        super("Estoque insuficiente");
+    }
+}
+
+export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<ResultadoDoPedido> {
+    
+    const { userId: idDoUsuarioNoClerk } = await auth();
+    if (!idDoUsuarioNoClerk) return { erro: "NAO_AUTENTICADO" };
+
+    const usuarioDoBanco = await prisma.usuario.findUnique({
+        where: { clerk_id: idDoUsuarioNoClerk },
+        select: { id: true },
+    });
+    if (!usuarioDoBanco) return { erro: "GENERICO" };
+
+    if (itensDoCarrinho.length === 0) return { erro: "GENERICO" };
+
+    const itensOrdenadosPorId = [...itensDoCarrinho].sort(
+        (itemA, itemB) => itemA.id - itemB.id
+    );
+
+    const produtosDoBanco = await prisma.produto.findMany({
+        where: {
+            id: { in: itensOrdenadosPorId.map((itemDoCarrinho) => itemDoCarrinho.id) },
+            ativo: true,
+        },
+        select: { id: true, nome: true, preco_centavos: true, estoque: true },
+    });
+
+    if (produtosDoBanco.length !== itensOrdenadosPorId.length) {
+        return { erro: "PRODUTO_INDISPONIVEL" };
+    }
+
+    const buscarProdutoDoItem = (itemDoCarrinho: ItemDoCarrinho) =>
+        produtosDoBanco.find((produto) => produto.id === itemDoCarrinho.id)!;
+
+    for (const itemDoCarrinho of itensOrdenadosPorId) {
+        const produto = buscarProdutoDoItem(itemDoCarrinho);
+        if (produto.estoque < itemDoCarrinho.quantidade) {
+            return { erro: "ESTOQUE", produto: produto.nome };
+        }
+    }
+
+    const totalEmCentavos = itensOrdenadosPorId.reduce((somaAcumulada, itemDoCarrinho) => {
+        const produto = buscarProdutoDoItem(itemDoCarrinho);
+        return somaAcumulada + produto.preco_centavos * itemDoCarrinho.quantidade;
+    }, 0);
+
+    // Reaproveita pedido pendente idêntico, se a sessão do Stripe ainda estiver aberta
+    const assinaturaDoCarrinho = itensOrdenadosPorId
+        .map((itemDoCarrinho) => `${itemDoCarrinho.id}x${itemDoCarrinho.quantidade}`)
+        .join(",");
+
+    const pedidosPendentesDoUsuario = await prisma.pedido.findMany({
+        where: {
+            usuario_id: usuarioDoBanco.id,
+            status: "PENDENTE",
+            total_centavos: totalEmCentavos,
+        },
+        include: { itens_pedido: true },
+        orderBy: { id: "desc" },
+        take: 5,
+    });
+
+    for (const pedidoPendente of pedidosPendentesDoUsuario) {
+        const assinaturaDoPedidoPendente = [...pedidoPendente.itens_pedido]
+            .sort((itemA, itemB) => itemA.produto_id - itemB.produto_id)
+            .map((itemDoPedido) => `${itemDoPedido.produto_id}x${itemDoPedido.quantidade}`)
+            .join(",");
+
+        if (assinaturaDoPedidoPendente !== assinaturaDoCarrinho) continue;
+
+        const sessaoJaExistente = await stripe.checkout.sessions.retrieve(
+            pedidoPendente.stripe_sessao_id
+        );
+
+        if (sessaoJaExistente.status === "open" && sessaoJaExistente.url) {
+            return { url: sessaoJaExistente.url };
+        }
+    }
+
+    // Chave de idempotência: evita criar duas sessões para o mesmo clique duplicado
+    const ultimoPedidoDoUsuario = await prisma.pedido.findFirst({
+        where: { usuario_id: usuarioDoBanco.id },
+        orderBy: { id: "desc" },
+        select: { id: true },
+    });
+
+    const chaveDeIdempotencia = createHash("sha256")
+        .update(
+            [
+                usuarioDoBanco.id,
+                ultimoPedidoDoUsuario?.id ?? 0,
+                totalEmCentavos,
+                assinaturaDoCarrinho,
+            ].join("|")
+        )
+        .digest("hex");
+
+    const MINUTOS_PARA_EXPIRAR_SESSAO = 31; // O Stripe exige no mínimo 30
+    const sessaoDeCheckout = await stripe.checkout.sessions.create(
+        {
+            mode: "payment",
+            expires_at: Math.floor(Date.now() / 1000) + MINUTOS_PARA_EXPIRAR_SESSAO * 60,
+            line_items: itensOrdenadosPorId.map((itemDoCarrinho) => {
+                const produto = buscarProdutoDoItem(itemDoCarrinho);
+                return {
+                    quantity: itemDoCarrinho.quantidade,
+                    price_data: {
+                        currency: "brl",
+                        unit_amount: produto.preco_centavos,
+                        product_data: { name: produto.nome },
+                    },
+                };
+            }),
+            success_url: `${process.env.NEXT_PUBLIC_URL}/pagamento-finalizado?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${process.env.NEXT_PUBLIC_URL}/carrinho`,
+        },
+        { idempotencyKey: chaveDeIdempotencia }
+    );
+
+    const urlDePagamento = sessaoDeCheckout.url;
+    if (!urlDePagamento) return { erro: "GENERICO" };
+
+    try {
+        await prisma.$transaction(async (transacao) => {
+            for (const itemDoCarrinho of itensOrdenadosPorId) {
+                // Verifica e baixa o estoque em uma única operação atômica
+                const resultadoDaBaixa = await transacao.produto.updateMany({
+                    where: {
+                        id: itemDoCarrinho.id,
+                        estoque: { gte: itemDoCarrinho.quantidade },
+                    },
+                    data: { estoque: { decrement: itemDoCarrinho.quantidade } },
+                });
+
+                if (resultadoDaBaixa.count === 0) {
+                    throw new SemEstoqueError(buscarProdutoDoItem(itemDoCarrinho).nome);
+                }
+            }
+
+            await transacao.pedido.create({
+                data: {
+                    usuario_id: usuarioDoBanco.id,
+                    total_centavos: totalEmCentavos,
+                    stripe_sessao_id: sessaoDeCheckout.id,
+                    itens_pedido: {
+                        create: itensOrdenadosPorId.map((itemDoCarrinho) => ({
+                            produto_id: itemDoCarrinho.id,
+                            quantidade: itemDoCarrinho.quantidade,
+                            preco_unidade: buscarProdutoDoItem(itemDoCarrinho).preco_centavos,
+                        })),
+                    },
+                },
+            });
+        });
+    } catch (erroAoReservarEstoque) {
+        const codigoDoErroPrisma = (erroAoReservarEstoque as { code?: string }).code;
+
+        // P2002: outro clique já gravou o pedido desta sessão (a transação foi desfeita,
+        // então o estoque não foi baixado duas vezes)
+        if (codigoDoErroPrisma === "P2002") {
+            return { url: urlDePagamento };
+        }
+
+        // Se existe pedido para esta sessão, ela é legítima e não pode ser expirada
+        const pedidoDessaSessao = await prisma.pedido.findUnique({
+            where: { stripe_sessao_id: sessaoDeCheckout.id },
+            select: { id: true },
+        });
+        if (pedidoDessaSessao) {
+            return { url: urlDePagamento };
+        }
+
+        await stripe.checkout.sessions.expire(sessaoDeCheckout.id);
+
+        if (erroAoReservarEstoque instanceof SemEstoqueError) {
+            return { erro: "ESTOQUE", produto: erroAoReservarEstoque.nomeDoProduto };
+        }
+
+        throw erroAoReservarEstoque;
+    }
+
+    updateTag("produtos");
+    updateTag("produto");
+
+    return { url: urlDePagamento };
+}

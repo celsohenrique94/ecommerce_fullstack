@@ -1,15 +1,15 @@
 export function SkeletonProduto() {
     return (
         <main className="paginaProdutoEspecifico" aria-busy="true" aria-label="Carregando produto">
-            <div className="produtoGrid">
-                <div className="produtoImagemPrincipal">
+            <div className="produtoEspecificoGrid">
+                <div className="produtoEspecificoImagemPrincipal">
                     <div className="skeleton skeletonImagemProduto" />
                 </div>
 
-                <section className="produtoInfo">
+                <section className="produtoEspecificoInformacoes">
                     <div className="skeleton skeletonTitulo" />
 
-                    <div className="produtoPreco">
+                    <div className="produtoEspecificoInformacoesPreco">
                         <div className="skeleton skeletonPreco" />
                         <div className="skeleton skeletonLinha skeletonLinhaCurta" />
                     </div>
@@ -19,12 +19,12 @@ export function SkeletonProduto() {
                 </section>
             </div>
 
-            <div className="painelCartaoProdutoEspecifico produtoDescricao">
-                <h2 className="secaoTituloProdutoEspecifico">Descrição do produto</h2>
+            <div className="produtoEspecificoPainelInformacoes produtoEspecificoDescricao">
+                <h2 className="produtoEspecificoTituloDescricao">Descrição do produto</h2>
                 <div className="skeleton skeletonLinha" />
                 <div className="skeleton skeletonLinha" />
                 <div className="skeleton skeletonLinha skeletonLinhaCurta" />
-                <ul className="produtoEspecificacoes">
+                <ul className="produtoEspecificoEspecificacoes">
                     {Array.from({ length: 4 }).map((_, indice) => (
                         <li key={indice}>
                             <div className="skeleton skeletonLinha" />

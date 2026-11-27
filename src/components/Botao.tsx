@@ -2,16 +2,18 @@ type BotaoProps = {
     className: string;
     label?: string;
     onClick: () => void;
+    disabled?: boolean;
     conteudo: React.ReactNode;
 }
 
-export function Botao({ className, label, onClick, conteudo }: BotaoProps) {
+export function Botao({ className, label, onClick, disabled, conteudo }: BotaoProps) {
     return (
         <button
             type="button"
             aria-label={label}
             className={className}
-            onClick={onClick}>
+            onClick={onClick}
+            disabled={disabled}>
             {conteudo}
         </button>
     );

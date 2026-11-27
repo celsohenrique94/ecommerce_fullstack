@@ -3,10 +3,10 @@ import { Suspense } from 'react'
 import { buscarCategorias } from '@/lib/dados/categoria'
 import { buscarProdutos } from '@/lib/dados/produto'
 
-import { CatalogoProduto } from './CatalogoProduto'
-import { SkeletonCatalogoProduto } from './SkeletonCatalogoProduto'
+import { CatalogoProduto } from './_components/CatalogoProduto'
+import { SkeletonCatalogoProduto } from './_components/SkeletonCatalogoProduto'
 
-import './produto.css'
+import './_style/produto.css'
 
 async function ListaProdutosCategoria( {searchParams}: {searchParams: Promise<{categoria?: string}>} ) {
 

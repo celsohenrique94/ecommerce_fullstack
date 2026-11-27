@@ -1,23 +1,25 @@
-import Link from 'next/link';
+import Link from "next/link";
 
-import './recuperar-senha.css';
+import { ColetarEmail } from "./_components/ColetarEmail";
+
+import "./_style/recuperar-senha.css";
 
 export default function RecuperarSenha() {
     return (
-        <div>
-            <main className="paginaRecuperarSenha">
-                <form action="">
-                    <h1 className="tituloRecuperarSenha">Recuperar senha</h1>
-                    <div className="formularioRecuperarSenha">
-                        <label htmlFor="email">Digite seu email</label>
-                        <input type="text" id="email" />
-                    </div>
-                    <div className="botoesRecuperarSenha">
-                        <Link className="botaoEnviar" href="#">Confirmar</Link>
-                        <Link className="botaoSecundario" href="/login">Voltar</Link>
-                    </div>
-                </form>
-            </main>
-        </div>
+        <main className="paginaRecuperarSenha">
+            <section className="blocoRecuperarSenha" aria-labelledby="tituloRecuperarSenha">
+                <h1 id="tituloRecuperarSenha" className="tituloRecuperarSenha">Recuperar senha</h1>
+                <p className="descricaoRecuperarSenha">
+                    Digite o e-mail da sua conta e enviaremos as instruções para criar uma nova senha.
+                </p>
+                <ColetarEmail/>
+                <p className="rodapeRecuperarSenha">
+                    Lembrou a senha?{' '}
+                    <Link className="linkVoltarLogin" href="/login">
+                        Voltar para o login
+                    </Link>
+                </p>
+            </section>
+        </main>
     );
 }

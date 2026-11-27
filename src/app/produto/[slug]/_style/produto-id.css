@@ -7,7 +7,7 @@
   max-width: 1200px;
 }
 
-.produtoGrid {
+.produtoEspecificoGrid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 30px;
@@ -15,12 +15,12 @@
 }
 
 @media (min-width: 900px) {
-  .produtoGrid {
+  .produtoEspecificoGrid {
     grid-template-columns: 1fr 1fr;
   }
 }
 
-.produtoImagemPrincipal {
+.produtoEspecificoImagemPrincipal {
   position: relative;
   margin-top: 6px;
   border: 1px solid #b2b5b9;
@@ -29,80 +29,80 @@
   overflow: hidden;
 }
 
-.produtoImagemPrincipal img {
+.produtoEspecificoImagemPrincipal img {
   display: block;
   width: auto;
   height: auto;
   max-width: 100%;
 }
 
-.produtoInfo {
+.produtoEspecificoInformacoes {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.produtoNome {
+.produtoEspecificoNome {
   color: #0f172a;
   font-weight: 700;
   font-size: 1.6rem;
 }
 
-.produtoPreco {
+.produtoEspecificoInformacoesPreco {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.precoAtual {
+.produtoEspecificoPrecoAtual {
   color: #0284c7;
   font-weight: 700;
   font-size: 2rem;
 }
 
-.textoPedidoProdutoEspecifico {
+.produtoEspecificoTextoParcelas {
   color: var(--corTextoSuave);
   font-weight: 400;
   font-size: 0.8rem;
 }
 
-.painelInteracaoProduto {
+.produtoEspecificoPainelInteracao {
   display: flex;
   flex-direction: column;
   gap: 30px;
 }
 
-.produtoCompra {
+.produtoEspecificoInformacoesQuantidade {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.controleQuantidade {
+.produtoEspecificoQuantidade {
   margin-top: 5px;
 }
 
-.botaoQuantidade {
+.produtoEspecificoBotaoQuantidade {
   border-radius: 4px;
   padding: 5px;
 }
 
-.valorQuantidade {
+.produtoEspecificoValorQuantidade {
   padding: 10px;
 }
 
-.avisoEstoque {
+.produtoEspecificoEstoqueDisponivel {
   color: #b45309;
   font-size: 0.8rem;
 }
 
-.produtoBotoes {
+.produtoEspecificoBotoes {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.botaoAdicionarCarrinho {
+.produtoEspecificoBotaoAdicionarCarrinho {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -121,11 +121,11 @@
   font-family: inherit;
 }
 
-.botaoAdicionarCarrinho:hover {
+.produtoEspecificoBotaoAdicionarCarrinho:hover {
   background-color: #1ecc4a;
 }
 
-.botaoContorno {
+.produtoEspecificoBotaoCheckout {
   transition:
     background-color 0.3s,
     color 0.3s;
@@ -140,23 +140,12 @@
   font-family: inherit;
 }
 
-.botaoContorno:hover {
+.produtoEspecificoBotaoCheckout:hover {
   background-color: #0284c7;
   color: #fff;
 }
 
-.produtoSelos {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid #b2b5b9;
-  padding-top: 16px;
-  color: #64748b;
-  font-size: 0.85rem;
-  list-style: none;
-}
-
-.painelCartaoProdutoEspecifico {
+.produtoEspecificoPainelInformacoes {
   margin-bottom: 24px;
   box-shadow: var(--sombraCartao);
   border: var(--bordaPadrao);
@@ -165,7 +154,7 @@
   padding: 24px;
 }
 
-.secaoTituloProdutoEspecifico {
+.produtoEspecificoTituloDescricao {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -177,13 +166,13 @@
   font-size: 1.1rem;
 }
 
-.produtoDescricao p {
+.produtoEspecificoDescricao p {
   margin-bottom: 16px;
   color: #1e293b;
   line-height: 1.6;
 }
 
-.produtoEspecificacoes {
+.produtoEspecificoEspecificacoes {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -231,6 +220,6 @@
   height: 52px;
 }
 
-.produtoDescricao > .skeletonLinha {
+.produtoEspecificoDescricao > .skeletonLinha {
   margin-bottom: 10px;
 }

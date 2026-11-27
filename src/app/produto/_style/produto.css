@@ -2,13 +2,13 @@
   padding-top: 20px;
 }
 
-.paginaProduto .blocoConteudo {
+.blocoConteudoPaginaProduto {
   display: flex;
   gap: 20px;
   padding: 0 20px 20px 20px;
 }
 
-.menuLateral {
+.menuLateralPaginaProduto {
   flex-shrink: 0;
   box-shadow: var(--sombraMenu);
   background-color: var(--corCabecalho);
@@ -16,7 +16,7 @@
   width: 250px;
 }
 
-.tituloMenu {
+.tituloMenuLateralPaginaProduto {
   margin-bottom: 20px;
   border-bottom: var(--bordaMenu);
   padding-bottom: 5px;
@@ -24,7 +24,7 @@
   text-align: center;
 }
 
-.secaoMenu {
+.secaoMenuLateralPaginaProduto {
   margin-bottom: 15px;
   padding: 6px 10px;
   color: var(--corItemMenu);
@@ -32,19 +32,19 @@
   font-size: 1.1em;
 }
 
-.listaItensMenu {
+.listaItensMenuLateralPaginaProduto {
   margin-bottom: 20px;
   border-bottom: var(--bordaMenu);
   line-height: 2.2;
   list-style: none;
 }
 
-.listaItensMenu li {
+.listaItensMenuLateralPaginaProduto li {
   margin-bottom: 4px;
 }
 
-.itemMenu,
-.itemMenuAtivo {
+.itemMenuLateralPaginaProduto,
+.itemMenuLateralPaginaProdutoAtivo {
   display: block;
   transition:
     background 0.2s,
@@ -61,17 +61,17 @@
   text-decoration: none;
 }
 
-.itemMenu {
+.itemMenuLateralPaginaProduto {
   background: transparent;
   color: var(--corItemMenu);
 }
 
-.itemMenu:hover {
+.itemMenuLateralPaginaProduto:hover {
   background-color: var(--corItemMenu);
   color: white;
 }
 
-.itemMenuAtivo {
+.itemMenuLateralPaginaProdutoAtivo {
   background-color: var(--corBotaoDestaque);
   color: white;
 }
@@ -79,10 +79,11 @@
 .paginaProduto .vitrineProdutos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  grid-auto-rows: 300px;
+  grid-auto-rows: 340px;
   flex-grow: 1;
   gap: 20px;
   padding: 20px;
+  min-width: 0;
 }
 
 .paginaProduto .cardProduto {
@@ -106,12 +107,13 @@
   overflow: hidden;
 }
 
-.imagemProduto image {
+.imagemProduto img {
   border-radius: 4px;
   background-color: white;
   width: 100%;
-  height: 140px;
-  object-fit: contain;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
 }
 
 .imagemProduto .descricaoProduto {
@@ -187,4 +189,23 @@
 .skeletonBotao {
   width: 100%;
   height: 40px;
+}
+
+.linkCardProduto {
+  color: inherit;
+  text-decoration: none;
+}
+
+.adicionarProdutoCarrinho .botaoComprarCard {
+  cursor: pointer;
+  border: 1px solid black;
+  background-color: white;
+  padding: 3px;
+  width: 100%;
+  font-family: inherit;
+}
+
+.adicionarProdutoCarrinho .botaoComprarCard:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

@@ -175,3 +175,41 @@
     flex-direction: column;
   }
 }
+
+.statusPago {
+  background-color: white;
+  color: #166534;
+}
+
+.statusCancelado {
+  background-color: white;
+  color: #991b1b;
+}
+
+.pedidoAcoesColuna {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.pedidoAcoes .botaoPrimario:disabled,
+.pedidoAcoes .botaoSecundario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.erroPedido {
+  color: #b91c1c;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .pedidoAcoesColuna {
+    align-items: stretch;
+  }
+  .erroPedido {
+    text-align: left;
+  }
+}

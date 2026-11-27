@@ -1,50 +1,64 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-type Item = {
+interface ItemDoCarrinho {
     id: number;
     quantidade: number;
-}
+};
 
-type EstadoCarrinho = {
-    itens: Item[];
+interface EstadoDoCarrinho {
+    itens: ItemDoCarrinho[];
     adicionarItem: (id: number, quantidade?: number) => void;
-    aumentar: (id: number) => void;
-    diminuir: (id: number) => void;
+    aumentarQuantidade: (id: number) => void;
+    diminuirQuantidade: (id: number) => void;
     removerItemCarrinho: (id: number) => void;
-}
+};
 
-export const usarCarrinho = create<EstadoCarrinho>()(
+export const usarCarrinho = create<EstadoDoCarrinho>()(
     persist(
         (set) => ({
             itens: [],
+
             adicionarItem: (id, quantidade = 1) =>
-                set((estado) => {
-                    const verificarProdutoCarrinho = estado.itens.some((item) => item.id === id);
-                    if (verificarProdutoCarrinho) return estado;
-                    return { itens: [...estado.itens, { id, quantidade: quantidade }] }
+                set((estadoAtualDoCarrinho) => {
+                    const produtoJaEstaNoCarrinho = estadoAtualDoCarrinho.itens.some(
+                        (itemDoCarrinho) => itemDoCarrinho.id === id
+                    );
+
+                    if (produtoJaEstaNoCarrinho) return estadoAtualDoCarrinho;
+
+                    return {
+                        itens: [...estadoAtualDoCarrinho.itens, { id, quantidade }],
+                    };
                 }),
-            aumentar: (id) =>
-                set((estado) => ({
-                    itens: estado.itens.map((item) =>
-                        item.id === id ? { ...item, quantidade: item.quantidade + 1 } : item
+
+            aumentarQuantidade: (id) =>
+                set((estadoAtualDoCarrinho) => ({
+                    itens: estadoAtualDoCarrinho.itens.map((itemDoCarrinho) =>
+                        itemDoCarrinho.id === id
+                            ? { ...itemDoCarrinho, quantidade: itemDoCarrinho.quantidade + 1 }
+                            : itemDoCarrinho
                     ),
                 })),
-            diminuir: (id) =>
-                set((estado) => ({
-                    itens: estado.itens.map((item) =>
-                        item.id === id && item.quantidade > 1
-                            ? { ...item, quantidade: item.quantidade - 1 }
-                            : item
+
+            diminuirQuantidade: (id) =>
+                set((estadoAtualDoCarrinho) => ({
+                    itens: estadoAtualDoCarrinho.itens.map((itemDoCarrinho) =>
+                        itemDoCarrinho.id === id && itemDoCarrinho.quantidade > 1
+                            ? { ...itemDoCarrinho, quantidade: itemDoCarrinho.quantidade - 1 }
+                            : itemDoCarrinho
                     ),
                 })),
+
             removerItemCarrinho: (id) =>
-                set((estado) => ({
-                    itens: estado.itens.filter((item) => item.id !== id),
+                set((estadoAtualDoCarrinho) => ({
+                    itens: estadoAtualDoCarrinho.itens.filter(
+                        (itemDoCarrinho) => itemDoCarrinho.id !== id
+                    ),
                 })),
         }),
         {
             name: "carrinho",
         }
     )
-)
+);

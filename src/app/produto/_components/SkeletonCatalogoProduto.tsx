@@ -1,9 +1,9 @@
 export function SkeletonCatalogoProduto({ quantidade = 10 }: { quantidade?: number }) {
     return (
-        <div className="blocoConteudo" aria-busy="true" aria-label="Carregando produtos">
-            <aside className="menuLateral">
-                <h2 className="tituloMenu">Nossa loja</h2>
-                <h3 className="secaoMenu">Categorias</h3>
+        <div className="blocoConteudoPaginaProduto" aria-busy="true" aria-label="Carregando produtos">
+            <aside className="menuLateralPaginaProduto">
+                <h2 className="tituloMenuLateralPaginaProduto">Nossa loja</h2>
+                <h3 className="secaoMenuLateralPaginaProduto">Categorias</h3>
                 <ul className="listaItensMenu">
                     {Array.from({ length: 8 }).map((_, indice) => (
                         <li key={indice}>

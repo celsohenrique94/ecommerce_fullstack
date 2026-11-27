@@ -22,7 +22,8 @@ model itens_pedido {
   produto_id    Int
   quantidade    Int    @db.SmallInt
   preco_unidade Int
-  pedido        pedido @relation(fields: [pedido_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_itens_pedido_pedido")
+  pedido        pedido @relation(fields: [pedido_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_itens_pedido_pedido")
+  produto        produto @relation(fields: [produto_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_itens_pedido_produto")
 
   @@id([pedido_id, produto_id], map: "pk_itens_pedido")
   @@index([produto_id], map: "idx_itens_pedido_produto_id")
@@ -54,7 +55,8 @@ model produto {
   ativo          Boolean   @default(true)
   criado_em      DateTime  @default(now()) @db.Timestamptz(6)
   categoria      categoria @relation(fields: [categoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_produto_categoria")
-
+  itens_pedido itens_pedido[]
+  
   @@index([categoria_id], map: "idx_produto_categoria_id")
 }
 

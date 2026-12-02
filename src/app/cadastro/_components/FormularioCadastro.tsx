@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { useSignUp } from '@clerk/nextjs';
 
-import { exibirMensagemErro } from '@/app/utils/mensagem-erro';
+import { exibirMensagemErro } from '@/lib/utils/mensagem-erro';
 import { Botao } from '@/components/Botao';
 import { BotaoSubmit } from '@/components/BotaoSubmit';
 import { CampoInput } from '@/components/CampoInput';
@@ -27,16 +27,19 @@ export const FormularioCadastro = () => {
 
     const classesCadastro = {
         campo: 'campoCadastro',
-        rotulo: 'rotuloCampoCadastro',
-        entrada: 'entradaCadastro',
-        mensagemErro: 'mensagemErroCadastro',
+        rotulo: 'rotuloFormulario',
+        entrada: 'entradaFormulario',
+        mensagemErro: 'mensagemErroFormulario',
     }
 
     const corrigir = (campo: string) =>
         setCorrigidos((anterior) => ({ ...anterior, [campo]: true }))
 
     const signUpAtual = useRef(signUp)
+
+    useLayoutEffect(() => {
         signUpAtual.current = signUp
+    })
 
     useLayoutEffect(() => {
         return () => {
@@ -104,12 +107,12 @@ export const FormularioCadastro = () => {
         return (
             <div className="paginaCadastro">
                 <div className="blocoCadastro">
-                    <h1 id="tituloCadastro" className="tituloCadastro">
+                    <h1 id="tituloCadastro" className="tituloFormulario">
                     Verificar seu e-mail
                     </h1>
-                    <p className="mensagemCodigoCadastro">Um código foi enviado para o seu email</p>
+                    <p className="mensagemCodigo">Um código foi enviado para o seu email</p>
 
-                    <form className="formularioCadastro" onSubmit={handleVerify}>
+                    <form className="formularioPadrao" onSubmit={handleVerify}>
                         <CampoInput
                             infoInput={{ label: 'Código', id: 'codigo', type: 'text', autoComplete: 'one-time-code', obrigatorio: false }}
                             classes={classesCadastro}
@@ -118,7 +121,7 @@ export const FormularioCadastro = () => {
                             msgErro={errors.fields.code && errors.fields.code.message} />
 
                         <BotaoSubmit
-                            className={"botaoCadastrar"}
+                            className={"botaoPrincipal"}
                             label={"Botão de confirmação do código enviado pelo email"}
                             disabled={fetchStatus === 'fetching'}
                             conteudo={"Verificar"}/>
@@ -126,13 +129,13 @@ export const FormularioCadastro = () => {
 
                     <div className="acoesVerificacaoCadastro">
                         <Botao
-                            className={"botaoLinkVerificacaoCadastro"}
+                            className={"botaoLinkAcao"}
                             label={"Reenviar código para o email"}
                             onClick={() => signUp.verifications.sendEmailCode()}
                             conteudo={"Reenviar código"}
                         />
                         <Botao
-                            className={"botaoSecundarioVerificacaoCadastro"}
+                            className={"botaoSecundarioAcao"}
                             label={"Voltar para a página de cadastro"}
                             onClick={() => { signUp.reset(); setCodigo('')}}
                             conteudo={"Voltar"}
@@ -144,8 +147,8 @@ export const FormularioCadastro = () => {
     }
     return (
     <>
-        <h1 className="tituloCadastro">Cadastrar usuário</h1>
-        <form className="formularioCadastro" onSubmit={handleRegister} noValidate>
+        <h1 className="tituloFormulario">Cadastrar usuário</h1>
+        <form className="formularioPadrao" onSubmit={handleRegister} noValidate>
             <div className="linhaNomeSobrenome">
                 <CampoInput
                     infoInput={{ label: 'Nome', id: 'nome', type: 'text', autoComplete: 'given-name' }}
@@ -184,14 +187,14 @@ export const FormularioCadastro = () => {
                 msgErro={erroConfirmarSenha} />
 
             <BotaoSubmit
-                className={"botaoCadastrar"}
+                className={"botaoPrincipal"}
                 label={"Botão de confirmação de cadastro"}
                 disabled={fetchStatus === 'fetching'}
                 conteudo={"Cadastrar"}/>
         </form>
-        <p className="rodapeCadastro">
+        <p className="rodapeFormulario">
             Já tem conta?{' '}
-            <Link className="linkEntrar" href="/login">
+            <Link className="linkDestaque" href="/login">
                 Entrar
             </Link>
         </p>

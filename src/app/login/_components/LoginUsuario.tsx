@@ -10,7 +10,7 @@ import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput } from "@/components/CampoInput";
 
-import { exibirMensagemErro } from "../../utils/mensagem-erro";
+import { exibirMensagemErro } from "@/lib/utils/mensagem-erro";
 
 export function LoginUsuario() {
     const { signIn, errors, fetchStatus } = useSignIn()
@@ -23,10 +23,13 @@ export function LoginUsuario() {
         campo: 'campoFormulario',
         rotulo: 'rotuloCampo',
         entrada: 'entradaTexto',
-        mensagemErro: 'mensagemErro',
+        mensagemErro: 'mensagemErroFormulario',
     }
     const signInAtual = useRef(signIn)
-    signInAtual.current = signIn
+
+    useLayoutEffect(() => {
+        signInAtual.current = signIn
+    })
 
     useLayoutEffect(() => {
         return () => {
@@ -97,10 +100,10 @@ export function LoginUsuario() {
             <div className="paginaLogin">
                 <div className="blocoLogin">
                     <div className="conteudoLogin">
-                        <h1 className="tituloLogin">Verificar sua conta</h1>
+                        <h1 className="tituloFormulario">Verificar sua conta</h1>
                         <p className="mensagemCodigo">Um código foi enviado para o seu email</p>
 
-                        <form className="formularioLogin" onSubmit={handleVerify}>
+                        <form className="formularioPadrao" onSubmit={handleVerify}>
                             <CampoInput
                                 infoInput={{ label: 'Código', id: 'code', type: 'text', autoComplete: 'one-time-code', obrigatorio: false }}
                                 classes={classesLogin}
@@ -108,7 +111,7 @@ export function LoginUsuario() {
                                 onChange={setCode}
                                 msgErro={errors.fields.code && errors.fields.code.message} />
                             <BotaoSubmit
-                                className={"botaoAcessoLogin"}
+                                className={"botaoPrincipal"}
                                 label={"Botão de confirmação do código recebido pelo email"}
                                 disabled={fetchStatus === 'fetching'}
                                 conteudo={"Verificar"}/>
@@ -116,11 +119,11 @@ export function LoginUsuario() {
 
                         <div className="acoesVerificacao">
                             <Botao
-                                className={"botaoLinkVerificacao"}
+                                className={"botaoLinkAcao"}
                                 onClick={() => signIn.mfa.sendEmailCode()}
                                 conteudo={"Reenviar o código"}/>
                             <Botao
-                                className={"botaoSecundarioVerificacao"}
+                                className={"botaoSecundarioAcao"}
                                 onClick={() => {
                                     signIn.reset()
                                     setEmailAddress('')
@@ -137,8 +140,8 @@ export function LoginUsuario() {
 
     return (
         <div className="conteudoLogin">
-            <h1 id="tituloLogin" className="tituloLogin">Faça seu Login</h1>
-            <form className="formularioLogin" onSubmit={handleSubmit} noValidate>
+            <h1 id="tituloLogin" className="tituloFormulario">Faça seu Login</h1>
+            <form className="formularioPadrao" onSubmit={handleSubmit} noValidate>
                 <CampoInput
                     infoInput={{ label: 'Email', id: 'email', type: 'email', autoComplete: 'email', obrigatorio: false }}
                     classes={classesLogin}
@@ -163,19 +166,19 @@ export function LoginUsuario() {
                         onChange={(estado) => setPassword(estado.target.value)}
                     />
                     {errors.fields.password && (
-                        <p className="mensagemErro" role="alert">
+                        <p className="mensagemErroFormulario" role="alert">
                             {exibirMensagemErro(errors.fields.password.code)}
                         </p>
                     )}
                 </div>
 
-                <button className="botaoAcessoLogin" type="submit">
+                <button className="botaoPrincipal" type="submit">
                     Acessar
                 </button>
             </form>
-            <p className="rodapeLogin">
+            <p className="rodapeFormulario">
                 Ainda não tem conta?{' '}
-                <Link className="linkCriarConta" href="/cadastro">
+                <Link className="linkDestaque" href="/cadastro">
                     Criar conta
                 </Link>
             </p>

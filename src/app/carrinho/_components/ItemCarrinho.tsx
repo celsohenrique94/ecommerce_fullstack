@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 import { Botao } from "@/components/Botao";
-import { formatarValor } from "@/app/utils/formatar";
+import { formatarValor } from "@/lib/utils/formatar";
 
 interface Item {
     id: number;

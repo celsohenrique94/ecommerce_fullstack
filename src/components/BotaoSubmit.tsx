@@ -1,8 +1,10 @@
-interface BotaoSubmitProps {
+import type { ReactNode } from "react";
+
+export interface BotaoSubmitProps {
     className: string;
     label: string;
     disabled?: boolean;
-    conteudo: React.ReactNode;
+    conteudo: ReactNode;
 }
 
 export function BotaoSubmit({ className, label, disabled, conteudo }: BotaoSubmitProps) {

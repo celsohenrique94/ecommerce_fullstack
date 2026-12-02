@@ -1,0 +1,53 @@
+.botaoPrincipal {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--corBotaoDestaque);
+  padding: 12px;
+  width: 100%;
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.botaoPrincipal:hover {
+  background-color: #ff9a2e;
+}
+
+.botaoPrincipal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botaoLinkAcao {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: black;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.botaoLinkAcao:hover {
+  text-decoration: underline;
+}
+
+.botaoSecundarioAcao {
+  cursor: pointer;
+  border: 1px solid black;
+  border-radius: 6px;
+  background-color: transparent;
+  padding: 12px;
+  width: 100%;
+  color: black;
+  font-weight: 600;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.botaoSecundarioAcao:hover {
+  background-color: rgba(255, 122, 26, 0.1);
+}

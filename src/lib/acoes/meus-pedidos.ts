@@ -3,6 +3,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { updateTag } from "next/cache";
 
+import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
@@ -26,6 +27,17 @@ async function buscarPedidoDoUsuarioLogado(idDoPedido: number) {
     return { pedido };
 }
 
+async function liberarReservaEInvalidarCache(stripeSessaoId: string): Promise<boolean> {
+    const estoqueFoiDevolvido = await cancelarReservaDoPedido(stripeSessaoId);
+
+    if (estoqueFoiDevolvido) {
+        updateTag("produtos");
+        updateTag("produto");
+    }
+
+    return estoqueFoiDevolvido;
+}
+
 export async function retomarPagamento(idDoPedido: number): Promise<ResultadoDeRetomarPagamento> {
 
     const resultadoDaBusca = await buscarPedidoDoUsuarioLogado(idDoPedido);
@@ -40,16 +52,30 @@ export async function retomarPagamento(idDoPedido: number): Promise<ResultadoDeR
         pedido.stripe_sessao_id
     );
 
+    // Sessão ainda aberta: o cliente pode continuar o pagamento.
     if (sessaoDeCheckout.status === "open" && sessaoDeCheckout.url) {
         return { url: sessaoDeCheckout.url };
     }
-    if (sessaoDeCheckout.status === "complete") return { erro: "PAGO" };
+
+    // Pagamento concluído, mas o webhook pode ter sido perdido: confirma no banco.
+    if (
+        sessaoDeCheckout.status === "complete" &&
+        sessaoDeCheckout.payment_status === "paid"
+    ) {
+        await confirmarPagamentoDoPedido(pedido.stripe_sessao_id);
+        return { erro: "PAGO" };
+    }
+
+    // Sessão expirada sem webhook: devolve a reserva de estoque antes de avisar.
+    if (sessaoDeCheckout.status === "expired") {
+        await liberarReservaEInvalidarCache(pedido.stripe_sessao_id);
+    }
 
     return { erro: "EXPIRADO" };
 }
 
 export async function cancelarPedido(idDoPedido: number): Promise<ResultadoDeCancelarPedido> {
-    
+
     const resultadoDaBusca = await buscarPedidoDoUsuarioLogado(idDoPedido);
     if ("naoAutenticado" in resultadoDaBusca) return { erro: "NAO_AUTENTICADO" };
 
@@ -65,32 +91,20 @@ export async function cancelarPedido(idDoPedido: number): Promise<ResultadoDeCan
         const sessaoDeCheckout = await stripe.checkout.sessions.retrieve(
             pedido.stripe_sessao_id
         );
-        if (sessaoDeCheckout.status === "complete") return { erro: "PAGO" };
+
+        if (sessaoDeCheckout.status === "complete") {
+            if (sessaoDeCheckout.payment_status === "paid") {
+                await confirmarPagamentoDoPedido(pedido.stripe_sessao_id);
+                return { erro: "PAGO" };
+            }
+
+            return { erro: "GENERICO" };
+        }
+
         if (sessaoDeCheckout.status !== "expired") return { erro: "GENERICO" };
     }
 
-    const estoqueFoiDevolvido = await prisma.$transaction(async (transacao) => {
-        const resultadoDoCancelamento = await transacao.pedido.updateMany({
-            where: { id: pedido.id, status: "PENDENTE" },
-            data: { status: "CANCELADO" },
-        });
-
-        if (resultadoDoCancelamento.count === 0) return false;
-
-        for (const itemDoPedido of pedido.itens_pedido) {
-            await transacao.produto.update({
-                where: { id: itemDoPedido.produto_id },
-                data: { estoque: { increment: itemDoPedido.quantidade } },
-            });
-        }
-
-        return true;
-    });
-
-    if (estoqueFoiDevolvido) {
-        updateTag("produtos");
-        updateTag("produto");
-    }
+    await liberarReservaEInvalidarCache(pedido.stripe_sessao_id);
 
     return { ok: true };
 }

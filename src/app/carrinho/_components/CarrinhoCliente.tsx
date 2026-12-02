@@ -52,10 +52,10 @@ export function CarrinhoCliente() {
     return (
         <div className="carrinhoGrade">
             <section>
-                <div className="carrinhoPainel">
+                <div className="painelCartao">
                     <h2 className="carrinhoPainelTitulo">
                         <span>{produtosCarregados.length === 0 ? 'Seu carrinho está vazio' : 'Meu carrinho'}</span>
-                        <span className="carrinhoPainelQuantidade">{produtosCarregados.length} itens</span>
+                        <span className="textoAuxiliar">{produtosCarregados.length} itens</span>
                     </h2>
                     <div className="carrinhoLista">
                         {itensComDadosDoProduto.map((itemDetalhado) => (

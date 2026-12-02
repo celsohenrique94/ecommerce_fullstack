@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { formatarValor } from "@/app/utils/formatar";
+import { formatarValor } from "@/lib/utils/formatar";
 
 import { BotaoQuantidade } from "./BotaoQuantidade";
 
@@ -19,8 +19,10 @@ interface PainelProdutoProps {
 }
 
 export const PainelProduto = ({ produto, informacoesProduto }: PainelProdutoProps) => {
+    const produtoIndisponivel = produto.estoque <= 0;
+
     return (
-        <main className="paginaProdutoEspecifico">
+        <main className="paginaConteudo">
             <div className="produtoEspecificoGrid">
                 <div className="produtoEspecificoImagemPrincipal">
                     <Image
@@ -36,16 +38,22 @@ export const PainelProduto = ({ produto, informacoesProduto }: PainelProdutoProp
     
                     <div className="produtoEspecificoInformacoesPreco">
                         <span className="produtoEspecificoPrecoAtual">{formatarValor(produto.preco_centavos / 100)}</span>
-                        <span className="produtoEspecificoTextoParcelas">ou 10x de {formatarValor((produto.preco_centavos / 10) / 100)} sem juros</span>
+                        <span className="textoAuxiliar">ou 10x de {formatarValor((produto.preco_centavos / 10) / 100)} sem juros</span>
                     </div>
     
-                    <label>Quantidade</label>
-                    <BotaoQuantidade id={produto.id} estoque={produto.estoque}/>
+                    {produtoIndisponivel ? (
+                        <p className="produtoEspecificoEstoqueDisponivel">Produto indisponível</p>
+                    ) : (
+                        <>
+                            <label>Quantidade</label>
+                            <BotaoQuantidade id={produto.id} estoque={produto.estoque}/>
+                        </>
+                    )}
                 </section>
             </div>
     
-            <div className="produtoEspecificoPainelInformacoes produtoEspecificoDescricao">
-                <h2 className="produtoEspecificoTituloDescricao">Descrição do produto</h2>
+            <div className="painelCartao produtoEspecificoDescricao">
+                <h2 className="tituloSecao">Descrição do produto</h2>
                 <p>{produto.descricao}</p>
                 <ul className="produtoEspecificoEspecificacoes">
                     {Object.entries(informacoesProduto).map(([chave, valor]) => (

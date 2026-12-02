@@ -21,25 +21,6 @@
   padding: 40px;
 }
 
-.tituloLogin {
-  margin-bottom: 30px;
-  font-weight: bold;
-  font-size: 1.5em;
-  text-align: center;
-}
-
-.formularioLogin {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.campoFormulario {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .linhaRotulo {
   display: flex;
   justify-content: space-between;
@@ -77,97 +58,10 @@
   border-color: var(--corBotaoDestaque);
 }
 
-.mensagemErro {
-  color: #dc2626;
-  font-size: 14px;
-}
-
-.botaoAcessoLogin {
-  cursor: pointer;
-  border: none;
-  border-radius: 6px;
-  background-color: var(--corBotaoDestaque);
-  padding: 12px;
-  width: 100%;
-  color: white;
-  font-weight: 600;
-  font-size: 16px;
-  font-family: inherit;
-}
-
-.botaoAcessoLogin:hover {
-  background-color: #ff9a2e;
-}
-
-.botaoAcessoLogin:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.rodapeLogin {
-  margin-top: 30px;
-  color: #6b7280;
-  font-size: 14px;
-  text-align: center;
-}
-
-.linkCriarConta {
-  color: var(--corBotaoDestaque);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.linkCriarConta:hover {
-  text-decoration: underline;
-}
-
-.depuracaoErros {
-  margin-top: 16px;
-  font-size: 12px;
-  white-space: pre-wrap;
-}
-
 .acoesVerificacao {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
   margin-top: 30px;
-}
-
-.botaoLinkVerificacao {
-  cursor: pointer;
-  border: none;
-  background: none;
-  padding: 0;
-  color: black;
-  font-weight: 600;
-  font-size: 14px;
-  font-family: inherit;
-}
-
-.botaoLinkVerificacao:hover {
-  text-decoration: underline;
-}
-
-.botaoSecundarioVerificacao {
-  cursor: pointer;
-  border: 1px solid black;
-  border-radius: 6px;
-  background-color: transparent;
-  padding: 12px;
-  width: 100%;
-  color: black;
-  font-weight: 600;
-  font-size: 16px;
-  font-family: inherit;
-}
-
-.botaoSecundarioVerificacao:hover {
-  background-color: rgba(255, 122, 26, 0.1);
-}
-
-.mensagemCodigo {
-  margin-bottom: 25px;
-  text-align: center;
 }

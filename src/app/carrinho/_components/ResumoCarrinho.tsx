@@ -1,4 +1,4 @@
-import { formatarValor } from "@/app/utils/formatar";
+import { formatarValor } from "@/lib/utils/formatar";
 import { BotaoCheckout } from "@/components/BotaoCheckout";
 
 interface ResumoCarrinhoProps {
@@ -12,7 +12,7 @@ export const ResumoCarrinho = ({totalItens, totalValor}: ResumoCarrinhoProps) =>
 
     return (
         <aside className="carrinhoResumoPainel">
-            <div className="carrinhoPainel">
+            <div className="painelCartao">
                 <h2 className="carrinhoPainelTitulo">Resumo</h2>
 
                 <div className="carrinhoResumoInformacoes">

@@ -4,20 +4,52 @@ import { NextRequest } from 'next/server'
 
 import { prisma } from '@/lib/prisma'
 
-function extrairDadosUsuarioClerk(dadosUsuarioClerk: UserJSON) {
-    const email = dadosUsuarioClerk.email_addresses[0]?.email_address?.trim()
+const TAMANHO_MAXIMO_DO_NOME = 100
 
+function obterEmailPrincipal(dadosUsuarioClerk: UserJSON): string | null {
+    const { email_addresses: emailsDoClerk, primary_email_address_id: idDoEmailPrincipal } =
+        dadosUsuarioClerk
+
+    const emailPrincipal = emailsDoClerk.find(
+        (emailDoClerk) => emailDoClerk.id === idDoEmailPrincipal
+    )
+
+    // O e-mail pode não estar marcado como principal em cadastros antigos.
+    const emailEscolhido = emailPrincipal ?? emailsDoClerk[0]
+
+    return emailEscolhido?.email_address.trim() || null
+}
+
+function obterNomeInformadoPeloUsuario(dadosUsuarioClerk: UserJSON): string | null {
     const nomeCompleto = [dadosUsuarioClerk.first_name, dadosUsuarioClerk.last_name]
         .map((parteDoNome) => parteDoNome?.trim())
         .filter(Boolean)
         .join(' ')
 
-    if (!email || !nomeCompleto) return null
+    return nomeCompleto || dadosUsuarioClerk.username?.trim() || null
+}
+
+function obterNomePadraoAPartirDoEmail(email: string): string {
+    // O Clerk trata nome e sobrenome como opcionais. Sem um nome padrão o usuário
+    // ficaria autenticado no Clerk, mas sem registro no banco para comprar.
+    return email.split('@')[0] || 'Cliente'
+}
+
+function montarDadosDoUsuario(dadosUsuarioClerk: UserJSON) {
+    const email = obterEmailPrincipal(dadosUsuarioClerk)
+    if (!email) return null
+
+    const nomeInformado = obterNomeInformadoPeloUsuario(dadosUsuarioClerk)
+    const nome = (nomeInformado ?? obterNomePadraoAPartirDoEmail(email)).slice(
+        0,
+        TAMANHO_MAXIMO_DO_NOME
+    )
 
     return {
         clerk_id: dadosUsuarioClerk.id,
         email,
-        nome: nomeCompleto,
+        nome,
+        deveAtualizarNome: nomeInformado !== null,
     }
 }
 
@@ -29,19 +61,24 @@ export async function POST(requisicao: NextRequest) {
             eventoWebhook.type === 'user.created' || eventoWebhook.type === 'user.updated'
 
         if (eventoDeUsuario) {
-            const dadosUsuario = extrairDadosUsuarioClerk(eventoWebhook.data)
+            const dadosUsuario = montarDadosDoUsuario(eventoWebhook.data)
 
             if (!dadosUsuario) {
                 console.error(
-                    `Usuário ${eventoWebhook.data.id} sem nome ou e-mail, não foi salvo`
+                    `Usuário ${eventoWebhook.data.id} sem e-mail, não foi salvo`
                 )
-                return new Response('Ignorado: dados obrigatórios ausentes', { status: 200 })
+                return new Response('Ignorado: e-mail ausente', { status: 200 })
             }
 
+            const { deveAtualizarNome, ...dadosPersistidos } = dadosUsuario
+
             await prisma.usuario.upsert({
-                where: { clerk_id: dadosUsuario.clerk_id },
-                update: { email: dadosUsuario.email, nome: dadosUsuario.nome },
-                create: dadosUsuario,
+                where: { clerk_id: dadosPersistidos.clerk_id },
+                // Não sobrescreve um nome já salvo quando o Clerk envia o usuário sem nome.
+                update: deveAtualizarNome
+                    ? { email: dadosPersistidos.email, nome: dadosPersistidos.nome }
+                    : { email: dadosPersistidos.email },
+                create: dadosPersistidos,
             })
         }
 

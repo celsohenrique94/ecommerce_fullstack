@@ -8,7 +8,7 @@ import { auth } from "@clerk/nextjs/server";
 import { AcoesDoPedido } from "@/components/AcoesDoPedido";
 import { prisma } from "@/lib/prisma";
 
-import { formatarData, formatarValor } from "../utils/formatar";
+import { formatarData, formatarValor } from "@/lib/utils/formatar";
 
 import "./meus-pedidos.css";
 
@@ -33,11 +33,15 @@ const INFORMACOES_POR_STATUS: Record<string, InformacoesStatusPedido> = {
 
 const VINTE_E_QUATRO_HORAS_EM_MS = 24 * 60 * 60 * 1000;
 
+function obterDataLimitePedidosPendentes(): Date {
+    return new Date(Date.now() - VINTE_E_QUATRO_HORAS_EM_MS);
+}
+
 export default function MeusPedidos() {
     return (
         <div>
-            <main className="paginaPedidos">
-                <div className="painelCartaoPedidos">
+            <main className="paginaConteudo">
+                <div className="painelCartao">
                     <Suspense fallback={<p>Carregando pedidos...</p>}>
                         <ListaDePedidos />
                     </Suspense>
@@ -53,7 +57,7 @@ async function ListaDePedidos() {
     const { userId: idUsuarioClerk } = await auth();
     if (!idUsuarioClerk) redirect("/sign-in");
 
-    const dataLimitePedidosPendentes = new Date(Date.now() - VINTE_E_QUATRO_HORAS_EM_MS);
+    const dataLimitePedidosPendentes = obterDataLimitePedidosPendentes();
 
     const pedidosDoUsuario = await prisma.pedido.findMany({
         where: {
@@ -74,7 +78,7 @@ async function ListaDePedidos() {
 
     return (
         <>
-            <h2 className="secaoTituloPedidos barraLateral">
+            <h2 className="tituloSecao barraLateral">
                 <span>Meus Pedidos</span>
                 <span className="textoPedido">
                     {pedidosDoUsuario.length} {pedidosDoUsuario.length === 1 ? "pedido" : "pedidos"}

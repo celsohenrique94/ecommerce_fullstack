@@ -1,6 +1,6 @@
 export function SkeletonProduto() {
     return (
-        <main className="paginaProdutoEspecifico" aria-busy="true" aria-label="Carregando produto">
+        <main className="paginaConteudo" aria-busy="true" aria-label="Carregando produto">
             <div className="produtoEspecificoGrid">
                 <div className="produtoEspecificoImagemPrincipal">
                     <div className="skeleton skeletonImagemProduto" />
@@ -19,8 +19,8 @@ export function SkeletonProduto() {
                 </section>
             </div>
 
-            <div className="produtoEspecificoPainelInformacoes produtoEspecificoDescricao">
-                <h2 className="produtoEspecificoTituloDescricao">Descrição do produto</h2>
+            <div className="painelCartao produtoEspecificoDescricao">
+                <h2 className="tituloSecao">Descrição do produto</h2>
                 <div className="skeleton skeletonLinha" />
                 <div className="skeleton skeletonLinha" />
                 <div className="skeleton skeletonLinha skeletonLinhaCurta" />

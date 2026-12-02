@@ -1,9 +1,11 @@
-type BotaoProps = {
+import type { ReactNode } from "react";
+
+export interface BotaoProps {
     className: string;
     label?: string;
     onClick: () => void;
     disabled?: boolean;
-    conteudo: React.ReactNode;
+    conteudo: ReactNode;
 }
 
 export function Botao({ className, label, onClick, disabled, conteudo }: BotaoProps) {

@@ -14,19 +14,6 @@
   max-width: 450px;
 }
 
-.tituloCadastro {
-  margin-bottom: 30px;
-  font-weight: bold;
-  font-size: 1.5em;
-  text-align: center;
-}
-
-.formularioCadastro {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .linhaNomeSobrenome {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -38,71 +25,6 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-}
-
-.rotuloCampoCadastro {
-  color: var(--corItemMenu);
-  font-weight: 500;
-  font-size: 14px;
-}
-
-.entradaCadastro {
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  padding: 10px 12px;
-  width: 100%;
-  font-size: 16px;
-  font-family: inherit;
-}
-
-.entradaCadastro:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.25);
-  border-color: var(--corBotaoDestaque);
-}
-
-.mensagemErroCadastro {
-  color: #dc2626;
-  font-size: 14px;
-}
-
-.botaoCadastrar {
-  cursor: pointer;
-  border: none;
-  border-radius: 6px;
-  background-color: var(--corBotaoDestaque);
-  padding: 12px;
-  width: 100%;
-  color: white;
-  font-weight: 600;
-  font-size: 16px;
-  font-family: inherit;
-}
-
-.botaoCadastrar:hover {
-  background-color: #ff9a2e;
-}
-
-.botaoCadastrar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.rodapeCadastro {
-  margin-top: 30px;
-  color: #6b7280;
-  font-size: 14px;
-  text-align: center;
-}
-
-.linkEntrar {
-  color: var(--corBotaoDestaque);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.linkEntrar:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 480px) {
@@ -119,39 +41,6 @@
   margin-top: 24px;
 }
 
-.botaoLinkVerificacaoCadastro {
-  cursor: pointer;
-  border: none;
-  background: none;
-  padding: 0;
-  color: black;
-  font-weight: 600;
-  font-size: 14px;
-  font-family: inherit;
-}
-
-.botaoLinkVerificacaoCadastro:hover {
-  text-decoration: underline;
-}
-
-.botaoSecundarioVerificacaoCadastro {
-  cursor: pointer;
-  border: 1px solid black;
-  border-radius: 6px;
-  background-color: transparent;
-  padding: 12px;
-  width: 100%;
-  color: black;
-  font-weight: 600;
-  font-size: 16px;
-  font-family: inherit;
-}
-
-.botaoSecundarioVerificacaoCadastro:hover {
-  background-color: rgba(255, 122, 26, 0.1);
-}
-
-.mensagemCodigoCadastro {
-  margin-bottom: 25px;
-  text-align: center;
+.entradaFormulario.entradaDescricao {
+  height: 100px;
 }

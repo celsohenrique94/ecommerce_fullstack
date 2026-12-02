@@ -1,0 +1,68 @@
+"use server"
+
+import { updateTag } from "next/cache";
+
+import { Prisma } from "@/generated/prisma/client";
+
+import {
+    MENSAGEM_URL_DE_IMAGEM_DO_CLOUDINARY,
+    urlDeImagemPertenceAoCloudinary,
+} from "../imagens/url-de-imagem-cloudinary";
+import { prisma } from "../prisma";
+import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+
+interface DadosNovaCategoria {
+    nome: string;
+    slug: string;
+    url_banner: string;
+}
+
+interface InserirCategoriaNoBancoParams {
+    novaCategoria: DadosNovaCategoria;
+}
+
+export async function inserirCategoriaNoBanco({ novaCategoria }: InserirCategoriaNoBancoParams) {
+    if (!(await usuarioLogadoEhAdministrador())) {
+        return { sucesso: false, erro: "Acesso negado." };
+    }
+
+    try {
+        if (!novaCategoria.nome.trim() || !novaCategoria.slug.trim() || !novaCategoria.url_banner.trim()) {
+            return { sucesso: false, erro: "Nome, slug e URL do banner são obrigatórios" };
+        }
+
+        if (!urlDeImagemPertenceAoCloudinary(novaCategoria.url_banner.trim())) {
+            return {
+                sucesso: false,
+                campo: "url_banner",
+                erro: MENSAGEM_URL_DE_IMAGEM_DO_CLOUDINARY,
+            };
+        }
+
+        const categoriaCriada = await prisma.categoria.create({
+            data: {
+                nome: novaCategoria.nome.trim(),
+                slug: novaCategoria.slug.trim().toLowerCase(),
+                url_banner: novaCategoria.url_banner.trim(),
+            }
+        });
+
+        updateTag("categorias");
+        return { sucesso: true, categoria: categoriaCriada };
+
+    } catch (erro) {
+        if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2002") {
+            return {
+                sucesso: false,
+                campo: "slug",
+                erro: "Já existe uma categoria cadastrada com esse slug. Escolha outro."
+            };
+        }
+
+        console.error("Erro ao inserir categoria:", erro);
+        return {
+            sucesso: false,
+            erro: "Ocorreu um erro interno ao salvar a categoria. Tente novamente."
+        };
+    }
+}

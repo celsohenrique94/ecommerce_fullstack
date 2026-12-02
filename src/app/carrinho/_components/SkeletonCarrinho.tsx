@@ -2,7 +2,7 @@ export function SkeletonCarrinho() {
     return (
         <div className="checkoutGrid">
             <section>
-                <div className="carrinhoPainel">
+                <div className="painelCartao">
                     <div className="skeletonPainelCarrinhoTitulo" />
                     <div className="carrinhoLista">
                         {[1, 2, 3].map((indice) => (
@@ -20,7 +20,7 @@ export function SkeletonCarrinho() {
             </section>
 
             <aside className="carrinhoResumoPainel">
-                <div className="carrinhoPainel">
+                <div className="painelCartao">
                     <div className="skeletonPainelCarrinhoTitulo" />
                     <div className="skeletonResumo" />
                     <div className="skeletonBotaoCheckout" />

@@ -13,9 +13,9 @@ export default function RecuperarSenha() {
                     Digite o e-mail da sua conta e enviaremos as instruções para criar uma nova senha.
                 </p>
                 <ColetarEmail/>
-                <p className="rodapeRecuperarSenha">
+                <p className="rodapeFormulario">
                     Lembrou a senha?{' '}
-                    <Link className="linkVoltarLogin" href="/login">
+                    <Link className="linkDestaque" href="/login">
                         Voltar para o login
                     </Link>
                 </p>

@@ -6,7 +6,7 @@ import { faLock } from '@fortawesome/free-solid-svg-icons';
 import { usarCarrinho } from "@/lib/carrinho/carrinho";
 import { criarPedido } from "@/lib/acoes/pedidos";
 
-interface BotaoCheckoutProps {
+export interface BotaoCheckoutProps {
     className?: string;
     // Se vier, compra só estes itens (produto individual).
     // Se não vier, finaliza o carrinho inteiro.
@@ -48,6 +48,12 @@ export function BotaoCheckout({
             const resultado = await criarPedido(itensParaComprar);
 
             if ("url" in resultado) {
+                // O pedido já foi criado e reservou os itens. Limpar aqui evita que
+                // reabrir a página de sucesso apague itens de outra compra.
+                if (!compraDireta) {
+                    usarCarrinho.setState({ itens: [] });
+                }
+
                 window.location.href = resultado.url;
                 return;
             }
@@ -59,6 +65,7 @@ export function BotaoCheckout({
                 ESTOQUE: `Estoque insuficiente${
                     resultado.produto ? `: ${resultado.produto}` : ""
                 }. Ajuste a quantidade ou remova o item.`,
+                PAGO: "Este pedido já foi pago. Confira em Meus Pedidos.",
                 GENERICO: "Não foi possível iniciar o pagamento. Tente novamente.",
             };
             setMensagemDeErro(mensagens[resultado.erro]);
@@ -80,7 +87,7 @@ export function BotaoCheckout({
                 {carregando
                     ? "Aguarde..."
                     : semItens
-                    ? compraDireta ? "Indisponível" : "Carrinho vazio"
+                    ? compraDireta ? "Produto indisponível" : "Carrinho vazio"
                     : textoPadrao}
             </button>
             {mensagemDeErro && <p role="alert" className="erroCheckout">{mensagemDeErro}</p>}

@@ -1,38 +1,8 @@
-.paginaPedidos {
-  margin: 30px auto;
-  border: 1px solid black;
-  background-color: white;
-  padding: 10px;
-  width: 100%;
-  max-width: 1200px;
-}
-
-.painelCartaoPedidos {
-  margin-bottom: 24px;
-  box-shadow: var(--sombraCartao);
-  border: var(--bordaPadrao);
-  border-radius: 10px;
-  background-color: white;
-  padding: 24px;
-}
-
-.secaoTituloPedidos {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-  border-bottom: var(--bordaPadrao);
-  padding-bottom: 12px;
-  color: var(--corTextoItem);
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.secaoTituloPedidos.barraLateral {
+.tituloSecao.barraLateral {
   justify-content: space-between;
 }
 
-.secaoTituloPedidos .textoPedido {
+.tituloSecao .textoPedido {
   color: var(--corTextoSuave);
   font-weight: 400;
   font-size: 0.8rem;
@@ -130,11 +100,6 @@
   font-size: 0.85rem;
 }
 
-.statusEnviado {
-  background-color: white;
-  color: #166534;
-}
-
 .statusPendente {
   background-color: white;
   color: #854d0e;
@@ -179,11 +144,6 @@
 .statusPago {
   background-color: white;
   color: #166534;
-}
-
-.statusCancelado {
-  background-color: white;
-  color: #991b1b;
 }
 
 .pedidoAcoesColuna {

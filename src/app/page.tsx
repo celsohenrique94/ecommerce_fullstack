@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 import { buscarCategorias } from '@/lib/dados/categoria'
 
-import { SkeletonBannersCategoria } from './pagina-inicial/SkeletonBannersCategoria'
+import { SkeletonBannersCategoria } from './pagina-inicial/_components/SkeletonBannersCategoria'
 
 import './pagina-inicial/pagina-inicial.css'
 

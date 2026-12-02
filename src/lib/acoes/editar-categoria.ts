@@ -1,0 +1,120 @@
+"use server"
+
+import { Prisma } from "@/generated/prisma/client";
+import {
+    MENSAGEM_URL_DE_IMAGEM_DO_CLOUDINARY,
+    urlDeImagemPertenceAoCloudinary,
+} from "../imagens/url-de-imagem-cloudinary";
+import { prisma } from "../prisma";
+import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { updateTag } from "next/cache";
+
+interface DadosCategoria {
+    id: number;
+    nome: string;
+    slug: string;
+    url_banner: string;
+}
+
+interface ParametrosEditarCategoria {
+    categoriaSelecionada: DadosCategoria;
+}
+
+interface CamposAlterados {
+    nome?: string;
+    slug?: string;
+    url_banner?: string;
+}
+
+export async function EditarRegistroCategoria({ categoriaSelecionada }: ParametrosEditarCategoria) {
+    if (!(await usuarioLogadoEhAdministrador())) {
+        return { sucesso: false, erro: "Acesso negado." };
+    }
+
+    try {
+        // 1. Limpa os espaços uma única vez, e usa essas variáveis em todo o resto
+        const nomeLimpo = categoriaSelecionada.nome.trim();
+        const slugLimpo = categoriaSelecionada.slug.trim();
+        const urlBannerLimpa = categoriaSelecionada.url_banner.trim();
+
+        // 2. Valida campos vazios
+        if (!nomeLimpo) {
+            return { sucesso: false, campo: "nome", erro: "O nome não pode ficar vazio." };
+        }
+        if (!slugLimpo) {
+            return { sucesso: false, campo: "slug", erro: "O slug não pode ficar vazio." };
+        }
+        if (!urlBannerLimpa) {
+            return { sucesso: false, campo: "url_banner", erro: "O banner não pode ficar vazio." };
+        }
+        if (!urlDeImagemPertenceAoCloudinary(urlBannerLimpa)) {
+            return {
+                sucesso: false,
+                campo: "url_banner",
+                erro: MENSAGEM_URL_DE_IMAGEM_DO_CLOUDINARY,
+            };
+        }
+
+        // 3. Busca o registro como está hoje no banco
+        const categoriaAtualNoBanco = await prisma.categoria.findUnique({
+            where: { id: categoriaSelecionada.id },
+        });
+
+        if (!categoriaAtualNoBanco) {
+            return { sucesso: false, erro: "Categoria não encontrada." };
+        }
+
+        // 4. Compara campo a campo e guarda só o que mudou
+        const camposAlterados: CamposAlterados = {};
+
+        if (nomeLimpo !== categoriaAtualNoBanco.nome) {
+            camposAlterados.nome = nomeLimpo;
+        }
+        if (slugLimpo !== categoriaAtualNoBanco.slug) {
+            camposAlterados.slug = slugLimpo;
+        }
+        if (urlBannerLimpa !== categoriaAtualNoBanco.url_banner) {
+            camposAlterados.url_banner = urlBannerLimpa;
+        }
+
+        const nenhumCampoFoiAlterado = Object.keys(camposAlterados).length === 0;
+
+        if (nenhumCampoFoiAlterado) {
+            return { sucesso: true, alterado: false, erro: "Nenhuma alteração foi feita." };
+        }
+
+        // 5. Atualiza apenas os campos alterados
+        const categoriaAtualizada = await prisma.categoria.update({
+            where: { id: categoriaSelecionada.id },
+            data: camposAlterados,
+        });
+
+        updateTag("categorias");
+
+        return { sucesso: true, alterado: true, categoria: categoriaAtualizada };
+
+    } catch (erro) {
+        if (erro instanceof Prisma.PrismaClientKnownRequestError) {
+            const slugJaExiste = erro.code === "P2002";
+            const categoriaNaoExiste = erro.code === "P2025";
+
+            if (slugJaExiste) {
+                return {
+                    sucesso: false,
+                    campo: "slug",
+                    erro: "Já existe uma categoria cadastrada com esse slug. Escolha outro.",
+                };
+            }
+
+            if (categoriaNaoExiste) {
+                return { sucesso: false, erro: "Categoria não encontrada." };
+            }
+        }
+
+        console.error("Erro ao atualizar categoria:", erro);
+        return {
+            sucesso: false,
+            erro: "Ocorreu um erro interno ao atualizar a categoria. Tente novamente.",
+        };
+    }
+}

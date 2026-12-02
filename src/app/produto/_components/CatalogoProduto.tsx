@@ -3,7 +3,6 @@
 import { useState } from 'react'
 
 import { Botao } from '@/components/Botao'
-import { usarCarrinho } from '@/lib/carrinho/carrinho'
 
 import { CardProduto } from './CardProduto'
 

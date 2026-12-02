@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { prisma } from "@/lib/prisma";
+import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
 import { stripe } from "@/lib/stripe";
 
 export async function POST(requisicao: Request) {
@@ -27,48 +27,17 @@ export async function POST(requisicao: Request) {
     if (eventoDoStripe.type === "checkout.session.completed") {
         const sessaoDeCheckoutConcluida = eventoDoStripe.data.object;
 
+        // Somente cartão: quando a sessão conclui, o pagamento já está confirmado.
         if (sessaoDeCheckoutConcluida.payment_status === "paid") {
-            await prisma.pedido.updateMany({
-                where: {
-                    stripe_sessao_id: sessaoDeCheckoutConcluida.id,
-                    status: "PENDENTE",
-                },
-                data: { status: "PAGO" },
-            });
+            await confirmarPagamentoDoPedido(sessaoDeCheckoutConcluida.id);
         }
     }
 
     if (eventoDoStripe.type === "checkout.session.expired") {
         const sessaoDeCheckoutExpirada = eventoDoStripe.data.object;
-        let estoqueFoiDevolvido = false;
-
-        await prisma.$transaction(async (transacao) => {
-            const resultadoDoCancelamento = await transacao.pedido.updateMany({
-                where: {
-                    stripe_sessao_id: sessaoDeCheckoutExpirada.id,
-                    status: "PENDENTE",
-                },
-                data: { status: "CANCELADO" },
-            });
-
-            if (resultadoDoCancelamento.count === 0) return;
-
-            const pedidoCancelado = await transacao.pedido.findUnique({
-                where: { stripe_sessao_id: sessaoDeCheckoutExpirada.id },
-                include: { itens_pedido: true },
-            });
-
-            if (!pedidoCancelado) return;
-
-            for (const itemDoPedido of pedidoCancelado.itens_pedido) {
-                await transacao.produto.update({
-                    where: { id: itemDoPedido.produto_id },
-                    data: { estoque: { increment: itemDoPedido.quantidade } },
-                });
-            }
-
-            estoqueFoiDevolvido = true;
-        });
+        const estoqueFoiDevolvido = await cancelarReservaDoPedido(
+            sessaoDeCheckoutExpirada.id
+        );
 
         if (estoqueFoiDevolvido) {
             revalidateTag("produtos", { expire: 0 });

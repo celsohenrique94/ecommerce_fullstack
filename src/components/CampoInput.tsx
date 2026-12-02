@@ -1,19 +1,16 @@
-interface ClassesCampoInput {
-    campo: string;
-    rotulo: string;
-    entrada: string;
-    mensagemErro: string;
+import { EstruturaCampo, type ClassesCampoFormulario } from "./CampoFormulario";
+
+export type ClassesCampoInput = ClassesCampoFormulario;
+
+export interface InfoInput {
+    label: string;
+    id: string;
+    type: string;
+    autoComplete?: string;
+    obrigatorio?: boolean;
 }
 
-interface InfoInput {
-    label: string
-    id: string
-    type: string
-    autoComplete?: string
-    obrigatorio?: boolean
-}
-
-interface CampoInputProps {
+export interface CampoInputProps {
     infoInput: InfoInput;
     classes: ClassesCampoInput;
     value: string;
@@ -21,16 +18,15 @@ interface CampoInputProps {
     msgErro?: string | false | null;
 }
 
-export const CampoInput = ({ infoInput: { label, id, type, autoComplete, obrigatorio = true },
-                            classes,
-                            value,
-                            onChange,
-                            msgErro }: CampoInputProps) => {
+export const CampoInput = ({
+    infoInput: { label, id, type, autoComplete = "off", obrigatorio = true },
+    classes,
+    value,
+    onChange,
+    msgErro,
+}: CampoInputProps) => {
     return (
-        <div className={classes.campo}>
-            <label className={classes.rotulo} htmlFor={id}>
-                {label}
-            </label>
+        <EstruturaCampo id={id} label={label} classes={classes} msgErro={msgErro}>
             <input
                 className={classes.entrada}
                 id={id}
@@ -41,9 +37,6 @@ export const CampoInput = ({ infoInput: { label, id, type, autoComplete, obrigat
                 value={value}
                 onChange={(evento) => onChange(evento.target.value)}
             />
-            <p className={classes.mensagemErro} role="alert">
-                {msgErro}
-            </p>
-        </div>
+        </EstruturaCampo>
     );
-}
+};

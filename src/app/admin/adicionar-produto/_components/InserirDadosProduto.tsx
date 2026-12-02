@@ -1,0 +1,234 @@
+'use client'
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { inserirProdutoNoBanco } from "@/lib/acoes/adicionar-produto";
+
+import { Botao } from "@/components/Botao";
+import { BotaoSubmit } from "@/components/BotaoSubmit";
+import { CampoInput, type CampoInputProps } from "@/components/CampoInput";
+import { CampoInputSelect, type CampoSelectProps } from "@/components/CampoInputSelect";
+import { CampoInputText, type CampoInputTextProps } from "@/components/CampoInputText";
+
+import { CampoDetalhes } from "./CampoDetalhes";
+
+import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "../../_components/classes-campo-formulario";
+
+type CampoFormularioTexto = CampoInputProps & { tipoCampo: "texto" };
+type CampoFormularioDescricao = CampoInputTextProps & { tipoCampo: "descricao" };
+type CampoFormularioSelect = CampoSelectProps & { tipoCampo: "select" };
+
+type CampoFormulario = CampoFormularioTexto | CampoFormularioDescricao | CampoFormularioSelect;
+
+interface Categoria {
+    id: number;
+    nome: string;
+}
+
+interface InserirDadosProdutoProps {
+    categorias: Categoria[];
+}
+
+export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
+    const router = useRouter();
+
+    const [nomeProduto, setNomeProduto] = useState('');
+    const [slugProduto, setSlugProduto] = useState('');
+    const [descricaoProduto, setDescricaoProduto] = useState('');
+    const [detalhesProduto, setDetalhesProduto] = useState<Record<string, string>>({});
+    const [precoEmReais, setPrecoEmReais] = useState('');
+    const [quantidadeEmEstoque, setQuantidadeEmEstoque] = useState('');
+    const [urlImagemProduto, setUrlImagemProduto] = useState('');
+    const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState('');
+
+    const [tentouEnviarFormulario, setTentouEnviarFormulario] = useState(false);
+    const [erroDoServidor, setErroDoServidor] = useState<{ campo?: string; mensagem: string } | null>(null);
+    const [estaEnviando, setEstaEnviando] = useState(false);
+
+    const camposDoFormulario: CampoFormulario[] = [
+        {
+            tipoCampo: "texto",
+            infoInput: { label: "Nome", id: "produto", type: "text" },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: nomeProduto,
+            onChange: setNomeProduto,
+            msgErro: "Informe o nome do produto"
+        },
+        {
+            tipoCampo: "texto",
+            infoInput: { label: "Slug (Ex: racao-cachorro)", id: "slug", type: "text" },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: slugProduto,
+            onChange: setSlugProduto,
+            msgErro: "Informe o slug do produto"
+        },
+        {
+            tipoCampo: "descricao",
+            infoInput: {
+                label: "Descrição",
+                id: "descricao",
+                rows: 5,
+                maxLength: 500,
+                placeholder: "Descreva as principais características e detalhes do produto..."
+            },
+            classes: CLASSES_CAMPO_DESCRICAO,
+            value: descricaoProduto,
+            onChange: setDescricaoProduto,
+            msgErro: "Informe a descrição do produto"
+        },
+        {
+            tipoCampo: "texto",
+            infoInput: { label: "Preço (digite o valor em centavos)", id: "preco", type: "number" },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: precoEmReais,
+            onChange: setPrecoEmReais,
+            msgErro: "Informe um preço válido"
+        },
+        {
+            tipoCampo: "texto",
+            infoInput: { label: "Estoque", id: "estoque", type: "number" },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: quantidadeEmEstoque,
+            onChange: setQuantidadeEmEstoque,
+            msgErro: "Informe a quantidade em estoque"
+        },
+        {
+            tipoCampo: "texto",
+            infoInput: { label: "URL da imagem", id: "urlImagem", type: "url" },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: urlImagemProduto,
+            onChange: setUrlImagemProduto,
+            msgErro: "Informe a URL da imagem"
+        },
+        {
+            tipoCampo: "select",
+            infoInput: {
+                label: "Categoria",
+                id: "categoria",
+                placeholder: "Escolha uma categoria...",
+                opcoes: categorias.map((categoria) => ({
+                    valor: categoria.id,
+                    texto: categoria.nome
+                }))
+            },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: categoriaSelecionadaId,
+            onChange: setCategoriaSelecionadaId,
+            msgErro: "Selecione uma categoria"
+        }
+    ];
+
+    const aoEnviarFormulario = async (eventoEnvio: React.SubmitEvent<HTMLFormElement>) => {
+        eventoEnvio.preventDefault();
+        setTentouEnviarFormulario(true);
+        setErroDoServidor(null);
+
+        const existeCampoObrigatorioVazio =
+            !nomeProduto.trim() ||
+            !slugProduto.trim() ||
+            !descricaoProduto.trim() ||
+            !precoEmReais ||
+            !quantidadeEmEstoque ||
+            !urlImagemProduto.trim() ||
+            !categoriaSelecionadaId;
+
+        if (existeCampoObrigatorioVazio) {
+            return;
+        }
+
+        setEstaEnviando(true);
+
+        const novoProduto = {
+            nome: nomeProduto,
+            slug: slugProduto,
+            descricao: descricaoProduto,
+            detalhes: detalhesProduto,
+            preco_centavos: Number(precoEmReais),
+            estoque: Number(quantidadeEmEstoque),
+            url_imagem: urlImagemProduto,
+            categoria_id: Number(categoriaSelecionadaId),
+        };
+
+        const respostaServidor = await inserirProdutoNoBanco({ novoProduto });
+
+        setEstaEnviando(false);
+
+        if (!respostaServidor.sucesso) {
+            setErroDoServidor({
+                campo: respostaServidor.campo,
+                mensagem: respostaServidor.erro || "Erro ao cadastrar produto."
+            });
+            return;
+        }
+
+        router.push("/admin");
+    };
+
+    return (
+        <form onSubmit={aoEnviarFormulario} noValidate className="listaOpcoes">
+            {camposDoFormulario.map((campoFormulario) => {
+                if (campoFormulario.tipoCampo === "texto") {
+                    return (
+                        <CampoInput
+                            key={campoFormulario.infoInput.id}
+                            infoInput={campoFormulario.infoInput}
+                            classes={campoFormulario.classes}
+                            value={campoFormulario.value}
+                            onChange={campoFormulario.onChange}
+                            msgErro={tentouEnviarFormulario && campoFormulario.value.trim() === '' ? campoFormulario.msgErro : ''}
+                        />
+                    );
+                } else if (campoFormulario.tipoCampo === "descricao") {
+                    return (
+                        <CampoInputText
+                            key={campoFormulario.infoInput.id}
+                            infoInput={campoFormulario.infoInput}
+                            classes={campoFormulario.classes}
+                            value={campoFormulario.value}
+                            onChange={campoFormulario.onChange}
+                            msgErro={tentouEnviarFormulario && campoFormulario.value.trim() === '' ? campoFormulario.msgErro : ''}
+                        />
+                    );
+                } else {
+                    return (
+                        <CampoInputSelect
+                            key={campoFormulario.infoInput.id}
+                            infoInput={campoFormulario.infoInput}
+                            classes={campoFormulario.classes}
+                            value={campoFormulario.value}
+                            onChange={campoFormulario.onChange}
+                            msgErro={tentouEnviarFormulario && campoFormulario.value === '' ? campoFormulario.msgErro : ''}
+                        />
+                    );
+                }
+            })}
+
+            <CampoDetalhes
+                classes={CLASSES_CAMPO_PADRAO}
+                onChangeObjeto={setDetalhesProduto}
+                msgErro={tentouEnviarFormulario && Object.keys(detalhesProduto).length === 0 ? "Adicione pelo menos um detalhe do produto" : ""}
+            />
+
+            {erroDoServidor && (
+                <p className="mensagemErroFormulario" role="alert">
+                    {erroDoServidor.mensagem}
+                </p>
+            )}
+
+            <div className="painelBotoesProdutoNovo">
+                <BotaoSubmit
+                    className="botoesCadastroProdutos"
+                    label="Cadastrar novo produto"
+                    disabled={estaEnviando}
+                    conteudo={estaEnviando ? "Salvando..." : "Cadastrar Produto"}
+                />
+                <Botao
+                    className="botoesCadastroProdutos"
+                    conteudo="Voltar"
+                    onClick={() => router.push('/admin')}
+                />
+            </div>
+        </form>
+    );
+}

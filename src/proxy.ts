@@ -1,6 +1,8 @@
 import { clerkMiddleware } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
+import { prisma } from './lib/prisma'
 
+const ROTAS_APENAS_PARA_ADMIN = ['/admin', '/api/admin']
 const ROTAS_APENAS_PARA_NAO_AUTENTICADOS = ['/login', '/cadastro', '/recuperar-senha']
 const ROTAS_PRIVADAS = ['/meus-pedidos', '/pagamento-finalizado']
 
@@ -11,22 +13,43 @@ function caminhoCombinaComAlgumaRota(caminhoAcessado: string, rotas: string[]) {
 }
 
 export default clerkMiddleware(async (auth, requisicao) => {
-    const { isAuthenticated } = await auth()
+    const { userId } = await auth()
+    const isAuthenticated = Boolean(userId)
     const caminhoAcessado = requisicao.nextUrl.pathname
 
-    const usuarioLogadoEmRotaDeVisitante =
-        isAuthenticated &&
-        caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_NAO_AUTENTICADOS)
-
-    if (usuarioLogadoEmRotaDeVisitante) {
+    // Logado não deve ver login/cadastro
+    if (isAuthenticated && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_NAO_AUTENTICADOS)) {
         return NextResponse.redirect(new URL('/', requisicao.url))
     }
 
-    const visitanteEmRotaPrivada =
-        !isAuthenticated && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_PRIVADAS)
-
-    if (visitanteEmRotaPrivada) {
+    // Visitante não acessa rotas privadas
+    if (!isAuthenticated && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_PRIVADAS)) {
         return NextResponse.redirect(new URL('/login', requisicao.url))
+    }
+
+    // Rotas de admin
+    if (caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_ADMIN)) {
+        const ehApi = caminhoAcessado.startsWith('/api/')
+
+        const negarAcesso = () =>
+            ehApi
+                ? NextResponse.json({ erro: 'Não encontrado' }, { status: 404 })
+                : NextResponse.redirect(new URL('/', requisicao.url))
+
+        if (!userId) return negarAcesso()
+
+        let dadosUsuario
+        try {
+            dadosUsuario = await prisma.usuario.findUnique({
+                where: { clerk_id: userId },
+                select: { admin: true },
+            })
+        } catch (erro) {
+            console.error('Erro ao consultar usuário no middleware:', erro)
+            return negarAcesso()
+        }
+
+        if (dadosUsuario?.admin !== true) return negarAcesso()
     }
 })
 

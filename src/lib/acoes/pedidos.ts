@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { createHash } from "crypto";
 import { updateTag } from "next/cache";
 
+import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
@@ -15,7 +16,7 @@ interface ItemDoCarrinho {
 type ResultadoDoPedido =
     | { url: string }
     | {
-          erro: "NAO_AUTENTICADO" | "PRODUTO_INDISPONIVEL" | "ESTOQUE" | "GENERICO";
+          erro: "NAO_AUTENTICADO" | "PRODUTO_INDISPONIVEL" | "ESTOQUE" | "PAGO" | "GENERICO";
           produto?: string;
       };
 
@@ -101,6 +102,27 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
         if (sessaoJaExistente.status === "open" && sessaoJaExistente.url) {
             return { url: sessaoJaExistente.url };
         }
+
+        // Pagamento concluído sem o webhook ter chegado: confirma para não cobrar de novo.
+        if (
+            sessaoJaExistente.status === "complete" &&
+            sessaoJaExistente.payment_status === "paid"
+        ) {
+            await confirmarPagamentoDoPedido(pedidoPendente.stripe_sessao_id);
+            return { erro: "PAGO" };
+        }
+
+        // Sessão expirada sem webhook: devolve a reserva antes de criar outro pedido.
+        if (sessaoJaExistente.status === "expired") {
+            const estoqueFoiDevolvido = await cancelarReservaDoPedido(
+                pedidoPendente.stripe_sessao_id
+            );
+
+            if (estoqueFoiDevolvido) {
+                updateTag("produtos");
+                updateTag("produto");
+            }
+        }
     }
 
     // Chave de idempotência: evita criar duas sessões para o mesmo clique duplicado
@@ -125,6 +147,8 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
     const sessaoDeCheckout = await stripe.checkout.sessions.create(
         {
             mode: "payment",
+            // Somente cartão: não existe tratamento para pagamentos assíncronos (Pix, boleto).
+            allowed_payment_method_types: ["card"],
             expires_at: Math.floor(Date.now() / 1000) + MINUTOS_PARA_EXPIRAR_SESSAO * 60,
             line_items: itensOrdenadosPorId.map((itemDoCarrinho) => {
                 const produto = buscarProdutoDoItem(itemDoCarrinho);

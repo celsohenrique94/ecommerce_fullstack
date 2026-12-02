@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { formatarValor } from "@/app/utils/formatar";
+import { formatarValor } from "@/lib/utils/formatar";
 import { BotaoCheckout } from "@/components/BotaoCheckout"; // ajuste o caminho
 
 interface Produto {
@@ -18,6 +18,8 @@ interface CardProdutoProps {
 }
 
 export const CardProduto = ({ produto }: CardProdutoProps) => {
+    const produtoIndisponivel = produto.estoque <= 0;
+
     return (
         <div className="cardProduto">
             <Link className="linkCardProduto" href={`/produto/${produto.slug}`}>
@@ -36,12 +38,16 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
             <div className="informacoesCardProduto">
                 <div className="dadosProduto">
                     <p className="precoProduto">{formatarValor(produto.preco_centavos / 100)}</p>
-                    <p className="estoqueProduto">Unidades disponíveis: {produto.estoque}</p>
+                    <p className="estoqueProduto">
+                        {produtoIndisponivel
+                            ? 'Produto indisponível'
+                            : `Unidades disponíveis: ${produto.estoque}`}
+                    </p>
                 </div>
                 <div className="adicionarProdutoCarrinho">
                     <BotaoCheckout
                         className="botaoComprarCard"
-                        itens={produto.estoque > 0 ? [{ id: produto.id, quantidade: 1 }] : []}
+                        itens={produtoIndisponivel ? [] : [{ id: produto.id, quantidade: 1 }]}
                         textoPadrao="Comprar agora"
                     />
                 </div>

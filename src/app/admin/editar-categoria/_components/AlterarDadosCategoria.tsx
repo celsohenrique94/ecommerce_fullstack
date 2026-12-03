@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+
+import { CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInputSelect } from "@/components/CampoInputSelect";
 import { EditarRegistroCategoria } from "@/lib/acoes/editar-categoria";
-
-import { CLASSES_CAMPO_PADRAO } from "../../_components/classes-campo-formulario";
 
 interface Categoria {
     id: number;

@@ -1,6 +1,6 @@
 import { verifyWebhook } from '@clerk/nextjs/webhooks'
 import type { UserJSON } from '@clerk/nextjs/server'
-import { NextRequest } from 'next/server'
+import type { NextRequest } from 'next/server'
 
 import { prisma } from '@/lib/prisma'
 

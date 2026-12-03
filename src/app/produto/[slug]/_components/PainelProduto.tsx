@@ -38,7 +38,6 @@ export const PainelProduto = ({ produto, informacoesProduto }: PainelProdutoProp
     
                     <div className="produtoEspecificoInformacoesPreco">
                         <span className="produtoEspecificoPrecoAtual">{formatarValor(produto.preco_centavos / 100)}</span>
-                        <span className="textoAuxiliar">ou 10x de {formatarValor((produto.preco_centavos / 10) / 100)} sem juros</span>
                     </div>
     
                     {produtoIndisponivel ? (

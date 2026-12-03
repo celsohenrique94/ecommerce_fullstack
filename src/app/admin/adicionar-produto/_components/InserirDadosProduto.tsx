@@ -3,17 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { inserirProdutoNoBanco } from "@/lib/acoes/adicionar-produto";
-
+import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput, type CampoInputProps } from "@/components/CampoInput";
 import { CampoInputSelect, type CampoSelectProps } from "@/components/CampoInputSelect";
 import { CampoInputText, type CampoInputTextProps } from "@/components/CampoInputText";
+import { inserirProdutoNoBanco } from "@/lib/acoes/adicionar-produto";
 
 import { CampoDetalhes } from "./CampoDetalhes";
-
-import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "../../_components/classes-campo-formulario";
 
 type CampoFormularioTexto = CampoInputProps & { tipoCampo: "texto" };
 type CampoFormularioDescricao = CampoInputTextProps & { tipoCampo: "descricao" };

@@ -1,6 +1,6 @@
 import { CarrinhoCliente } from './_components/CarrinhoCliente';
 
-import '../carrinho/_style/carrinho.css'
+import './_style/carrinho.css'
 
 export default function PaginaCarrinho() {
     return (

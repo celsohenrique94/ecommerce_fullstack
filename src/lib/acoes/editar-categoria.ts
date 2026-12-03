@@ -1,13 +1,15 @@
 "use server"
 
+import { updateTag } from "next/cache";
+
 import { Prisma } from "@/generated/prisma/client";
 import {
     MENSAGEM_URL_DE_IMAGEM_DO_CLOUDINARY,
     urlDeImagemPertenceAoCloudinary,
-} from "../imagens/url-de-imagem-cloudinary";
-import { prisma } from "../prisma";
+} from "@/lib/imagens/url-de-imagem-cloudinary";
+import { prisma } from "@/lib/prisma";
+
 import { usuarioLogadoEhAdministrador } from "./verificar-admin";
-import { updateTag } from "next/cache";
 
 interface DadosCategoria {
     id: number;

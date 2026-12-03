@@ -1,6 +1,7 @@
 import { clerkMiddleware } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
-import { prisma } from './lib/prisma'
+
+import { prisma } from '@/lib/prisma'
 
 const ROTAS_APENAS_PARA_ADMIN = ['/admin', '/api/admin']
 const ROTAS_APENAS_PARA_NAO_AUTENTICADOS = ['/login', '/cadastro', '/recuperar-senha']

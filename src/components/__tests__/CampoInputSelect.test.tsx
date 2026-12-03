@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CampoInputSelect } from "../CampoInputSelect";
 

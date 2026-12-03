@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { BotaoCheckout } from "@/components/BotaoCheckout";
 import { formatarValor } from "@/lib/utils/formatar";
-import { BotaoCheckout } from "@/components/BotaoCheckout"; // ajuste o caminho
 
 interface Produto {
     id: number;

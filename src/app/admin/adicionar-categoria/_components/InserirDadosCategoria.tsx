@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { inserirCategoriaNoBanco } from "@/lib/acoes/adicionar-categoria";
-
+import { CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput, type CampoInputProps } from "@/components/CampoInput";
-
-import { CLASSES_CAMPO_PADRAO } from "../../_components/classes-campo-formulario";
+import { inserirCategoriaNoBanco } from "@/lib/acoes/adicionar-categoria";
 
 export function InserirDadosCategoria() {
     const router = useRouter();
@@ -46,7 +44,7 @@ export function InserirDadosCategoria() {
         }
     ];
 
-    const aoEnviarFormulario = async (eventoEnvio: React.FormEvent) => {
+    const aoEnviarFormulario = async (eventoEnvio: React.SubmitEvent<HTMLFormElement>) => {
         eventoEnvio.preventDefault();
         setTentouEnviarFormulario(true);
         setErroDoServidor(null);

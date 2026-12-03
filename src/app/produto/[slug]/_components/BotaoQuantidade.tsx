@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCartShopping, faCheck, faMinus, faPlus } from '@fortawesome/free-solid-svg-icons'
 
-import { usarCarrinho } from '@/lib/carrinho/carrinho'
 import { Botao } from '@/components/Botao'
-import { BotaoCheckout } from '@/components/BotaoCheckout' // ajuste para onde o arquivo está
+import { BotaoCheckout } from '@/components/BotaoCheckout'
+import { usarCarrinho } from '@/lib/carrinho/carrinho'
 
 interface BotaoQuantidadeProps {
     id: number;

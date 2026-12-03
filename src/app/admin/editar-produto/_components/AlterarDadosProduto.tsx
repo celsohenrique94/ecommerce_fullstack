@@ -3,15 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
+import { CampoDetalhes } from "@/app/admin/adicionar-produto/_components/CampoDetalhes";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput } from "@/components/CampoInput";
 import { CampoInputSelect } from "@/components/CampoInputSelect";
 import { CampoInputText } from "@/components/CampoInputText";
 import { EditarRegistroProduto } from "@/lib/acoes/editar-produto";
-
-import { CampoDetalhes } from "../../adicionar-produto/_components/CampoDetalhes";
-import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "../../_components/classes-campo-formulario";
 
 interface Categoria {
     id: number;

@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { AssistenteChat } from '@/components/AssistenteChat'
 import { buscarCategorias } from '@/lib/dados/categoria'
 
 import { SkeletonBannersCategoria } from './pagina-inicial/_components/SkeletonBannersCategoria'
@@ -61,6 +62,7 @@ export default function PaginaInicial() {
                     <BannerCategoria/>
                 </Suspense>
             </main>
+            <AssistenteChat />
         </div>
     )
 }

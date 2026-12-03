@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: false,
+  outputFileTracingIncludes: {
+    "/api/chat": ["./src/lib/agente/AGENTE.md"],
+  },
   images: {
     remotePatterns: [
       {

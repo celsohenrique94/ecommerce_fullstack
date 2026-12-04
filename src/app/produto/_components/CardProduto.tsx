@@ -21,7 +21,7 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
     const produtoIndisponivel = produto.estoque <= 0;
 
     return (
-        <div className="relative flex flex-col justify-between p-2.5 bg-card-produto rounded-lg shadow-menu hover:-translate-y-[6px] hover:shadow-[0_8px_20px_rgba(255,122,26,0.28)]">
+        <div className="relative flex flex-col justify-between p-2.5 max-[600px]:p-2 bg-card-produto rounded-lg shadow-menu hover:-translate-y-[6px] hover:shadow-[0_8px_20px_rgba(255,122,26,0.28)]">
             <Link
                 className="text-inherit no-underline after:absolute after:inset-0 after:content-['']"
                 href={`/produto/${produto.slug}`}
@@ -35,14 +35,14 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
                         loading="eager"
                         className="w-full h-auto aspect-[3/2] object-cover bg-white rounded"
                     />
-                    <h2 className="mt-[5px] text-[14px] font-normal text-item-menu">{produto.nome}</h2>
+                    <h2 className="mt-[5px] text-[14px] max-[600px]:text-[12px] max-[600px]:leading-snug font-normal text-item-menu">{produto.nome}</h2>
                 </div>
             </Link>
 
             <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-center">
-                    <p className="text-[16px] font-bold text-left text-[#d94f00]">{formatarValor(produto.preco_centavos / 100)}</p>
-                    <p className="text-[0.7em] text-right text-black">
+                <div className="flex justify-between items-center max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-1">
+                    <p className="text-[16px] max-[600px]:text-[14px] font-bold text-left text-[#d94f00]">{formatarValor(produto.preco_centavos / 100)}</p>
+                    <p className="text-[0.7em] max-[600px]:text-[10px] text-right max-[600px]:text-left text-black">
                         {produtoIndisponivel
                             ? 'Produto indisponível'
                             : `Unidades disponíveis: ${produto.estoque}`}
@@ -50,7 +50,7 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
                 </div>
                 <div className="relative z-10">
                     <BotaoCheckout
-                        className="p-[3px] w-full font-[inherit] bg-white border border-black cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="p-[3px] w-full font-[inherit] bg-white border border-black cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed max-[600px]:min-h-11 max-[600px]:px-1 max-[600px]:text-[12px] max-[600px]:leading-tight"
                         itens={produtoIndisponivel ? [] : [{ id: produto.id, quantidade: 1 }]}
                         textoPadrao="Comprar agora"
                     />

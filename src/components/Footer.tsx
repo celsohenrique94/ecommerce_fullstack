@@ -15,8 +15,8 @@ export const Footer = () => {
 
 
     return (
-         <footer className="mt-5 [border-top:2px_solid_var(--corCardProduto)] bg-cabecalho px-10 pt-8 pb-4 text-item-menu">
-            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))] gap-6 mx-auto pl-[10%] max-w-[1200px]">
+         <footer className="mt-5 [border-top:2px_solid_var(--corCardProduto)] bg-cabecalho px-4 md:px-10 pt-8 pb-4 text-item-menu">
+            <div className="grid grid-cols-1 md:[grid-template-columns:repeat(auto-fit,minmax(300px,1fr))] gap-6 mx-auto md:pl-[10%] max-w-[1200px]">
                 <div>
                     <h3 className="mb-2.5 text-[18px] text-item-menu">PetShop Store</h3>
                     <p>Tudo para o seu pet, em um só lugar!</p>
@@ -26,7 +26,7 @@ export const Footer = () => {
                     <ul className="leading-[2] list-none">
                         {linksRodape.map((links) =>(
                             <li key={links.id}>
-                                <Link className="text-item-menu [transition:color_0.2s] hover:text-botao-destaque" href={links.href}>{links.texto}</Link>
+                                <Link className="text-item-menu max-md:inline-flex max-md:items-center max-md:min-h-11 [transition:color_0.2s] hover:text-botao-destaque" href={links.href}>{links.texto}</Link>
                             </li>
                         ))}
                     </ul>

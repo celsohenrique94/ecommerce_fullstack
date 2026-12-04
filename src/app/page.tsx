@@ -12,7 +12,7 @@ async function BannerCategoria() {
     const banners_categoria = await buscarCategorias();
 
     return (
-        <section className="grid grid-cols-4 w-full h-auto">
+        <section className="grid grid-cols-2 md:grid-cols-4 w-full h-auto">
                     {banners_categoria
                         .filter((banner) => banner.url_banner)
                         .map((banner) => (
@@ -56,7 +56,7 @@ export default function PaginaInicial() {
                         />
                     </Link>
                 </section>              
-                <h2 className="m-[30px] text-center">Produtos por Categoria</h2>
+                <h2 className="m-5 md:m-[30px] text-center">Produtos por Categoria</h2>
                 <Suspense fallback={<SkeletonBannersCategoria/>}>
                     <BannerCategoria/>
                 </Suspense>

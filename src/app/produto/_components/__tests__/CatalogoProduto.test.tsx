@@ -117,4 +117,35 @@ describe("CatalogoProduto", () => {
 
         expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto");
     });
+
+    it("filtra pela categoria escolhida no select do celular", () => {
+        const substituirUrl = vi
+            .spyOn(window.history, "replaceState")
+            .mockImplementation(() => {});
+
+        renderizarCatalogo();
+
+        fireEvent.change(
+            screen.getByRole("combobox", { name: "Filtrar por categoria" }),
+            { target: { value: "2" } }
+        );
+
+        expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto?categoria=petiscos");
+    });
+
+    it("limpa o filtro ao escolher todas as categorias no select do celular", () => {
+        searchParamsMock.current = new URLSearchParams("categoria=racoes");
+        const substituirUrl = vi
+            .spyOn(window.history, "replaceState")
+            .mockImplementation(() => {});
+
+        renderizarCatalogo();
+
+        fireEvent.change(
+            screen.getByRole("combobox", { name: "Filtrar por categoria" }),
+            { target: { value: "" } }
+        );
+
+        expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto");
+    });
 });

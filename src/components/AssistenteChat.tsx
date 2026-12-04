@@ -112,7 +112,7 @@ export function AssistenteChat() {
     return (
         <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
             {chatEstaAberto && (
-                <div className="flex flex-col mb-3 w-[320px] h-[480px] bg-white border border-[#e5e7eb] rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.2)]">
+                <div className="flex flex-col mb-3 w-[calc(100vw_-_2rem)] max-w-[320px] h-[480px] max-h-[calc(100dvh_-_2rem)] bg-white border border-[#e5e7eb] rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.2)]">
                     <div className="px-4 py-3 font-semibold text-white bg-[#f97316] rounded-t-xl">
                         Assistente da loja
                     </div>
@@ -149,12 +149,12 @@ export function AssistenteChat() {
                             onChange={(evento) => setTextoDigitado(evento.target.value)}
                             onKeyDown={(evento) => evento.key === "Enter" && enviarMensagem()}
                             placeholder="Digite sua mensagem..."
-                            className="flex-1 px-3 py-2 text-[14px] text-[#1f2937] border border-[#d1d5db] rounded-lg outline-none"
+                            className="flex-1 min-w-0 min-h-11 px-3 py-2 text-[14px] text-[#1f2937] border border-[#d1d5db] rounded-lg outline-none"
                         />
                         <button
                             onClick={enviarMensagem}
                             disabled={estaAguardandoResposta}
-                            className="px-3 py-2 text-[14px] text-white bg-[#f97316] border-none rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-3 py-2 min-h-11 text-[14px] text-white bg-[#f97316] border-none rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Enviar
                         </button>

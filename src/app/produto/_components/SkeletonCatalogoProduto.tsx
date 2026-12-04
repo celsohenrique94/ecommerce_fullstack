@@ -6,7 +6,7 @@ export function SkeletonCatalogoProduto({ quantidade = 10 }: { quantidade?: numb
             <aside className="shrink-0 p-2.5 w-[250px] bg-cabecalho shadow-menu">
                 <h2 className="mb-5 pb-[5px] text-center text-item-menu [border-bottom:var(--bordaMenu)]">Nossa loja</h2>
                 <h3 className="mb-[15px] px-2.5 py-1.5 text-[1.1em] font-bold text-item-menu">Categorias</h3>
-                <ul>
+                <ul className="list-none">
                     {Array.from({ length: 8 }).map((_, indice) => (
                         <li key={indice}>
                             <div className={`${CLASSES_SKELETON} w-full h-9 rounded-lg`} />

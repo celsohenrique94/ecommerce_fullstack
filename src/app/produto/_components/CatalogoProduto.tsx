@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 import { Botao } from '@/components/Botao'
 
@@ -25,11 +25,13 @@ interface Categoria {
 interface CatalogoProdutoProps {
     produtos: Produto[];
     categorias: Categoria[];
-    categoriaInicial: number | null;
 }
 
-export function CatalogoProduto({ produtos, categorias, categoriaInicial }: CatalogoProdutoProps) {
-    const [categoriaSelecionada, setCategoriaSelecionada] = useState<number | null>(categoriaInicial);
+export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) {
+    const searchParams = useSearchParams();
+    const slugDaCategoria = searchParams.get('categoria');
+    const categoriaSelecionada =
+        categorias.find((categoria) => categoria.slug === slugDaCategoria)?.id ?? null;
 
     const produtosExibidos = categoriaSelecionada !== null
         ? produtos.filter((produto) => produto.categoria_id === categoriaSelecionada)
@@ -37,12 +39,11 @@ export function CatalogoProduto({ produtos, categorias, categoriaInicial }: Cata
 
     // Clicar na categoria já ativa volta para "todos".
     function selecionarCategoria(categoria: Categoria | null) {
-        const novaCategoria = 
+        const novaCategoria =
             categoria === null || categoria.id === categoriaSelecionada
                 ? null
-                : categoria
-        setCategoriaSelecionada(novaCategoria?.id ?? null);
-        const url = novaCategoria ? `/produto?categoria=${novaCategoria.slug}` : '/produto'; 
+                : categoria;
+        const url = novaCategoria ? `/produto?categoria=${novaCategoria.slug}` : '/produto';
         window.history.replaceState(null, '', url);
     }
     const classesItemMenuAtivo = 'block px-2.5 py-1.5 w-full text-[15px] leading-normal font-[inherit] text-left no-underline text-white bg-botao-destaque rounded-lg border-none cursor-pointer [transition:background_0.2s,color_0.2s]';

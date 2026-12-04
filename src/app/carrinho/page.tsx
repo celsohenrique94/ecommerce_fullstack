@@ -1,13 +1,13 @@
-import { CarrinhoCliente } from './_components/CarrinhoCliente';
+import { PaginaConteudo } from '@/components/PaginaConteudo';
 
-import './_style/carrinho.css'
+import { CarrinhoCliente } from './_components/CarrinhoCliente';
 
 export default function PaginaCarrinho() {
     return (
     <div>
-        <main className="paginaConteudo">
+        <PaginaConteudo>
             <CarrinhoCliente/>
-        </main>
+        </PaginaConteudo>
     </div>
     );
 }

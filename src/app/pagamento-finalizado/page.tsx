@@ -4,12 +4,13 @@ import { Suspense } from 'react';
 
 import { auth } from '@clerk/nextjs/server';
 
+import { PaginaConteudo } from '@/components/PaginaConteudo';
+import { PainelCartao } from '@/components/PainelCartao';
+
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
 
 import { formatarValor } from '@/lib/utils/formatar';
-
-import './pagamento-finalizado.css';
 
 type PropriedadesDaPagina = { searchParams: Promise<{ session_id?: string }>; };
 
@@ -25,11 +26,11 @@ export default function PagamentoFinalizado({ searchParams }: PropriedadesDaPagi
 
 function CarregandoPagamentoFinalizado() {
     return (
-        <div className="paginaConteudo">
-            <div className="painelCartao">
-                <h1 className="tituloAprovado">Carregando seu pedido...</h1>
-            </div>
-        </div>
+        <PaginaConteudo elemento="div">
+            <PainelCartao>
+                <h1 className="mb-2 text-[1.5rem] text-texto-item">Carregando seu pedido...</h1>
+            </PainelCartao>
+        </PaginaConteudo>
     );
 }
 
@@ -63,9 +64,9 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
     const primeiroNomeUsuario = pedido.usuario.nome.split(' ')[0];
 
     return (
-        <div className="paginaConteudo">
-            <div className="painelCartao painelAprovado">
-                <div className="iconeAprovado">
+        <PaginaConteudo elemento="div">
+            <PainelCartao className="mx-auto max-w-[560px] text-center">
+                <div className="flex justify-center items-center mx-auto mt-2 mb-5 w-[76px] h-[76px] text-[1.8rem] text-[#16a34a] bg-white rounded-full">
                     <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -78,47 +79,47 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
                     </svg>
                 </div>
 
-                <h1 className="tituloAprovado">
+                <h1 className="mb-2 text-[1.5rem] text-texto-item">
                     {pagamentoAprovado ? 'Pagamento aprovado!' : 'Confirmando seu pagamento...'}
                 </h1>
-                <p className="textoAprovado">
+                <p className="mb-6 text-[0.9rem] leading-[1.5] text-texto-suave">
                     {pagamentoAprovado ? (
                         <>
-                            Obrigado, <strong>{primeiroNomeUsuario}</strong>! Recebemos o seu
+                            Obrigado, <strong className="text-texto-item">{primeiroNomeUsuario}</strong>! Recebemos o seu
                             pedido.
                         </>
                     ) : (
                         <>
                             Estamos aguardando a confirmação,{' '}
-                            <strong>{primeiroNomeUsuario}</strong>. Atualize a página em alguns
+                            <strong className="text-texto-item">{primeiroNomeUsuario}</strong>. Atualize a página em alguns
                             segundos.
                         </>
                     )}
                 </p>
 
-                <div className="resumoAprovado">
-                    <div className="linhaAprovado">
+                <div className="mb-5 [border:var(--bordaPadrao)] rounded-[10px] text-left">
+                    <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
                         <span>Pedido</span>
-                        <strong>#{pedido.id}</strong>
+                        <strong className="text-texto-item">#{pedido.id}</strong>
                     </div>
-                    <div className="linhaAprovado">
+                    <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
                         <span>Método de pagamento</span>
-                        <strong>
+                        <strong className="text-texto-item">
                             {cartaoUtilizado
                                 ? `Cartão ${cartaoUtilizado.brand} final ${cartaoUtilizado.last4}`
                                 : 'Cartão'}
                         </strong>
                     </div>
-                    <div className="linhaAprovado">
+                    <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
                         <span>Total</span>
-                        <strong>{formatarValor(pedido.total_centavos / 100)}</strong>
+                        <strong className="text-texto-item">{formatarValor(pedido.total_centavos / 100)}</strong>
                     </div>
                 </div>
 
-                <Link href="/produto" className="botaoVoltar">
+                <Link href="/produto" className="inline-block px-5 py-2.5 text-[0.85rem] font-semibold text-texto-item bg-white [border:var(--bordaPadrao)] rounded-lg no-underline">
                     Voltar para a loja
                 </Link>
-            </div>
-        </div>
+            </PainelCartao>
+        </PaginaConteudo>
     );
 }

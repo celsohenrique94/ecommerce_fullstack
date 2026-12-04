@@ -21,27 +21,27 @@ interface ItemCarrinhoProps {
 
 export const ItemCarrinho = ({ item, botaoAumentar, botaoDiminuir, botaoRemover }: ItemCarrinhoProps) => {
     return (
-        <div className="itemCarrinho" key={item.id}>
-            <div className="itemCarrinhoInformacoes">
-                <div className="itemCarrinhoDescricao">{item.nome}</div>
-                <div className="itemCarrinhoPrecoUnitario">{formatarValor(item.preco_centavos / 100)}/un</div>
+        <div className="flex flex-wrap items-center gap-3 py-4 [border-bottom:var(--bordaPadrao)] last:border-b-0" key={item.id}>
+            <div className="flex-1 [@media(max-width:600px)]:basis-[calc(100%_-_100px)]">
+                <div className="text-[0.85rem] font-semibold text-texto-item">{item.nome}</div>
+                <div className="mt-0.5 text-[0.75rem] text-texto-suave">{formatarValor(item.preco_centavos / 100)}/un</div>
             </div>
-            <div className="itemCarrinhoQuantidade">
+            <div className="flex items-center [border:var(--bordaPadrao)] rounded-lg">
                 <Botao 
-                    className={"itemCarrinhoBotaoQuantidade"}
+                    className={"px-3 py-2 text-texto-item bg-transparent border-none cursor-pointer [transition:background-color_0.2s] hover:bg-fundo-pagina"}
                     label={`Diminuir quantidade de ${item.nome}`}
                     onClick={botaoDiminuir}
                     conteudo={<FontAwesomeIcon icon={faMinus}/>}/>
-                <span className="itemCarrinhoQuantidadeValor">{item.quantidadeSelecionada}</span>
+                <span className="min-w-7 text-center text-[0.9rem] font-semibold">{item.quantidadeSelecionada}</span>
                 <Botao
-                    className={"itemCarrinhoBotaoQuantidade"}
+                    className={"px-3 py-2 text-texto-item bg-transparent border-none cursor-pointer [transition:background-color_0.2s] hover:bg-fundo-pagina"}
                     label={`Aumentar quantidade de ${item.nome}`}
                     onClick={botaoAumentar}
                     conteudo={<FontAwesomeIcon icon={faPlus}/>}/>
             </div>
-            <div className="itemCarrinhoPrecoTotal">{formatarValor((item.preco_centavos * item.quantidadeSelecionada) / 100)}</div>
+            <div className="min-w-[90px] text-right">{formatarValor((item.preco_centavos * item.quantidadeSelecionada) / 100)}</div>
             <Botao
-                className={"itemCarrinhoBotaoRemover"}
+                className={"p-2 text-texto-suave bg-transparent border-none cursor-pointer [transition:color_0.2s] hover:text-botao-login"}
                 label={`Remover ${item.nome} do carrinho`}
                 onClick={botaoRemover}
                 conteudo={<FontAwesomeIcon icon={faTrash}/>}/>

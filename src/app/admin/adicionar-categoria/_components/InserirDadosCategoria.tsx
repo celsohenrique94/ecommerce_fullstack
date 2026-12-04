@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
+import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput, type CampoInputProps } from "@/components/CampoInput";
+import { CLASSES_MENSAGEM_ERRO_FORMULARIO } from "@/components/classes-formulario";
 import { inserirCategoriaNoBanco } from "@/lib/acoes/adicionar-categoria";
 
 export function InserirDadosCategoria() {
@@ -82,7 +84,7 @@ export function InserirDadosCategoria() {
     };
 
     return (
-        <form onSubmit={aoEnviarFormulario} noValidate className="listaOpcoes">
+        <form onSubmit={aoEnviarFormulario} noValidate className={CLASSES_FORMULARIO_ADMIN}>
             {camposDoFormulario.map((campoFormulario) => (
                 <CampoInput
                     key={campoFormulario.infoInput.id}
@@ -95,20 +97,20 @@ export function InserirDadosCategoria() {
             ))}
 
             {erroDoServidor && (
-                <p className="mensagemErroFormulario" role="alert">
+                <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
                     {erroDoServidor.mensagem}
                 </p>
             )}
 
-            <div className="painelBotoesProdutoNovo">
+            <div className={CLASSES_PAINEL_BOTOES_ADMIN}>
                 <BotaoSubmit
-                    className="botoesCadastroProdutos"
+                    className={CLASSES_BOTAO_CADASTRO}
                     label="Cadastrar nova categoria"
                     disabled={estaEnviando}
                     conteudo={estaEnviando ? "Salvando..." : "Cadastrar Categoria"}
                 />
                 <Botao
-                    className="botoesCadastroProdutos"
+                    className={CLASSES_BOTAO_CADASTRO}
                     conteudo="Voltar"
                     onClick={() => router.push("/admin")}
                 />

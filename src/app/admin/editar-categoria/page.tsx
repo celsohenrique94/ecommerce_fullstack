@@ -1,13 +1,14 @@
 import { buscarCategorias } from "@/lib/dados/categoria";
+
+import { CLASSES_PAGINA_ADMIN } from "@/app/admin/_components/classes-admin";
+
 import { AlterarDadosCategoria } from "./_components/AlterarDadosCategoria";
-import '../_style/admin.css';
-import '@/app/cadastro/cadastro.css';
 
 export default async function EditarCategoria() {
     const dadosCategorias = await buscarCategorias();
     return (
         <main>
-            <div className="paginaAdmin">
+            <div className={CLASSES_PAGINA_ADMIN}>
                 <AlterarDadosCategoria categorias={dadosCategorias}/>
             </div>
         </main>

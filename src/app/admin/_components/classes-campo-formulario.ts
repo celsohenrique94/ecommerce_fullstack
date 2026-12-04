@@ -1,13 +1,11 @@
-import type { ClassesCampoFormulario } from "@/components/CampoFormulario";
+import {
+    CLASSES_CAMPO_CADASTRO,
+    CLASSES_ENTRADA_DESCRICAO,
+} from "@/components/classes-formulario";
 
-export const CLASSES_CAMPO_PADRAO: ClassesCampoFormulario = {
-    campo: 'campoCadastro',
-    rotulo: 'rotuloFormulario',
-    entrada: 'entradaFormulario',
-    mensagemErro: 'mensagemErroFormulario',
-};
+export const CLASSES_CAMPO_PADRAO = CLASSES_CAMPO_CADASTRO;
 
-export const CLASSES_CAMPO_DESCRICAO: ClassesCampoFormulario = {
-    ...CLASSES_CAMPO_PADRAO,
-    entrada: 'entradaFormulario entradaDescricao',
+export const CLASSES_CAMPO_DESCRICAO = {
+    ...CLASSES_CAMPO_CADASTRO,
+    entrada: CLASSES_ENTRADA_DESCRICAO,
 };

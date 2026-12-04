@@ -1,13 +1,12 @@
-import "@/app/cadastro/cadastro.css";
-import "../_style/admin.css";
+import { CLASSES_PAGINA_ADMIN, CLASSES_TITULO_ADMIN } from "@/app/admin/_components/classes-admin";
 
 import { InserirDadosCategoria } from "./_components/InserirDadosCategoria";
 
 export default function PaginaAdicionarCategoria() {
     return (
         <main>
-            <div className="paginaAdmin">
-                <h1>Cadastrar Categoria</h1>
+            <div className={CLASSES_PAGINA_ADMIN}>
+                <h1 className={CLASSES_TITULO_ADMIN}>Cadastrar Categoria</h1>
                 <InserirDadosCategoria />
             </div>
         </main>

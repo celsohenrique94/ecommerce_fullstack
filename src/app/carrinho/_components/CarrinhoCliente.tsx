@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
+import { PainelCartao } from '@/components/PainelCartao';
+import { TituloSecao } from '@/components/TituloSecao';
 import { buscarProdutosPorId } from '@/lib/acoes/produtos';
 import { usarCarrinho } from '@/lib/carrinho/carrinho';
 
@@ -50,14 +52,14 @@ export function CarrinhoCliente() {
     );
 
     return (
-        <div className="carrinhoGrade">
+        <div className="grid grid-cols-1 gap-[30px] min-[1000px]:grid-cols-[1fr_400px]">
             <section>
-                <div className="painelCartao">
-                    <h2 className="carrinhoPainelTitulo">
+                <PainelCartao>
+                    <TituloSecao className="justify-between">
                         <span>{produtosCarregados.length === 0 ? 'Seu carrinho está vazio' : 'Meu carrinho'}</span>
-                        <span className="textoAuxiliar">{produtosCarregados.length} itens</span>
-                    </h2>
-                    <div className="carrinhoLista">
+                        <span className="text-[0.8rem] font-normal text-texto-suave">{produtosCarregados.length} itens</span>
+                    </TituloSecao>
+                    <div className="flex flex-col">
                         {itensComDadosDoProduto.map((itemDetalhado) => (
                             <ItemCarrinho
                                 key={itemDetalhado.id}
@@ -72,10 +74,10 @@ export function CarrinhoCliente() {
                             />
                         ))}
                     </div>
-                    <Link href="/" className="carrinhoLinkContinuar">
+                    <Link href="/" className="inline-block mt-4 text-[0.85rem] font-semibold text-checkout no-underline hover:underline">
                         ← Continuar comprando
                     </Link>
-                </div>
+                </PainelCartao>
             </section>
             <ResumoCarrinho totalItens={quantidadeTotalItens} totalValor={valorTotalCentavos}/>
         </div>

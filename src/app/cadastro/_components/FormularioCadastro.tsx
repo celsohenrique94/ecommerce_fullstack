@@ -10,6 +10,19 @@ import { exibirMensagemErro } from '@/lib/utils/mensagem-erro';
 import { Botao } from '@/components/Botao';
 import { BotaoSubmit } from '@/components/BotaoSubmit';
 import { CampoInput } from '@/components/CampoInput';
+import {
+    CLASSES_BOTAO_LINK_ACAO,
+    CLASSES_BOTAO_PRINCIPAL,
+    CLASSES_BOTAO_SECUNDARIO_ACAO,
+} from '@/components/classes-botoes';
+import {
+    CLASSES_CAMPO_CADASTRO,
+    CLASSES_FORMULARIO_PADRAO,
+    CLASSES_LINK_DESTAQUE,
+    CLASSES_MENSAGEM_CODIGO,
+    CLASSES_RODAPE_FORMULARIO,
+    CLASSES_TITULO_FORMULARIO,
+} from '@/components/classes-formulario';
 
 export const FormularioCadastro = () => {
     const router = useRouter()
@@ -25,12 +38,7 @@ export const FormularioCadastro = () => {
     const [erroConfirmarSenha, setErroConfirmarSenha] = useState('')
     const [corrigidos, setCorrigidos] = useState<Record<string, boolean>>({})
 
-    const classesCadastro = {
-        campo: 'campoCadastro',
-        rotulo: 'rotuloFormulario',
-        entrada: 'entradaFormulario',
-        mensagemErro: 'mensagemErroFormulario',
-    }
+    const classesCadastro = CLASSES_CAMPO_CADASTRO
 
     const corrigir = (campo: string) =>
         setCorrigidos((anterior) => ({ ...anterior, [campo]: true }))
@@ -60,7 +68,7 @@ export const FormularioCadastro = () => {
         evento.preventDefault()
         setErroConfirmarSenha('')
 
-        if (senha !== confirmarSenha) { // Verifica se as senhas digitadas são iguais, caso contrário exibir uma mensagem de erro
+        if (senha !== confirmarSenha) {
             setErroConfirmarSenha(exibirMensagemErro('senhas_diferentes'))
             return
         }
@@ -72,11 +80,11 @@ export const FormularioCadastro = () => {
             password: senha,
         })
         
-        setCorrigidos({}) // Usado na dinâmica de mensagens de erro, caso o usuário digite algo a mensagem some
+        setCorrigidos({})
 
-        if (error) return // Se as informações inseridas forem incorretas, o Clerk retorna o erro.
+        if (error) return
 
-        await signUp.verifications.sendEmailCode() // Se tudo ocorrer bem, envia um código de confirmação para o email
+        await signUp.verifications.sendEmailCode()
     }
 
     const handleVerify = async (evento: React.SubmitEvent<HTMLFormElement>) => {
@@ -105,14 +113,14 @@ export const FormularioCadastro = () => {
 
     if (waitingCode) {
         return (
-            <div className="paginaCadastro">
-                <div className="blocoCadastro">
-                    <h1 id="tituloCadastro" className="tituloFormulario">
+            <div className="flex justify-center items-center my-5 px-5 min-h-[500px]">
+                <div className="p-5 w-full max-w-[450px] bg-white">
+                    <h1 id="tituloCadastro" className={CLASSES_TITULO_FORMULARIO}>
                     Verificar seu e-mail
                     </h1>
-                    <p className="mensagemCodigo">Um código foi enviado para o seu email</p>
+                    <p className={CLASSES_MENSAGEM_CODIGO}>Um código foi enviado para o seu email</p>
 
-                    <form className="formularioPadrao" onSubmit={handleVerify}>
+                    <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleVerify}>
                         <CampoInput
                             infoInput={{ label: 'Código', id: 'codigo', type: 'text', autoComplete: 'one-time-code', obrigatorio: false }}
                             classes={classesCadastro}
@@ -121,21 +129,21 @@ export const FormularioCadastro = () => {
                             msgErro={errors.fields.code && errors.fields.code.message} />
 
                         <BotaoSubmit
-                            className={"botaoPrincipal"}
+                            className={CLASSES_BOTAO_PRINCIPAL}
                             label={"Botão de confirmação do código enviado pelo email"}
                             disabled={fetchStatus === 'fetching'}
                             conteudo={"Verificar"}/>
                     </form>
 
-                    <div className="acoesVerificacaoCadastro">
+                    <div className="flex flex-col items-center gap-3 mt-6">
                         <Botao
-                            className={"botaoLinkAcao"}
+                            className={CLASSES_BOTAO_LINK_ACAO}
                             label={"Reenviar código para o email"}
                             onClick={() => signUp.verifications.sendEmailCode()}
                             conteudo={"Reenviar código"}
                         />
                         <Botao
-                            className={"botaoSecundarioAcao"}
+                            className={CLASSES_BOTAO_SECUNDARIO_ACAO}
                             label={"Voltar para a página de cadastro"}
                             onClick={() => { signUp.reset(); setCodigo('')}}
                             conteudo={"Voltar"}
@@ -147,9 +155,9 @@ export const FormularioCadastro = () => {
     }
     return (
     <>
-        <h1 className="tituloFormulario">Cadastrar usuário</h1>
-        <form className="formularioPadrao" onSubmit={handleRegister} noValidate>
-            <div className="linhaNomeSobrenome">
+        <h1 className={CLASSES_TITULO_FORMULARIO}>Cadastrar usuário</h1>
+        <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleRegister} noValidate>
+            <div className="grid grid-cols-2 gap-4 [@media(max-width:480px)]:grid-cols-1">
                 <CampoInput
                     infoInput={{ label: 'Nome', id: 'nome', type: 'text', autoComplete: 'given-name' }}
                     classes={classesCadastro}
@@ -187,14 +195,14 @@ export const FormularioCadastro = () => {
                 msgErro={erroConfirmarSenha} />
 
             <BotaoSubmit
-                className={"botaoPrincipal"}
+                className={CLASSES_BOTAO_PRINCIPAL}
                 label={"Botão de confirmação de cadastro"}
                 disabled={fetchStatus === 'fetching'}
                 conteudo={"Cadastrar"}/>
         </form>
-        <p className="rodapeFormulario">
+        <p className={CLASSES_RODAPE_FORMULARIO}>
             Já tem conta?{' '}
-            <Link className="linkDestaque" href="/login">
+            <Link className={CLASSES_LINK_DESTAQUE} href="/login">
                 Entrar
             </Link>
         </p>

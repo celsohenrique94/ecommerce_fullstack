@@ -6,27 +6,28 @@ import { connection } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 
 import { AcoesDoPedido } from "@/components/AcoesDoPedido";
+import { PaginaConteudo } from "@/components/PaginaConteudo";
+import { PainelCartao } from "@/components/PainelCartao";
+import { TituloSecao } from "@/components/TituloSecao";
 import { prisma } from "@/lib/prisma";
 
 import { formatarData, formatarValor } from "@/lib/utils/formatar";
 
-import "./meus-pedidos.css";
-
 interface InformacoesStatusPedido {
     rotulo: string;
-    classeCss: string;
+    classesStatus: string;
     descricaoPagamento: string;
 };
 
 const INFORMACOES_POR_STATUS: Record<string, InformacoesStatusPedido> = {
     PENDENTE: {
         rotulo: "Aguardando pagamento",
-        classeCss: "statusPendente",
+        classesStatus: "text-[#854d0e]",
         descricaoPagamento: "Pague antes que o prazo expire",
     },
     PAGO: {
         rotulo: "Pago",
-        classeCss: "statusPago",
+        classesStatus: "text-[#166534]",
         descricaoPagamento: "Pagamento confirmado",
     },
 };
@@ -40,13 +41,13 @@ function obterDataLimitePedidosPendentes(): Date {
 export default function MeusPedidos() {
     return (
         <div>
-            <main className="paginaConteudo">
-                <div className="painelCartao">
+            <PaginaConteudo>
+                <PainelCartao>
                     <Suspense fallback={<p>Carregando pedidos...</p>}>
                         <ListaDePedidos />
                     </Suspense>
-                </div>
-            </main>
+                </PainelCartao>
+            </PaginaConteudo>
         </div>
     );
 }
@@ -78,12 +79,12 @@ async function ListaDePedidos() {
 
     return (
         <>
-            <h2 className="tituloSecao barraLateral">
+            <TituloSecao className="justify-between">
                 <span>Meus Pedidos</span>
-                <span className="textoPedido">
+                <span className="text-[0.8rem] font-normal text-texto-suave">
                     {pedidosDoUsuario.length} {pedidosDoUsuario.length === 1 ? "pedido" : "pedidos"}
                 </span>
-            </h2>
+            </TituloSecao>
 
             {pedidosDoUsuario.length === 0 && (
                 <p>
@@ -91,46 +92,46 @@ async function ListaDePedidos() {
                 </p>
             )}
 
-            <div className="listaPedidos">
+            <div className="flex flex-col gap-4">
                 {pedidosDoUsuario.map((pedido) => {
                     const informacoesStatus = INFORMACOES_POR_STATUS[pedido.status] ?? {
                         rotulo: pedido.status,
-                        classeCss: "statusPendente",
+                        classesStatus: "text-[#854d0e]",
                         descricaoPagamento: "",
                     };
 
                     return (
-                        <article key={pedido.id} className="cartaoPedido">
-                            <header className="pedidoCabecalho">
+                        <article key={pedido.id} className="p-4 [border:var(--bordaPadrao)] rounded-[10px] [transition:box-shadow_0.2s] hover:[box-shadow:var(--sombraCartao)]">
+                            <header className="flex justify-between items-center gap-3 mb-3 pb-3 [border-bottom:var(--bordaPadrao)]">
                                 <div>
-                                    <div className="pedidoNumero">Pedido #{pedido.id}</div>
-                                    <div className="pedidoData">
+                                    <div className="font-bold text-texto-item">Pedido #{pedido.id}</div>
+                                    <div className="text-[0.8rem] text-texto-suave">
                                         {formatarData(pedido.criado_em)}
                                     </div>
                                 </div>
-                                <span className={`statusPedido ${informacoesStatus.classeCss}`}>
+                                <span className={`px-3 py-1 text-[0.75rem] font-semibold ${informacoesStatus.classesStatus} bg-white rounded-full`}>
                                     {informacoesStatus.rotulo}
                                 </span>
                             </header>
 
                             {pedido.itens_pedido.map((itemPedido) => (
-                                <div key={itemPedido.produto_id} className="carrinhoDeItemPedido">
-                                    <div className="informacaoItem">
-                                        <div className="tituloItem">{itemPedido.produto.nome}</div>
-                                        <div className="quantidadeItem">
+                                <div key={itemPedido.produto_id} className="flex items-center gap-3 py-2.5 [border-bottom:var(--bordaPadrao)] last:border-b-0">
+                                    <div className="flex-1">
+                                        <div className="text-[0.85rem] font-semibold text-texto-item">{itemPedido.produto.nome}</div>
+                                        <div className="mt-0.5 text-[0.75rem] text-texto-item">
                                             Qtd: {itemPedido.quantidade}
                                         </div>
                                     </div>
-                                    <div className="precoItem">
+                                    <div className="text-[0.85rem] font-bold text-texto-item">
                                         {formatarValor((itemPedido.preco_unidade * itemPedido.quantidade) / 100)}
                                     </div>
                                 </div>
                             ))}
 
-                            <footer className="pedidoRodape">
+                            <footer className="flex justify-between items-center gap-3 mt-3 pt-3 [border-top:var(--bordaPadrao)] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch">
                                 <div>
-                                    <div className="pedidoPagamento">{informacoesStatus.descricaoPagamento}</div>
-                                    <div className="pedidoTotal">
+                                    <div className="text-[0.8rem] text-texto-suave">{informacoesStatus.descricaoPagamento}</div>
+                                    <div className="font-bold text-texto-item">
                                         Total: {formatarValor(pedido.total_centavos / 100)}
                                     </div>
                                 </div>

@@ -47,7 +47,7 @@ describe("CardProduto", () => {
 
         expect(screen.getByText("Racao Premium")).toBeInTheDocument();
         expect(
-            screen.getByText("Produto indisponível", { selector: "p.estoqueProduto" })
+            screen.getByText("Produto indisponível", { selector: "p" })
         ).toBeInTheDocument();
         expect(
             screen.getByRole("button", { name: /Produto indisponível/i })

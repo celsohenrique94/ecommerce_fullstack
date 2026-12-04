@@ -1,21 +1,21 @@
 import Link from "next/link";
 
-import { ColetarEmail } from "./_components/ColetarEmail";
+import { CLASSES_LINK_DESTAQUE, CLASSES_RODAPE_FORMULARIO } from "@/components/classes-formulario";
 
-import "./_style/recuperar-senha.css";
+import { ColetarEmail } from "./_components/ColetarEmail";
 
 export default function RecuperarSenha() {
     return (
-        <main className="paginaRecuperarSenha">
-            <section className="blocoRecuperarSenha" aria-labelledby="tituloRecuperarSenha">
-                <h1 id="tituloRecuperarSenha" className="tituloRecuperarSenha">Recuperar senha</h1>
-                <p className="descricaoRecuperarSenha">
+        <main className="flex justify-center items-center w-full min-h-[500px]">
+            <section className="p-10 w-full max-w-[450px] bg-white" aria-labelledby="tituloRecuperarSenha">
+                <h1 id="tituloRecuperarSenha" className="mb-4 text-[1.5em] font-bold text-center">Recuperar senha</h1>
+                <p className="mb-[30px] text-[14px] text-[#6b7280] text-center">
                     Digite o e-mail da sua conta e enviaremos as instruções para criar uma nova senha.
                 </p>
                 <ColetarEmail/>
-                <p className="rodapeFormulario">
+                <p className={CLASSES_RODAPE_FORMULARIO}>
                     Lembrou a senha?{' '}
-                    <Link className="linkDestaque" href="/login">
+                    <Link className={CLASSES_LINK_DESTAQUE} href="/login">
                         Voltar para o login
                     </Link>
                 </p>

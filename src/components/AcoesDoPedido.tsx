@@ -25,7 +25,7 @@ export function AcoesDoPedido({ pedidoId }: { pedidoId: number }) {
                     ? "Este pedido já foi pago."
                     : "O prazo de pagamento acabou. Refaça o pedido pelo carrinho."
             );
-            router.refresh(); // atualiza o status na lista
+            router.refresh();
         } catch {
             setMensagem("Não foi possível continuar o pagamento. Tente novamente.");
         }
@@ -55,10 +55,10 @@ export function AcoesDoPedido({ pedidoId }: { pedidoId: number }) {
     }
 
     return (
-        <div className="pedidoAcoesColuna">
-            <div className="pedidoAcoes">
+        <div className="flex flex-col items-end gap-1.5 [@media(max-width:600px)]:items-stretch">
+            <div className="flex gap-2 [@media(max-width:600px)]:flex-col">
                 <button
-                    className="botaoSecundario"
+                    className="px-4 py-2.5 text-[0.8rem] font-semibold font-[inherit] text-texto-item bg-white [border:var(--bordaPadrao)] rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     type="button"
                     onClick={aoCancelar}
                     disabled={carregando}
@@ -66,7 +66,7 @@ export function AcoesDoPedido({ pedidoId }: { pedidoId: number }) {
                     Cancelar
                 </button>
                 <button
-                    className="botaoPrimario"
+                    className="px-4 py-2.5 text-[0.8rem] font-semibold font-[inherit] text-white bg-checkout border-none rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     type="button"
                     onClick={aoPagar}
                     disabled={carregando}
@@ -75,7 +75,7 @@ export function AcoesDoPedido({ pedidoId }: { pedidoId: number }) {
                 </button>
             </div>
             {mensagem && (
-                <p role="alert" className="erroPedido">
+                <p role="alert" className="text-[0.8rem] text-[#b91c1c] text-right [@media(max-width:600px)]:text-left">
                     {mensagem}
                 </p>
             )}

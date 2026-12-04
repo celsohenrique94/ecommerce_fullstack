@@ -9,6 +9,20 @@ import { useSignIn } from "@clerk/nextjs";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput } from "@/components/CampoInput";
+import {
+    CLASSES_BOTAO_LINK_ACAO,
+    CLASSES_BOTAO_PRINCIPAL,
+    CLASSES_BOTAO_SECUNDARIO_ACAO,
+} from "@/components/classes-botoes";
+import {
+    CLASSES_CAMPO_FORMULARIO,
+    CLASSES_FORMULARIO_PADRAO,
+    CLASSES_LINK_DESTAQUE,
+    CLASSES_MENSAGEM_CODIGO,
+    CLASSES_MENSAGEM_ERRO_FORMULARIO,
+    CLASSES_RODAPE_FORMULARIO,
+    CLASSES_TITULO_FORMULARIO,
+} from "@/components/classes-formulario";
 
 import { exibirMensagemErro } from "@/lib/utils/mensagem-erro";
 
@@ -20,10 +34,10 @@ export function LoginUsuario() {
     const [code, setCode] = useState('');
 
     const classesLogin = {
-        campo: 'campoFormulario',
-        rotulo: 'rotuloCampo',
-        entrada: 'entradaTexto',
-        mensagemErro: 'mensagemErroFormulario',
+        campo: CLASSES_CAMPO_FORMULARIO.campo,
+        rotulo: 'text-[14px] font-medium text-black',
+        entrada: 'px-3 py-2.5 w-full text-[16px] border border-[#d1d5db] rounded-md focus:border-[var(--corBotaoDestaque)] focus:shadow-[0_0_0_3px_rgba(255,122,26,0.25)] focus:outline-none',
+        mensagemErro: CLASSES_MENSAGEM_ERRO_FORMULARIO,
     }
     const signInAtual = useRef(signIn)
 
@@ -36,21 +50,21 @@ export function LoginUsuario() {
             setEmailAddress('')
             setPassword('')
             setCode('')
-            signInAtual.current.reset()   // descarta o login pendente
+            signInAtual.current.reset()
         }
     }, [])
 
     const router = useRouter()
 
-    const handleSubmit = async (evento: React.SubmitEvent<HTMLFormElement>) => { // Esta OK. Ele loga e envia o usuário para a página inicial
+    const handleSubmit = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault();
 
-        const { error } = await signIn.password({ // Coleta os dados
-            emailAddress: emailAddress.trim(), // Elimina os espaços vazios
+        const { error } = await signIn.password({
+            emailAddress: emailAddress.trim(),
             password: password
         })
 
-        if (error) return // Se as informações inseridas forem incorretas, o Clerk retorna o erro e uma mensagem é exibida.
+        if (error) return
 
         if (signIn.status === 'complete') {
             await signIn.finalize({
@@ -97,13 +111,13 @@ export function LoginUsuario() {
 
     if (signIn.status === 'needs_client_trust') {
         return (
-            <div className="paginaLogin">
-                <div className="blocoLogin">
-                    <div className="conteudoLogin">
-                        <h1 className="tituloFormulario">Verificar sua conta</h1>
-                        <p className="mensagemCodigo">Um código foi enviado para o seu email</p>
+            <div className="flex justify-center items-center my-10 w-full min-h-[500px] font-[inherit]">
+                <div className="w-full max-w-[450px] min-h-[400px] bg-white">
+                    <div className="flex flex-col p-10">
+                        <h1 className={CLASSES_TITULO_FORMULARIO}>Verificar sua conta</h1>
+                        <p className={CLASSES_MENSAGEM_CODIGO}>Um código foi enviado para o seu email</p>
 
-                        <form className="formularioPadrao" onSubmit={handleVerify}>
+                        <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleVerify}>
                             <CampoInput
                                 infoInput={{ label: 'Código', id: 'code', type: 'text', autoComplete: 'one-time-code', obrigatorio: false }}
                                 classes={classesLogin}
@@ -111,19 +125,19 @@ export function LoginUsuario() {
                                 onChange={setCode}
                                 msgErro={errors.fields.code && errors.fields.code.message} />
                             <BotaoSubmit
-                                className={"botaoPrincipal"}
+                                className={CLASSES_BOTAO_PRINCIPAL}
                                 label={"Botão de confirmação do código recebido pelo email"}
                                 disabled={fetchStatus === 'fetching'}
                                 conteudo={"Verificar"}/>
                         </form>
 
-                        <div className="acoesVerificacao">
+                        <div className="flex flex-col items-center gap-3 mt-[30px]">
                             <Botao
-                                className={"botaoLinkAcao"}
+                                className={CLASSES_BOTAO_LINK_ACAO}
                                 onClick={() => signIn.mfa.sendEmailCode()}
                                 conteudo={"Reenviar o código"}/>
                             <Botao
-                                className={"botaoSecundarioAcao"}
+                                className={CLASSES_BOTAO_SECUNDARIO_ACAO}
                                 onClick={() => {
                                     signIn.reset()
                                     setEmailAddress('')
@@ -139,9 +153,9 @@ export function LoginUsuario() {
     }
 
     return (
-        <div className="conteudoLogin">
-            <h1 id="tituloLogin" className="tituloFormulario">Faça seu Login</h1>
-            <form className="formularioPadrao" onSubmit={handleSubmit} noValidate>
+        <div className="flex flex-col p-10">
+            <h1 id="tituloLogin" className={CLASSES_TITULO_FORMULARIO}>Faça seu Login</h1>
+            <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleSubmit} noValidate>
                 <CampoInput
                     infoInput={{ label: 'Email', id: 'email', type: 'email', autoComplete: 'email', obrigatorio: false }}
                     classes={classesLogin}
@@ -149,15 +163,15 @@ export function LoginUsuario() {
                     onChange={setEmailAddress}
                     msgErro={errors.fields.identifier && exibirMensagemErro(errors.fields.identifier.code)}/>
 
-                <div className="campoFormulario">
-                    <div className="linhaRotulo">
-                        <label className="rotuloCampo" htmlFor="password">Senha</label>
-                        <Link className="linkEsqueceuSenha" href="/recuperar-senha">
+                <div className={CLASSES_CAMPO_FORMULARIO.campo}>
+                    <div className="flex justify-between items-center">
+                        <label className="text-[14px] font-medium text-black" htmlFor="password">Senha</label>
+                        <Link className="text-[14px] font-semibold no-underline text-[var(--corBotaoDestaque)] hover:underline" href="/recuperar-senha">
                             Esqueceu a senha?
                         </Link>
                     </div>
                     <input
-                        className="entradaTexto"
+                        className="px-3 py-2.5 w-full text-[16px] border border-[#d1d5db] rounded-md focus:border-[var(--corBotaoDestaque)] focus:shadow-[0_0_0_3px_rgba(255,122,26,0.25)] focus:outline-none"
                         id="password"
                         name="password"
                         type="password"
@@ -166,19 +180,19 @@ export function LoginUsuario() {
                         onChange={(estado) => setPassword(estado.target.value)}
                     />
                     {errors.fields.password && (
-                        <p className="mensagemErroFormulario" role="alert">
+                        <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
                             {exibirMensagemErro(errors.fields.password.code)}
                         </p>
                     )}
                 </div>
 
-                <button className="botaoPrincipal" type="submit">
+                <button className={CLASSES_BOTAO_PRINCIPAL} type="submit">
                     Acessar
                 </button>
             </form>
-            <p className="rodapeFormulario">
+            <p className={CLASSES_RODAPE_FORMULARIO}>
                 Ainda não tem conta?{' '}
-                <Link className="linkDestaque" href="/cadastro">
+                <Link className={CLASSES_LINK_DESTAQUE} href="/cadastro">
                     Criar conta
                 </Link>
             </p>

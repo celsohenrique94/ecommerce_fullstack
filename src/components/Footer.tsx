@@ -3,7 +3,8 @@ import Link from "next/link";
 export const Footer = () => {
     const linksRodape = [
         { id: 1, href: "/", texto: "Página Inicial" },
-        { id: 2, href: "/produto", texto: "Produtos" }
+        { id: 2, href: "/produto", texto: "Produtos" },
+        { id: 3, href: "/carrinho", texto: "Carrinho" }
     ]
 
     const infoContato = [
@@ -14,32 +15,32 @@ export const Footer = () => {
 
 
     return (
-         <footer className="rodape">
-            <div className="rodapeConteudo">
+         <footer className="mt-5 [border-top:2px_solid_var(--corCardProduto)] bg-cabecalho px-10 pt-8 pb-4 text-item-menu">
+            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))] gap-6 mx-auto pl-[10%] max-w-[1200px]">
                 <div>
-                    <h3>PetShop Store</h3>
+                    <h3 className="mb-2.5 text-[18px] text-item-menu">PetShop Store</h3>
                     <p>Tudo para o seu pet, em um só lugar!</p>
                 </div>
                 <div>
-                    <h3>Navegação</h3>
-                    <ul>
+                    <h3 className="mb-2.5 text-[18px] text-item-menu">Navegação</h3>
+                    <ul className="leading-[2] list-none">
                         {linksRodape.map((links) =>(
                             <li key={links.id}>
-                                <Link href={links.href}>{links.texto}</Link>
+                                <Link className="text-item-menu [transition:color_0.2s] hover:text-botao-destaque" href={links.href}>{links.texto}</Link>
                             </li>
                         ))}
                     </ul>
                 </div>
                 <div>
-                    <h3>Contato</h3>
-                    <ul>
+                    <h3 className="mb-2.5 text-[18px] text-item-menu">Contato</h3>
+                    <ul className="leading-[2] list-none">
                         {infoContato.map((info) => (
                             <li key={info.id}>{info.texto}</li>
                         ))}
                     </ul>
                 </div>
             </div>
-            <p className="rodapeDireitos">© 2026 PetShop Store</p>
+            <p className="mt-6 [border-top:var(--bordaPadrao)] pt-3 text-center text-[14px]">© 2026 PetShop Store</p>
         </footer>
     );
 }

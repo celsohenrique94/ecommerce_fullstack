@@ -8,17 +8,15 @@ import { buscarCategorias } from '@/lib/dados/categoria'
 
 import { SkeletonBannersCategoria } from './pagina-inicial/_components/SkeletonBannersCategoria'
 
-import './pagina-inicial/pagina-inicial.css'
-
 async function BannerCategoria() {
     const banners_categoria = await buscarCategorias();
 
     return (
-        <section className="blocoBannersCategoria">
+        <section className="grid grid-cols-4 w-full h-auto">
                     {banners_categoria
                         .filter((banner) => banner.url_banner)
                         .map((banner) => (
-                            <div className="bannerCategoria" key={banner.id}>
+                            <div className="px-2.5 pt-2.5 pb-0 hover:-translate-y-[6px]" key={banner.id}>
                                 <Link href={`/produto?categoria=${banner.slug}`}>
                                     <Image
                                         src={banner.url_banner!}
@@ -27,6 +25,7 @@ async function BannerCategoria() {
                                         height={0}
                                         sizes="100vw"
                                         loading="eager"
+                                        className="w-full h-auto object-cover"
                                         />
                                 </Link>
                             </div>
@@ -38,8 +37,8 @@ async function BannerCategoria() {
 export default function PaginaInicial() {
     return (
         <div>
-            <main className="paginaInicial">
-                <section className="bannerProdutosLink">
+            <main>
+                <section className="p-2.5">
                     <Link href="/produto"> 
                         <Image
                             src="/banners/banner-explorar-produto.png"
@@ -57,7 +56,7 @@ export default function PaginaInicial() {
                         />
                     </Link>
                 </section>              
-                <h2 className="tituloDestaque">Produtos por Categoria</h2>
+                <h2 className="m-[30px] text-center">Produtos por Categoria</h2>
                 <Suspense fallback={<SkeletonBannersCategoria/>}>
                     <BannerCategoria/>
                 </Suspense>

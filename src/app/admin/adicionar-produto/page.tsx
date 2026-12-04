@@ -1,7 +1,6 @@
 import { buscarCategorias } from "@/lib/dados/categoria";
 
-import "@/app/cadastro/cadastro.css";
-import "../_style/admin.css";
+import { CLASSES_PAGINA_ADMIN, CLASSES_TITULO_ADMIN } from "@/app/admin/_components/classes-admin";
 
 import { InserirDadosProduto } from "./_components/InserirDadosProduto";
 
@@ -10,8 +9,8 @@ export default async function PaginaAdicionarProduto() {
 
     return (
         <main>
-            <div className="paginaAdmin">
-                <h1>Cadastrar Produto</h1>
+            <div className={CLASSES_PAGINA_ADMIN}>
+                <h1 className={CLASSES_TITULO_ADMIN}>Cadastrar Produto</h1>
                 <InserirDadosProduto categorias={categorias} />
             </div>
         </main>

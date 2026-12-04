@@ -1,7 +1,77 @@
 @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Quicksand:wght@300..700&display=swap");
-@import "../styles/global/variaveis.css";
-@import "../styles/global/layout.css";
-@import "../styles/global/formulario.css";
-@import "../styles/global/botoes.css";
-@import "../styles/global/skeleton.css";
+
+/* Tailwind entra só com tokens e utilitários; o preflight fica de fora para não alterar o reset atual. */
+@import "tailwindcss/theme.css";
+
+:root {
+  --corCabecalho: #ffd84d;
+  --corCardProduto: #ffb347;
+  --corItemMenu: #4a2e1b;
+  --corBotaoDestaque: #ff7a1a;
+  --corFundoPagina: #fff6cc;
+  --corTextoSuave: #64748b;
+  --corTextoItem: #1e293b;
+  --corBotaoLogin: #e53935;
+  --corCheckout: #0284c7;
+
+  --bordaMenu: 1px solid #f0a030;
+  --bordaPadrao: 1px solid #b2b5b9;
+
+  --sombraMenu: 0 4px 12px rgba(90, 58, 34, 0.3);
+  --sombraFoco: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  --sombraCartao: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  --fontePadrao: "Fredoka", sans-serif;
+  --fonteLogin: "Inter", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  background-color: var(--corFundoPagina);
+  width: 100%;
+  max-width: 1800px;
+  min-height: 100vh;
+  font-family: var(--fontePadrao);
+}
+
+@tailwind utilities;
+
+@theme {
+  --color-cabecalho: var(--corCabecalho);
+  --color-card-produto: var(--corCardProduto);
+  --color-item-menu: var(--corItemMenu);
+  --color-botao-destaque: var(--corBotaoDestaque);
+  --color-fundo-pagina: var(--corFundoPagina);
+  --color-texto-suave: var(--corTextoSuave);
+  --color-texto-item: var(--corTextoItem);
+  --color-botao-login: var(--corBotaoLogin);
+  --color-checkout: var(--corCheckout);
+
+  --font-padrao: var(--fontePadrao);
+  --font-login: var(--fonteLogin);
+
+  --shadow-menu: var(--sombraMenu);
+  --shadow-foco: var(--sombraFoco);
+  --shadow-cartao: var(--sombraCartao);
+}
+
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}

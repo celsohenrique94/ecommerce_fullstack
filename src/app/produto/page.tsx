@@ -6,8 +6,6 @@ import { buscarProdutos } from '@/lib/dados/produto'
 import { CatalogoProduto } from './_components/CatalogoProduto'
 import { SkeletonCatalogoProduto } from './_components/SkeletonCatalogoProduto'
 
-import './_style/produto.css'
-
 async function ListaProdutosCategoria( {searchParams}: {searchParams: Promise<{categoria?: string}>} ) {
 
     const {categoria: slugCategoria} = await searchParams;
@@ -28,7 +26,7 @@ async function ListaProdutosCategoria( {searchParams}: {searchParams: Promise<{c
 export default function ConteudoPaginaProdutos( {searchParams}: {searchParams: Promise<{categoria?: string}>} ) {
     return (
         <div>
-            <main className="paginaProduto">
+            <main className="pt-5">
                 <Suspense fallback={<SkeletonCatalogoProduto/>}>
                     <ListaProdutosCategoria searchParams={searchParams}/>
                 </Suspense>

@@ -3,7 +3,7 @@ const MENSAGENS: Record<string, string> = {
     form_identifier_not_found: 'E-mail ou senha incorretos.',
     form_password_incorrect: 'E-mail ou senha incorretos.',
 
-    // Campos
+    // Campos do formulário
     form_param_nil: 'Preencha esse campo.',
     form_param_format_invalid: 'Digite um e-mail válido.',
 

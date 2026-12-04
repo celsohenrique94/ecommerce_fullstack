@@ -8,6 +8,8 @@ import { useSignIn } from "@clerk/nextjs";
 import { exibirMensagemErro } from "@/lib/utils/mensagem-erro";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput } from "@/components/CampoInput";
+import { CLASSES_BOTAO_PRINCIPAL } from "@/components/classes-botoes";
+import { CLASSES_CAMPO_FORMULARIO, CLASSES_FORMULARIO_PADRAO } from "@/components/classes-formulario";
 
 export function ColetarEmail() {
     const { signIn, errors, fetchStatus} = useSignIn();
@@ -20,12 +22,7 @@ export function ColetarEmail() {
     const [codigoEnviado, setCodigoEnviado] = useState(false);
     const [erroConfirmarSenha, setErroConfirmarSenha] = useState('');
 
-    const classesRecuperarSenha = {
-        campo: 'campoFormulario',
-        rotulo: 'rotuloFormulario',
-        entrada: 'entradaFormulario',
-        mensagemErro: 'mensagemErroFormulario',
-        }
+    const classesRecuperarSenha = CLASSES_CAMPO_FORMULARIO
 
     const sendCode = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault();
@@ -55,7 +52,7 @@ export function ColetarEmail() {
     const submitNewPassword = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault()
 
-        if (senha !== confirmarSenha) { // Verifica se as senhas digitadas são iguais, caso contrário exibir uma mensagem de erro
+        if (senha !== confirmarSenha) {
             setErroConfirmarSenha(exibirMensagemErro('senhas_diferentes'))
             return
         }
@@ -87,7 +84,7 @@ export function ColetarEmail() {
     return (
         <>
             {!codigoEnviado && (
-                <form className="formularioPadrao" onSubmit={sendCode} noValidate>
+                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={sendCode} noValidate>
                     <CampoInput
                         infoInput={{ label: 'Email', id: 'email', type: 'email', autoComplete: 'email' }}
                         classes={classesRecuperarSenha}
@@ -95,7 +92,7 @@ export function ColetarEmail() {
                         onChange={setEmail}
                         msgErro={errors.fields.identifier && exibirMensagemErro(errors.fields.identifier.code)} />
                     <BotaoSubmit
-                        className={"botaoPrincipal"}
+                        className={CLASSES_BOTAO_PRINCIPAL}
                         disabled={fetchStatus === 'fetching'}
                         conteudo={"Enviar"}
                         label={"Botão de enviar código de recuperação"}
@@ -104,7 +101,7 @@ export function ColetarEmail() {
             )}
 
             {codigoEnviado && signIn.status !== 'needs_new_password' && (
-                <form className="formularioPadrao" onSubmit={verifyCode} noValidate>
+                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={verifyCode} noValidate>
                     <CampoInput
                         infoInput={{ label: 'Código', id: 'codigo', type: 'text', autoComplete: 'one-time-code' }}
                         classes={classesRecuperarSenha}
@@ -113,7 +110,7 @@ export function ColetarEmail() {
                         msgErro={errors.fields.code && exibirMensagemErro(errors.fields.code.code)} />
 
                     <BotaoSubmit
-                        className={"botaoPrincipal"}
+                        className={CLASSES_BOTAO_PRINCIPAL}
                         disabled={fetchStatus === 'fetching'}
                         conteudo={"Verificar código"}
                         label={"Botão de verificar código"}
@@ -122,7 +119,7 @@ export function ColetarEmail() {
             )}
 
             {codigoEnviado && signIn.status === 'needs_new_password' && (
-                <form className="formularioPadrao" onSubmit={submitNewPassword} noValidate>
+                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={submitNewPassword} noValidate>
                    <CampoInput
                         infoInput={{ label: 'Nova senha', id: 'senha', type: 'password', autoComplete: 'new-password' }}
                         classes={classesRecuperarSenha}
@@ -138,7 +135,7 @@ export function ColetarEmail() {
                         msgErro={erroConfirmarSenha} />
 
                     <BotaoSubmit
-                        className={"botaoPrincipal"}
+                        className={CLASSES_BOTAO_PRINCIPAL}
                         disabled={fetchStatus === 'fetching'}
                         conteudo={"Salvar nova senha"}
                         label={"Botão de confirmar nova senha"}

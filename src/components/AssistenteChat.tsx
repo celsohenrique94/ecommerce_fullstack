@@ -9,11 +9,14 @@ import {
 import { dividirMensagemEmTrechosFormatados } from "@/lib/agente/formatacao-de-mensagem";
 import { usarCarrinho } from "@/lib/carrinho/carrinho";
 
-import estilos from "./assistente.module.css";
-
 type AcaoParaONavegador =
     | { tipo: "adicionar_ao_carrinho"; produtoId: number; quantidade: number }
     | { tipo: "remover_do_carrinho"; produtoId: number };
+
+const CLASSES_MENSAGEM_DO_CLIENTE =
+    "self-end px-3 py-2 max-w-[85%] text-[14px] whitespace-pre-wrap text-white bg-[#f97316] rounded-lg";
+const CLASSES_MENSAGEM_DO_ASSISTENTE =
+    "self-start px-3 py-2 max-w-[85%] text-[14px] whitespace-pre-wrap text-[#1f2937] bg-[#f3f4f6] rounded-lg";
 
 function ConteudoDaMensagem({ conteudo }: { conteudo: string }) {
     return (
@@ -43,7 +46,6 @@ export function AssistenteChat() {
     const [estaAguardandoResposta, setEstaAguardandoResposta] = useState(false);
     const fimDasMensagensRef = useRef<HTMLDivElement>(null);
 
-    // Rola a conversa para baixo sempre que chega mensagem nova
     useEffect(() => {
         fimDasMensagensRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [mensagensDaConversa, estaAguardandoResposta]);
@@ -108,20 +110,22 @@ export function AssistenteChat() {
     }
 
     return (
-        <div className={estilos.container}>
+        <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
             {chatEstaAberto && (
-                <div className={estilos.janela}>
-                    <div className={estilos.cabecalho}>Assistente da loja</div>
+                <div className="flex flex-col mb-3 w-[320px] h-[480px] bg-white border border-[#e5e7eb] rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.2)]">
+                    <div className="px-4 py-3 font-semibold text-white bg-[#f97316] rounded-t-xl">
+                        Assistente da loja
+                    </div>
 
-                    <div className={estilos.listaDeMensagens}>
+                    <div className="overflow-y-auto flex flex-1 flex-col gap-2 p-3">
                         {mensagensDaConversa.map((mensagem, posicao) => (
                             <div
                                 key={posicao}
-                                className={`${estilos.mensagem} ${
+                                className={
                                     mensagem.role === "user"
-                                        ? estilos.mensagemDoCliente
-                                        : estilos.mensagemDoAssistente
-                                }`}
+                                        ? CLASSES_MENSAGEM_DO_CLIENTE
+                                        : CLASSES_MENSAGEM_DO_ASSISTENTE
+                                }
                             >
                                 {mensagem.role === "assistant" ? (
                                     <ConteudoDaMensagem conteudo={mensagem.content} />
@@ -131,22 +135,26 @@ export function AssistenteChat() {
                             </div>
                         ))}
 
-                        {estaAguardandoResposta && <div className={estilos.digitando}>Digitando...</div>}
+                        {estaAguardandoResposta && (
+                            <div className="self-start px-3 py-2 text-[14px] text-[#6b7280] bg-[#f3f4f6] rounded-lg">
+                                Digitando...
+                            </div>
+                        )}
                         <div ref={fimDasMensagensRef} />
                     </div>
 
-                    <div className={estilos.areaDeEnvio}>
+                    <div className="flex gap-2 p-2 border-t border-[#e5e7eb]">
                         <input
                             value={textoDigitado}
                             onChange={(evento) => setTextoDigitado(evento.target.value)}
                             onKeyDown={(evento) => evento.key === "Enter" && enviarMensagem()}
                             placeholder="Digite sua mensagem..."
-                            className={estilos.campoDeTexto}
+                            className="flex-1 px-3 py-2 text-[14px] text-[#1f2937] border border-[#d1d5db] rounded-lg outline-none"
                         />
                         <button
                             onClick={enviarMensagem}
                             disabled={estaAguardandoResposta}
-                            className={estilos.botaoEnviar}
+                            className="px-3 py-2 text-[14px] text-white bg-[#f97316] border-none rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Enviar
                         </button>
@@ -156,7 +164,7 @@ export function AssistenteChat() {
 
             <button
                 onClick={alternarChat}
-                className={estilos.botaoFlutuante}
+                className="flex items-center justify-center w-14 h-14 text-[24px] text-white bg-[#f97316] border-none rounded-[50%] shadow-[0_4px_12px_rgba(0,0,0,0.25)] cursor-pointer"
                 aria-label="Abrir chat"
             >
                 {chatEstaAberto ? "✕" : "💬"}

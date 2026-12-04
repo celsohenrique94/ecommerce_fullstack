@@ -34,12 +34,10 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
     }
 
     try {
-        // 1. Limpa os espaços uma única vez, e usa essas variáveis em todo o resto
         const nomeLimpo = categoriaSelecionada.nome.trim();
         const slugLimpo = categoriaSelecionada.slug.trim();
         const urlBannerLimpa = categoriaSelecionada.url_banner.trim();
 
-        // 2. Valida campos vazios
         if (!nomeLimpo) {
             return { sucesso: false, campo: "nome", erro: "O nome não pode ficar vazio." };
         }
@@ -57,7 +55,6 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
             };
         }
 
-        // 3. Busca o registro como está hoje no banco
         const categoriaAtualNoBanco = await prisma.categoria.findUnique({
             where: { id: categoriaSelecionada.id },
         });
@@ -66,7 +63,7 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
             return { sucesso: false, erro: "Categoria não encontrada." };
         }
 
-        // 4. Compara campo a campo e guarda só o que mudou
+        // Só envia ao banco o que realmente mudou.
         const camposAlterados: CamposAlterados = {};
 
         if (nomeLimpo !== categoriaAtualNoBanco.nome) {
@@ -85,7 +82,6 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
             return { sucesso: true, alterado: false, erro: "Nenhuma alteração foi feita." };
         }
 
-        // 5. Atualiza apenas os campos alterados
         const categoriaAtualizada = await prisma.categoria.update({
             where: { id: categoriaSelecionada.id },
             data: camposAlterados,
@@ -97,6 +93,7 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
 
     } catch (erro) {
         if (erro instanceof Prisma.PrismaClientKnownRequestError) {
+            // P2002 = slug duplicado; P2025 = registro removido.
             const slugJaExiste = erro.code === "P2002";
             const categoriaNaoExiste = erro.code === "P2025";
 

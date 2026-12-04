@@ -1,4 +1,3 @@
-// src/app/api/chat/route.ts
 import Groq from "groq-sdk";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -8,26 +7,58 @@ import {
     assinarMensagemDoAssistente,
 } from "@/lib/agente/assinatura-de-mensagem";
 import { carregarPromptDoSistema } from "@/lib/agente/carregar-prompt";
+import {
+    MAXIMO_DE_CARACTERES_POR_MENSAGEM,
+    MAXIMO_DE_ITENS_NO_CARRINHO,
+    MAXIMO_DE_MENSAGENS_NO_HISTORICO,
+    MAXIMO_DE_VOLTAS_COM_FERRAMENTAS,
+    QUANTIDADE_MAXIMA_POR_ITEM,
+} from "@/lib/agente/limites";
 import { requisicaoEstaPermitida } from "@/lib/agente/limite-de-requisicoes";
 import { criarFerramentas } from "@/lib/agente/tools";
+import type { ItemDoCarrinhoDoCliente } from "@/lib/agente/tools/tipos";
 
 const clienteGroq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-const MODELO_DE_IA = "openai/gpt-oss-20b"; // confira o nome atual no console da Groq
+const MODELO_DE_IA = "openai/gpt-oss-20b";
 const TEMPERATURA_DO_MODELO = 0.2;
-const MAXIMO_DE_MENSAGENS_NO_HISTORICO = 12;
-const MAXIMO_DE_CARACTERES_POR_MENSAGEM = 4000;
-const MAXIMO_DE_VOLTAS_COM_FERRAMENTAS = 5;
-const MAXIMO_DE_ITENS_NO_CARRINHO = 50;
 
-const esquemaDoCarrinho = z
-    .array(
-        z.object({
-            produtoId: z.number().int().positive(),
-            quantidade: z.number().int().min(1).max(999),
-        })
-    )
-    .max(MAXIMO_DE_ITENS_NO_CARRINHO);
+const AVISO_DE_HISTORICO_TRUNCADO =
+    "Parte da conversa anterior foi omitida por limite de contexto. Se faltar alguma informação, pergunte ao cliente em vez de supor.";
+
+const esquemaDoItemDoCarrinho = z.object({
+    produtoId: z.number().int().positive(),
+    quantidade: z.number().int().min(1).max(QUANTIDADE_MAXIMA_POR_ITEM),
+});
+
+// Um item inválido não derruba o chat: ele é descartado e o restante do
+// carrinho continua sendo usado.
+function sanitizarCarrinho(carrinhoRecebido: unknown): ItemDoCarrinhoDoCliente[] | null {
+    if (carrinhoRecebido === undefined || carrinhoRecebido === null) {
+        return [];
+    }
+
+    if (!Array.isArray(carrinhoRecebido)) {
+        return null;
+    }
+
+    const itensValidos = carrinhoRecebido
+        .slice(0, MAXIMO_DE_ITENS_NO_CARRINHO)
+        .flatMap((item) => {
+            const validacao = esquemaDoItemDoCarrinho.safeParse(item);
+            return validacao.success ? [validacao.data] : [];
+        });
+
+    const quantidadeDeItensIgnorados = carrinhoRecebido.length - itensValidos.length;
+
+    if (quantidadeDeItensIgnorados > 0) {
+        console.warn(
+            `[chat] ${quantidadeDeItensIgnorados} item(ns) do carrinho foram ignorados por serem inválidos ou excederem o limite de ${MAXIMO_DE_ITENS_NO_CARRINHO}.`
+        );
+    }
+
+    return itensValidos;
+}
 
 type MensagemRecebida = {
     role?: unknown;
@@ -103,21 +134,25 @@ export async function POST(requisicao: Request) {
             return NextResponse.json({ erro: "Mensagens inválidas." }, { status: 400 });
         }
 
-        const carrinhoValidado = esquemaDoCarrinho.safeParse(
-            corpoDaRequisicao.carrinho ?? []
-        );
+        const itensDoCarrinho = sanitizarCarrinho(corpoDaRequisicao.carrinho);
 
-        if (!carrinhoValidado.success) {
+        if (itensDoCarrinho === null) {
             return NextResponse.json({ erro: "Carrinho inválido." }, { status: 400 });
         }
 
-        const historicoDaConversa = (mensagensRecebidas as unknown[])
+        const mensagensValidasParaOHistorico = (mensagensRecebidas as unknown[])
             .filter(mensagemEhValidaParaOHistorico)
             .map((mensagem) => ({
                 role: mensagem.role,
                 content: mensagem.content,
-            }))
-            .slice(-MAXIMO_DE_MENSAGENS_NO_HISTORICO);
+            }));
+
+        const historicoFoiTruncado =
+            mensagensValidasParaOHistorico.length > MAXIMO_DE_MENSAGENS_NO_HISTORICO;
+
+        const historicoDaConversa = mensagensValidasParaOHistorico.slice(
+            -MAXIMO_DE_MENSAGENS_NO_HISTORICO
+        );
 
         const historicoTemMensagemDoCliente = historicoDaConversa.some(
             (mensagem) => mensagem.role === "user"
@@ -138,16 +173,22 @@ export async function POST(requisicao: Request) {
             return NextResponse.json({ erro: "Mensagem muito longa." }, { status: 400 });
         }
 
-        const { definicoes, executores } = criarFerramentas(carrinhoValidado.data);
+        const { definicoes, executores } = criarFerramentas(itensDoCarrinho);
+
+        const avisoDeHistoricoTruncado: { role: "system"; content: string }[] =
+            historicoFoiTruncado
+                ? [{ role: "system", content: AVISO_DE_HISTORICO_TRUNCADO }]
+                : [];
 
         const mensagensParaOGroq: Parameters<
             typeof clienteGroq.chat.completions.create
         >[0]["messages"] = [
             { role: "system", content: carregarPromptDoSistema() },
+            ...avisoDeHistoricoTruncado,
             ...historicoDaConversa,
         ];
 
-        // Ações que o navegador deve executar depois (ex: mexer no carrinho)
+        // Ações para o navegador executar depois (ex.: mexer no carrinho).
         const acoesParaONavegador: unknown[] = [];
 
         for (let volta = 0; volta < MAXIMO_DE_VOLTAS_COM_FERRAMENTAS; volta++) {

@@ -5,8 +5,6 @@ import { buscarProdutoPorSlug } from '@/lib/dados/produto'
 import { PainelProduto } from './_components/PainelProduto'
 import { SkeletonProduto } from './_components/SkeletonProduto'
 
-import './_style/produto-id.css'
-
 async function ConteudoProduto({
         params,
     }: {

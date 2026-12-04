@@ -72,12 +72,14 @@ export const CampoDetalhes = ({
         atualizarLinhasENotificarPai(linhasAtualizadas);
     };
 
+    const classesDosCampos = { ...classes, campo: `${classes.campo} flex-1` };
+
     return (
         <div className={classes.campo}>
             <label className={classes.rotulo}>Detalhes do Produto</label>
 
             {linhasDetalhes.map((linha, indice) => (
-                <div key={indice} className="linhaDetalhe">
+                <div key={indice} className="flex flex-row items-end gap-2.5 mb-2.5">
                     <CampoInput
                         infoInput={{
                             label: `Característica ${indice + 1}`,
@@ -85,7 +87,7 @@ export const CampoDetalhes = ({
                             type: "text",
                             obrigatorio: false
                         }}
-                        classes={classes}
+                        classes={classesDosCampos}
                         value={linha.chave}
                         onChange={(texto) => alterarTextoDaLinha(indice, "chave", texto)}
                     />
@@ -97,15 +99,14 @@ export const CampoDetalhes = ({
                             type: "text",
                             obrigatorio: false
                         }}
-                        classes={classes}
+                        classes={classesDosCampos}
                         value={linha.valor}
                         onChange={(texto) => alterarTextoDaLinha(indice, "valor", texto)}
                     />
 
-                    {/* Só mostra o botão remover se houver mais de 1 linha */}
                     {linhasDetalhes.length > 1 && (
                         <Botao
-                            className="botaoRemoverDetalhe"
+                            className="shrink-0 mb-[7px] px-3.5 py-2.5 text-[1em] font-medium font-[inherit] bg-[#eb8c8c] border-none rounded-[5px] shadow-[1px_1px_1px_rgba(0,0,0,0.151)] cursor-pointer [transition:filter_0.15s_ease] hover:brightness-[0.93] active:brightness-[0.85]"
                             conteudo="Remover"
                             onClick={() => removerLinha(indice)}
                         />
@@ -114,7 +115,7 @@ export const CampoDetalhes = ({
             ))}
 
             <Botao
-                className="botaoAdicionarDetalhe"
+                className="self-start mt-[5px] px-3.5 py-2.5 text-[1em] font-medium font-[inherit] bg-[#8ad68a] border-none rounded-[5px] shadow-[1px_1px_1px_rgba(0,0,0,0.151)] cursor-pointer [transition:filter_0.15s_ease] hover:brightness-[0.93] active:brightness-[0.85]"
                 conteudo="+ Adicionar detalhe"
                 onClick={adicionarLinha}
             />

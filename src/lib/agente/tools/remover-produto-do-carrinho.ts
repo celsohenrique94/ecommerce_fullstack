@@ -50,7 +50,7 @@ export function criarFerramentaRemoverDoCarrinho(
             return {
                 ok: true,
                 produto: produto?.nome ?? null,
-                // Lido pela rota (não pelo modelo) para avisar o navegador:
+                // A rota lê este campo para avisar o navegador; o modelo não o vê.
                 acaoParaONavegador: { tipo: "remover_do_carrinho", produtoId },
             };
         },

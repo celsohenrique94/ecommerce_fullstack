@@ -5,6 +5,7 @@ import { z } from "zod";
 const mocks = vi.hoisted(() => ({
     criarRespostaDoGroq: vi.fn(),
     requisicaoEstaPermitida: vi.fn(),
+    itensDoCarrinhoRecebidos: [] as Array<{ produtoId: number; quantidade: number }>,
     ferramentas: {
         definicoes: [] as unknown[],
         executores: {} as Record<string, (argumentos: unknown) => Promise<unknown>>,
@@ -26,10 +27,19 @@ vi.mock("@/lib/agente/limite-de-requisicoes", () => ({
 }));
 
 vi.mock("@/lib/agente/tools", () => ({
-    criarFerramentas: () => mocks.ferramentas,
+    criarFerramentas: (itens: Array<{ produtoId: number; quantidade: number }>) => {
+        mocks.itensDoCarrinhoRecebidos = itens;
+        return mocks.ferramentas;
+    },
 }));
 
 import { assinarMensagemDoAssistente } from "@/lib/agente/assinatura-de-mensagem";
+import {
+    MAXIMO_DE_CARACTERES_POR_MENSAGEM,
+    MAXIMO_DE_ITENS_NO_CARRINHO,
+    MAXIMO_DE_MENSAGENS_NO_HISTORICO,
+    QUANTIDADE_MAXIMA_POR_ITEM,
+} from "@/lib/agente/limites";
 
 import { POST } from "../route";
 
@@ -88,6 +98,7 @@ describe("POST /api/chat", () => {
         process.env.GROQ_API_KEY = "chave-de-teste";
         mocks.requisicaoEstaPermitida.mockReturnValue(true);
         mocks.ferramentas.executores = {};
+        mocks.itensDoCarrinhoRecebidos = [];
     });
 
     it("responde 429 quando o limite de requisições é atingido", async () => {
@@ -110,22 +121,88 @@ describe("POST /api/chat", () => {
     it("responde 400 quando a mensagem excede o tamanho máximo", async () => {
         const resposta = await POST(
             criarRequisicao({
-                messages: [{ role: "user", content: "a".repeat(4001) }],
+                messages: [
+                    {
+                        role: "user",
+                        content: "a".repeat(MAXIMO_DE_CARACTERES_POR_MENSAGEM + 1),
+                    },
+                ],
             })
         );
 
         expect(resposta.status).toBe(400);
     });
 
-    it("responde 400 quando o carrinho tem formato inválido", async () => {
+    it("ignora itens inválidos do carrinho e continua o atendimento", async () => {
+        const espiaoDeAviso = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        mocks.criarRespostaDoGroq.mockResolvedValue(respostaFinal("Olá!"));
+
         const resposta = await POST(
             criarRequisicao({
                 messages: [{ role: "user", content: "oi" }],
-                carrinho: [{ produtoId: "1", quantidade: 1 }],
+                carrinho: [
+                    { produtoId: "1", quantidade: 1 },
+                    { produtoId: 2, quantidade: 3 },
+                ],
+            })
+        );
+
+        expect(resposta.status).toBe(200);
+        expect(mocks.itensDoCarrinhoRecebidos).toEqual([{ produtoId: 2, quantidade: 3 }]);
+        espiaoDeAviso.mockRestore();
+    });
+
+    it("responde 400 quando o carrinho não é uma lista", async () => {
+        const resposta = await POST(
+            criarRequisicao({
+                messages: [{ role: "user", content: "oi" }],
+                carrinho: "não é uma lista",
             })
         );
 
         expect(resposta.status).toBe(400);
+        expect(mocks.criarRespostaDoGroq).not.toHaveBeenCalled();
+    });
+
+    it("limita o carrinho ao máximo de itens", async () => {
+        const espiaoDeAviso = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        mocks.criarRespostaDoGroq.mockResolvedValue(respostaFinal("Olá!"));
+        const carrinho = Array.from(
+            { length: MAXIMO_DE_ITENS_NO_CARRINHO + 10 },
+            (_, indice) => ({ produtoId: indice + 1, quantidade: 1 })
+        );
+
+        const resposta = await POST(
+            criarRequisicao({
+                messages: [{ role: "user", content: "oi" }],
+                carrinho,
+            })
+        );
+
+        expect(resposta.status).toBe(200);
+        expect(mocks.itensDoCarrinhoRecebidos).toHaveLength(MAXIMO_DE_ITENS_NO_CARRINHO);
+        espiaoDeAviso.mockRestore();
+    });
+
+    it("ignora item com quantidade acima do limite técnico", async () => {
+        const espiaoDeAviso = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        mocks.criarRespostaDoGroq.mockResolvedValue(respostaFinal("Olá!"));
+
+        const resposta = await POST(
+            criarRequisicao({
+                messages: [{ role: "user", content: "oi" }],
+                carrinho: [
+                    {
+                        produtoId: 1,
+                        quantidade: QUANTIDADE_MAXIMA_POR_ITEM + 1,
+                    },
+                ],
+            })
+        );
+
+        expect(resposta.status).toBe(200);
+        expect(mocks.itensDoCarrinhoRecebidos).toEqual([]);
+        espiaoDeAviso.mockRestore();
     });
 
     it("devolve a resposta do assistente assinada", async () => {
@@ -171,6 +248,51 @@ describe("POST /api/chat", () => {
         );
 
         expect(extrairConteudosEnviadosAoGroq()).toContain(conteudoAnterior);
+    });
+
+    it("mantém no máximo 20 mensagens e avisa quando o histórico é cortado", async () => {
+        mocks.criarRespostaDoGroq.mockResolvedValue(respostaFinal("Olá!"));
+        const mensagens = Array.from(
+            { length: MAXIMO_DE_MENSAGENS_NO_HISTORICO + 5 },
+            (_, indice) => ({ role: "user", content: `mensagem ${indice}` })
+        );
+
+        await POST(criarRequisicao({ messages: mensagens }));
+
+        const mensagensEnviadas = mocks.criarRespostaDoGroq.mock.calls[0][0].messages as Array<{
+            role: string;
+            content: string;
+        }>;
+        const mensagensDeSistema = mensagensEnviadas.filter(
+            (mensagem) => mensagem.role === "system"
+        );
+        const mensagensDoCliente = mensagensEnviadas.filter(
+            (mensagem) => mensagem.role === "user"
+        );
+
+        expect(mensagensDeSistema).toHaveLength(2);
+        expect(mensagensDeSistema[1].content).toContain("omitida");
+        expect(mensagensDoCliente).toHaveLength(MAXIMO_DE_MENSAGENS_NO_HISTORICO);
+        expect(mensagensDoCliente[0].content).toBe("mensagem 5");
+        expect(mensagensDoCliente.at(-1)?.content).toBe("mensagem 24");
+    });
+
+    it("não avisa sobre corte quando o histórico cabe no limite", async () => {
+        mocks.criarRespostaDoGroq.mockResolvedValue(respostaFinal("Olá!"));
+        const mensagens = Array.from(
+            { length: MAXIMO_DE_MENSAGENS_NO_HISTORICO },
+            (_, indice) => ({ role: "user", content: `mensagem ${indice}` })
+        );
+
+        await POST(criarRequisicao({ messages: mensagens }));
+
+        const mensagensEnviadas = mocks.criarRespostaDoGroq.mock.calls[0][0].messages as Array<{
+            role: string;
+        }>;
+
+        expect(
+            mensagensEnviadas.filter((mensagem) => mensagem.role === "system")
+        ).toHaveLength(1);
     });
 
     it("executa ferramentas e separa as ações do navegador", async () => {

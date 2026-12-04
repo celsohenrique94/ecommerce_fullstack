@@ -1,12 +1,14 @@
 import { z } from "zod";
 
+import { QUANTIDADE_MAXIMA_POR_ITEM } from "@/lib/agente/limites";
 import { prisma } from "@/lib/prisma";
 
 import type { FerramentaDoAgente, ItemDoCarrinhoDoCliente } from "./tipos";
 
 const argumentosDoCarrinho = z.object({
     produtoId: z.number().int().positive(),
-    quantidade: z.number().int().min(1).max(20),
+    // O estoque é o limite real; o teto aqui só evita estourar o SmallInt.
+    quantidade: z.number().int().min(1).max(QUANTIDADE_MAXIMA_POR_ITEM),
 });
 
 export function criarFerramentaAdicionarAoCarrinho(
@@ -28,6 +30,8 @@ export function criarFerramentaAdicionarAoCarrinho(
                         },
                         quantidade: {
                             type: "integer",
+                            minimum: 1,
+                            maximum: QUANTIDADE_MAXIMA_POR_ITEM,
                             description:
                                 "Quantidade desejada. Se o cliente não disse, pergunte antes.",
                         },
@@ -73,7 +77,7 @@ export function criarFerramentaAdicionarAoCarrinho(
                 ok: true,
                 produto: produto.nome,
                 quantidade,
-                // Lido pela rota (não pelo modelo) para avisar o navegador:
+                // A rota lê este campo para avisar o navegador; o modelo não o vê.
                 acaoParaONavegador: {
                     tipo: "adicionar_ao_carrinho",
                     produtoId: produto.id,

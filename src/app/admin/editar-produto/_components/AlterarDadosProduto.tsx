@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
+import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { CampoDetalhes } from "@/app/admin/adicionar-produto/_components/CampoDetalhes";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
@@ -204,7 +205,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
     const erroGeral = erroFormulario && !erroFormulario.campo ? erroFormulario.mensagem : '';
 
     return (
-        <form onSubmit={aoEnviarFormulario} noValidate className="listaOpcoes">
+        <form onSubmit={aoEnviarFormulario} noValidate className={CLASSES_FORMULARIO_ADMIN}>
             <CampoInputSelect
                 infoInput={infoInputSelectProduto}
                 classes={CLASSES_CAMPO_PADRAO}
@@ -302,17 +303,17 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
             )}
             {mensagemSucesso && <p role="status">{mensagemSucesso}</p>}
 
-            <div className="painelBotoesProdutoNovo">
+            <div className={CLASSES_PAINEL_BOTOES_ADMIN}>
                 {produtoSelecionado && (
                     <BotaoSubmit
-                        className="botoesCadastroProdutos"
+                        className={CLASSES_BOTAO_CADASTRO}
                         label="Editar produto"
                         conteudo={estaEnviando ? "Salvando..." : "Editar produto"}
                         disabled={!houveAlteracao || estaEnviando}
                     />
                 )}
                 <Botao
-                    className="botoesCadastroProdutos"
+                    className={CLASSES_BOTAO_CADASTRO}
                     conteudo="Voltar"
                     onClick={() => router.push('/admin')}
                 />

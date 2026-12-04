@@ -1,37 +1,42 @@
+import { PaginaConteudo } from "@/components/PaginaConteudo";
+import { PainelCartao } from "@/components/PainelCartao";
+import { TituloSecao } from "@/components/TituloSecao";
+import { CLASSES_SKELETON } from "@/components/classes-skeleton";
+
 export function SkeletonProduto() {
     return (
-        <main className="paginaConteudo" aria-busy="true" aria-label="Carregando produto">
-            <div className="produtoEspecificoGrid">
-                <div className="produtoEspecificoImagemPrincipal">
-                    <div className="skeleton skeletonImagemProduto" />
+        <PaginaConteudo aria-busy="true" aria-label="Carregando produto">
+            <div className="grid grid-cols-1 gap-[30px] mb-6 min-[900px]:grid-cols-2">
+                <div className="relative mt-1.5 border border-[#b2b5b9] rounded-[10px] bg-[#f1f5f9] overflow-hidden">
+                    <div className="aspect-[3/2] w-full rounded-none bg-transparent" />
                 </div>
 
-                <section className="produtoEspecificoInformacoes">
-                    <div className="skeleton skeletonTitulo" />
+                <section className="flex flex-col gap-5">
+                    <div className={`${CLASSES_SKELETON} w-4/5 h-8 rounded-lg`} />
 
-                    <div className="produtoEspecificoInformacoesPreco">
-                        <div className="skeleton skeletonPreco" />
-                        <div className="skeleton skeletonLinha skeletonLinhaCurta" />
+                    <div className="flex flex-col gap-1">
+                        <div className={`${CLASSES_SKELETON} w-2/5 h-[2.4rem] rounded-lg`} />
+                        <div className={`${CLASSES_SKELETON} w-[60%] h-4 rounded-lg`} />
                     </div>
 
                     <label>Quantidade</label>
-                    <div className="skeleton skeletonBotaoAdicionar" />
+                    <div className={`${CLASSES_SKELETON} w-full h-[52px] rounded-[10px]`} />
                 </section>
             </div>
 
-            <div className="painelCartao produtoEspecificoDescricao">
-                <h2 className="tituloSecao">Descrição do produto</h2>
-                <div className="skeleton skeletonLinha" />
-                <div className="skeleton skeletonLinha" />
-                <div className="skeleton skeletonLinha skeletonLinhaCurta" />
-                <ul className="produtoEspecificoEspecificacoes">
+            <PainelCartao>
+                <TituloSecao>Descrição do produto</TituloSecao>
+                <div className={`${CLASSES_SKELETON} w-full h-4 mb-2.5 rounded-lg`} />
+                <div className={`${CLASSES_SKELETON} w-full h-4 mb-2.5 rounded-lg`} />
+                <div className={`${CLASSES_SKELETON} w-[60%] h-4 rounded-lg`} />
+                <ul className="flex flex-col gap-2 text-[#1e293b] text-[0.9rem] list-none">
                     {Array.from({ length: 4 }).map((_, indice) => (
                         <li key={indice}>
-                            <div className="skeleton skeletonLinha" />
+                            <div className={`${CLASSES_SKELETON} w-full h-4 rounded-lg`} />
                         </li>
                     ))}
                 </ul>
-            </div>
-        </main>
+            </PainelCartao>
+        </PaginaConteudo>
     );
 }

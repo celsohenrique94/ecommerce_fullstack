@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
+import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { Botao } from "@/components/Botao";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInputSelect } from "@/components/CampoInputSelect";
@@ -113,7 +114,7 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
     const erroGeral = erroFormulario && !erroFormulario.campo ? erroFormulario.mensagem : '';
 
     return (
-        <form onSubmit={aoEnviarFormulario} className="listaOpcoes">
+        <form onSubmit={aoEnviarFormulario} className={CLASSES_FORMULARIO_ADMIN}>
             <CampoInputSelect
                 infoInput={infoInputSelectCategoria}
                 classes={CLASSES_CAMPO_PADRAO}
@@ -122,7 +123,6 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                 msgErro="Selecione uma categoria"
             />
 
-            {/* Os campos só existem quando há categoria selecionada */}
             {categoriaSelecionada && (
                 <>
                     <div className={CLASSES_CAMPO_PADRAO.campo}>
@@ -163,15 +163,15 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
             {erroGeral && <p className={CLASSES_CAMPO_PADRAO.mensagemErro}>{erroGeral}</p>}
             {mensagemSucesso && <p>{mensagemSucesso}</p>}
 
-            <div className="painelBotoesProdutoNovo">
+            <div className={CLASSES_PAINEL_BOTOES_ADMIN}>
                 {categoriaSelecionada && (
                     <BotaoSubmit
-                        className="botoesCadastroProdutos"
+                        className={CLASSES_BOTAO_CADASTRO}
                         conteudo={estaEnviando ? "Salvando..." : "Editar categoria"}
                         disabled={!houveAlteracao || estaEnviando} label={""}                    />
                 )}
                 <Botao
-                    className="botoesCadastroProdutos"
+                    className={CLASSES_BOTAO_CADASTRO}
                     conteudo="Voltar"
                     onClick={() => router.push('/admin')}
                 />

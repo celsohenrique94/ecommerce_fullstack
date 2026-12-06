@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
+import { AvisoDeErro } from '@/components/AvisoDeErro';
 import { PainelCartao } from '@/components/PainelCartao';
 import { TituloSecao } from '@/components/TituloSecao';
 import { buscarProdutosPorId } from '@/lib/acoes/produtos';
@@ -18,21 +19,52 @@ export function CarrinhoCliente() {
     const itensDoCarrinho = usarCarrinho((estadoCarrinho) => estadoCarrinho.itens);
 
     const [produtosCarregados, setProdutosCarregados] = useState<ProdutosDoCarrinho | null>(null);
+    const [erroAoCarregarProdutos, setErroAoCarregarProdutos] = useState(false);
+    const [tentativaDeCarregamento, setTentativaDeCarregamento] = useState(0);
 
     const idsProdutosSeparadosPorVirgula = itensDoCarrinho.map((itemCarrinho) => itemCarrinho.id).join(',');
 
     useEffect(() => {
+        let componenteMontado = true;
+
         async function carregarProdutosDoCarrinho() {
+            setErroAoCarregarProdutos(false);
+
             if (idsProdutosSeparadosPorVirgula === '') {
                 setProdutosCarregados([]);
                 return;
             }
+
             const idsProdutos = idsProdutosSeparadosPorVirgula.split(',').map(Number);
-            const produtosEncontrados = await buscarProdutosPorId(idsProdutos);
-            setProdutosCarregados(produtosEncontrados);
+
+            try {
+                const produtosEncontrados = await buscarProdutosPorId(idsProdutos);
+
+                if (componenteMontado) {
+                    setProdutosCarregados(produtosEncontrados);
+                }
+            } catch {
+                if (componenteMontado) {
+                    setErroAoCarregarProdutos(true);
+                }
+            }
         }
+
         carregarProdutosDoCarrinho();
-    }, [idsProdutosSeparadosPorVirgula]);
+
+        return () => {
+            componenteMontado = false;
+        };
+    }, [idsProdutosSeparadosPorVirgula, tentativaDeCarregamento]);
+
+    if (erroAoCarregarProdutos) {
+        return (
+            <AvisoDeErro
+                mensagem="Não foi possível carregar os produtos do carrinho."
+                aoTentarNovamente={() => setTentativaDeCarregamento((tentativa) => tentativa + 1)}
+            />
+        );
+    }
 
     if (produtosCarregados === null) { return <SkeletonCarrinho/> };
 

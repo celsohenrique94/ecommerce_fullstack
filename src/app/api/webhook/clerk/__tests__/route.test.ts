@@ -168,4 +168,17 @@ describe("webhook do Clerk", () => {
         expect(resposta.status).toBe(400);
         expect(mocks.prisma.usuario.upsert).not.toHaveBeenCalled();
     });
+
+    it("responde 500 quando o banco falha, para o Clerk reenviar o evento", async () => {
+        mocks.verifyWebhook.mockResolvedValue({
+            type: "user.created",
+            data: criarUsuarioDoClerk(),
+        });
+        mocks.prisma.usuario.upsert.mockRejectedValue(new Error("banco indisponível"));
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
+        const resposta = await POST(criarRequisicaoDeWebhook());
+
+        expect(resposta.status).toBe(500);
+    });
 });

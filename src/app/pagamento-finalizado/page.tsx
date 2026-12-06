@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { auth } from '@clerk/nextjs/server';
 
+import { AvisoDeErro } from '@/components/AvisoDeErro';
 import { PaginaConteudo } from '@/components/PaginaConteudo';
 import { PainelCartao } from '@/components/PainelCartao';
 
@@ -34,6 +35,24 @@ function CarregandoPagamentoFinalizado() {
     );
 }
 
+function PagamentoIndisponivel() {
+    return (
+        <PaginaConteudo elemento="div">
+            <PainelCartao className="mx-auto max-w-[560px] text-center">
+                <h1 className="mb-2 text-[1.5rem] text-texto-item">
+                    Não foi possível confirmar seu pagamento
+                </h1>
+                <p className="mb-5 text-[0.9rem] leading-[1.5] text-texto-suave">
+                    Seu pedido não foi perdido. Tente novamente em instantes.
+                </p>
+                <div className="text-left">
+                    <AvisoDeErro mensagem="Não conseguimos consultar o pagamento agora." />
+                </div>
+            </PainelCartao>
+        </PaginaConteudo>
+    );
+}
+
 async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPagina) {
     const { session_id: idSessaoStripe } = await searchParams;
     const { userId: idUsuarioClerk } = await auth();
@@ -42,7 +61,12 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
     const pedido = await prisma.pedido.findUnique({
         where: { stripe_sessao_id: idSessaoStripe },
         include: { usuario: true },
+    }).catch((erro) => {
+        console.error('Erro ao consultar o pedido:', erro);
+        return undefined;
     });
+
+    if (pedido === undefined) return <PagamentoIndisponivel />;
 
     // Só o dono do pedido vê a página
     if (!pedido || pedido.usuario.clerk_id !== idUsuarioClerk) notFound();
@@ -50,7 +74,13 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
     // Dados do cartão, direto do Stripe
     const sessaoCheckout = await stripe.checkout.sessions.retrieve(idSessaoStripe, {
         expand: ['payment_intent.payment_method'],
+    }).catch((erro) => {
+        console.error('Erro ao consultar a sessão de pagamento:', erro);
+        return undefined;
     });
+
+    if (sessaoCheckout === undefined) return <PagamentoIndisponivel />;
+
     const intencaoPagamento = sessaoCheckout.payment_intent;
     const metodoPagamento =
         typeof intencaoPagamento === 'object' &&

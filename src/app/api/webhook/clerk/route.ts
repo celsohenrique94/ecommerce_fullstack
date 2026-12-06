@@ -54,13 +54,19 @@ function montarDadosDoUsuario(dadosUsuarioClerk: UserJSON) {
 }
 
 export async function POST(requisicao: NextRequest) {
+    let eventoWebhook: Awaited<ReturnType<typeof verifyWebhook>>
+
     try {
-        const eventoWebhook = await verifyWebhook(requisicao)
+        eventoWebhook = await verifyWebhook(requisicao)
+    } catch {
+        return new Response('Assinatura inválida', { status: 400 })
+    }
 
-        const eventoDeUsuario =
-            eventoWebhook.type === 'user.created' || eventoWebhook.type === 'user.updated'
-
-        if (eventoDeUsuario) {
+    try {
+        if (
+            eventoWebhook.type === 'user.created' ||
+            eventoWebhook.type === 'user.updated'
+        ) {
             const dadosUsuario = montarDadosDoUsuario(eventoWebhook.data)
 
             if (!dadosUsuario) {
@@ -85,6 +91,6 @@ export async function POST(requisicao: NextRequest) {
         return new Response('Webhook recebido com sucesso', { status: 200 })
     } catch (erro) {
         console.error('Erro ao processar o webhook:', erro)
-        return new Response('Erro ao processar o webhook', { status: 400 })
+        return new Response('Erro ao processar o webhook', { status: 500 })
     }
 }

@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 
 import { AcoesDoPedido } from "@/components/AcoesDoPedido";
+import { AvisoDeErro } from "@/components/AvisoDeErro";
 import { PaginaConteudo } from "@/components/PaginaConteudo";
 import { PainelCartao } from "@/components/PainelCartao";
 import { TituloSecao } from "@/components/TituloSecao";
@@ -75,7 +76,14 @@ async function ListaDePedidos() {
             },
         },
         orderBy: { id: "desc" },
+    }).catch((erro) => {
+        console.error("Erro ao carregar os pedidos do usuário:", erro);
+        return null;
     });
+
+    if (pedidosDoUsuario === null) {
+        return <AvisoDeErro mensagem="Não foi possível carregar seus pedidos agora." />;
+    }
 
     return (
         <>

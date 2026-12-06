@@ -66,7 +66,7 @@ export function AcoesDoPedido({ pedidoId }: { pedidoId: number }) {
                     Cancelar
                 </button>
                 <button
-                    className="px-4 py-2.5 text-[0.8rem] font-semibold font-[inherit] text-white bg-checkout border-none rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="px-4 py-2.5 text-[0.8rem] font-semibold font-[inherit] text-white bg-checkout border-none rounded-lg cursor-pointer [transition:background-color_0.2s] hover:bg-destaque-hover disabled:opacity-60 disabled:cursor-not-allowed"
                     type="button"
                     onClick={aoPagar}
                     disabled={carregando}

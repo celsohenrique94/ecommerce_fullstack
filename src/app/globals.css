@@ -5,22 +5,26 @@
 @import "tailwindcss/theme.css";
 
 :root {
-  --corCabecalho: #ffd84d;
-  --corCardProduto: #ffb347;
-  --corItemMenu: #4a2e1b;
-  --corBotaoDestaque: #ff7a1a;
-  --corFundoPagina: #fff6cc;
-  --corTextoSuave: #64748b;
-  --corTextoItem: #1e293b;
-  --corBotaoLogin: #e53935;
-  --corCheckout: #0284c7;
+  --corCabecalho: #ffffff;
+  --corCardProduto: #ffffff;
+  --corItemMenu: #3b2314;
+  --corBotaoDestaque: #c2410c;
+  --corFundoPagina: #f3ece4;
+  --corTextoSuave: #6b5b4d;
+  --corTextoItem: #3b2314;
+  --corCheckout: #c2410c;
+  --corAcento: #e05a1e;
+  --corMel: #f4b942;
+  --corSuperficieQuente: #f3ece4;
+  --corNavegacao: #e6dacb;
+  --corDestaqueHover: #a63c0c;
 
-  --bordaMenu: 1px solid #f0a030;
-  --bordaPadrao: 1px solid #b2b5b9;
+  --bordaMenu: 1px solid #eae1d6;
+  --bordaPadrao: 1px solid #eae1d6;
 
-  --sombraMenu: 0 4px 12px rgba(90, 58, 34, 0.3);
-  --sombraFoco: 0 0 0 3px rgba(2, 132, 199, 0.15);
-  --sombraCartao: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --sombraMenu: 0 4px 12px rgba(59, 35, 20, 0.08);
+  --sombraFoco: 0 0 0 3px rgba(194, 65, 12, 0.2);
+  --sombraCartao: 0 1px 3px rgba(59, 35, 20, 0.06);
 
   --fontePadrao: "Fredoka", sans-serif;
   --fonteLogin: "Inter", sans-serif;
@@ -38,6 +42,7 @@ body {
   flex-direction: column;
   margin: auto;
   background-color: var(--corFundoPagina);
+  color: var(--corTextoItem);
   width: 100%;
   max-width: 1800px;
   min-height: 100vh;
@@ -54,8 +59,12 @@ body {
   --color-fundo-pagina: var(--corFundoPagina);
   --color-texto-suave: var(--corTextoSuave);
   --color-texto-item: var(--corTextoItem);
-  --color-botao-login: var(--corBotaoLogin);
   --color-checkout: var(--corCheckout);
+  --color-acento: var(--corAcento);
+  --color-mel: var(--corMel);
+  --color-superficie-quente: var(--corSuperficieQuente);
+  --color-navegacao: var(--corNavegacao);
+  --color-destaque-hover: var(--corDestaqueHover);
 
   --font-padrao: var(--fontePadrao);
   --font-login: var(--fonteLogin);

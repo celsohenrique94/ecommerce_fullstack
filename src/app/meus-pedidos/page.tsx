@@ -109,7 +109,7 @@ async function ListaDePedidos() {
                                         {formatarData(pedido.criado_em)}
                                     </div>
                                 </div>
-                                <span className={`px-3 py-1 text-[0.75rem] font-semibold ${informacoesStatus.classesStatus} bg-white rounded-full`}>
+                                <span className={`px-3 py-1 text-[0.75rem] font-semibold ${informacoesStatus.classesStatus} bg-fundo-pagina rounded-full`}>
                                     {informacoesStatus.rotulo}
                                 </span>
                             </header>

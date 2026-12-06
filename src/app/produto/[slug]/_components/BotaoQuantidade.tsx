@@ -71,11 +71,11 @@ export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
                         onClick={aumentar}
                         conteudo={<FontAwesomeIcon icon={faPlus}/>}/>
                 </div>
-                <span className="text-[#b45309] text-[0.8rem]">Restam {estoque} unidades</span>
+                <span className="inline-block px-2 py-0.5 text-[0.8rem] text-item-menu bg-mel rounded-full">Restam {estoque} unidades</span>
             </div>
             <div className="flex flex-col gap-2.5">
                 <Botao
-                    className={"flex justify-center items-center gap-2 cursor-pointer border-none rounded-[10px] bg-checkout p-[15px] w-full text-white font-bold text-[1rem] font-[inherit] shadow-[0_4px_12px_rgba(2,132,199,0.3)] [transition:background-color_0.4s] hover:bg-[#1ecc4a]"}
+                    className={"flex justify-center items-center gap-2 cursor-pointer border-none rounded-[10px] bg-checkout p-[15px] w-full text-white font-bold text-[1rem] font-[inherit] shadow-[0_4px_12px_rgba(194,65,12,0.25)] [transition:background-color_0.2s] hover:bg-destaque-hover"}
                     onClick={adicionarAoCarrinho}
                     conteudo={
                         avisoCarrinho
@@ -83,7 +83,7 @@ export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
                             : <><FontAwesomeIcon icon={faCartShopping}/> Adicionar ao carrinho</>
                     }/>
                 <BotaoCheckout
-                    className="cursor-pointer border-2 border-[#0284c7] rounded-[10px] bg-white p-[13px] text-[#0284c7] font-bold text-[1rem] font-[inherit] [transition:background-color_0.3s,color_0.3s] hover:bg-[#0284c7] hover:text-white"
+                    className="cursor-pointer border-2 border-botao-destaque rounded-[10px] bg-white p-[13px] text-botao-destaque font-bold text-[1rem] font-[inherit] [transition:background-color_0.2s,color_0.2s] hover:bg-botao-destaque hover:text-white"
                     itens={[{ id, quantidade }]}
                     textoPadrao="Comprar agora"
                 />

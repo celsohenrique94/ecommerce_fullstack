@@ -74,7 +74,7 @@ export function CarrinhoCliente() {
                             />
                         ))}
                     </div>
-                    <Link href="/" className="inline-block mt-4 text-[0.85rem] font-semibold text-checkout no-underline hover:underline">
+                    <Link href="/" className="inline-block mt-4 text-[0.85rem] font-semibold text-item-menu no-underline hover:underline">
                         ← Continuar comprando
                     </Link>
                 </PainelCartao>

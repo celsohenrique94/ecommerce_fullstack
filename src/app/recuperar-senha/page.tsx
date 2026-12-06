@@ -9,7 +9,7 @@ export default function RecuperarSenha() {
         <main className="flex justify-center items-center w-full min-h-[500px]">
             <section className="p-10 w-full max-w-[450px] bg-white" aria-labelledby="tituloRecuperarSenha">
                 <h1 id="tituloRecuperarSenha" className="mb-4 text-[1.5em] font-bold text-center">Recuperar senha</h1>
-                <p className="mb-[30px] text-[14px] text-[#6b7280] text-center">
+                <p className="mb-[30px] text-[14px] text-texto-suave text-center">
                     Digite o e-mail da sua conta e enviaremos as instruções para criar uma nova senha.
                 </p>
                 <ColetarEmail/>

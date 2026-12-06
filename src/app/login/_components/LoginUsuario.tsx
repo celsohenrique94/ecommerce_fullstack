@@ -35,8 +35,8 @@ export function LoginUsuario() {
 
     const classesLogin = {
         campo: CLASSES_CAMPO_FORMULARIO.campo,
-        rotulo: 'text-[14px] font-medium text-black',
-        entrada: 'px-3 py-2.5 w-full text-[16px] border border-[#d1d5db] rounded-md focus:border-[var(--corBotaoDestaque)] focus:shadow-[0_0_0_3px_rgba(255,122,26,0.25)] focus:outline-none',
+        rotulo: 'text-[14px] font-medium text-item-menu',
+        entrada: 'px-3 py-2.5 w-full text-[16px] border border-[#eae1d6] rounded-md focus:border-botao-destaque focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:outline-none',
         mensagemErro: CLASSES_MENSAGEM_ERRO_FORMULARIO,
     }
     const signInAtual = useRef(signIn)
@@ -165,13 +165,13 @@ export function LoginUsuario() {
 
                 <div className={CLASSES_CAMPO_FORMULARIO.campo}>
                     <div className="flex justify-between items-center">
-                        <label className="text-[14px] font-medium text-black" htmlFor="password">Senha</label>
-                        <Link className="text-[14px] font-semibold no-underline text-[var(--corBotaoDestaque)] hover:underline" href="/recuperar-senha">
+                        <label className="text-[14px] font-medium text-item-menu" htmlFor="password">Senha</label>
+                        <Link className="text-[14px] font-semibold no-underline text-botao-destaque hover:underline" href="/recuperar-senha">
                             Esqueceu a senha?
                         </Link>
                     </div>
                     <input
-                        className="px-3 py-2.5 w-full text-[16px] border border-[#d1d5db] rounded-md focus:border-[var(--corBotaoDestaque)] focus:shadow-[0_0_0_3px_rgba(255,122,26,0.25)] focus:outline-none"
+                        className="px-3 py-2.5 w-full text-[16px] border border-[#eae1d6] rounded-md focus:border-botao-destaque focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:outline-none"
                         id="password"
                         name="password"
                         type="password"

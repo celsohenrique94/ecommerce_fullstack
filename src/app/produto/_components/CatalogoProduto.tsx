@@ -58,12 +58,12 @@ export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) 
 
     return (
         <div className="flex flex-col min-[900px]:flex-row gap-5 px-5 max-[900px]:px-3 pb-5">
-            <aside className="shrink-0 p-2.5 w-full min-[900px]:w-[250px] bg-cabecalho shadow-menu">
+            <aside className="shrink-0 p-2.5 w-full min-[900px]:w-[250px] bg-cabecalho [border:var(--bordaPadrao)] rounded-lg shadow-menu">
                 <h2 className="mb-5 max-[900px]:mb-3 pb-[5px] text-center text-item-menu [border-bottom:var(--bordaMenu)]">Nossa loja</h2>
                 <h3 className="mb-[15px] max-[900px]:mb-2 px-2.5 py-1.5 text-[1.1em] font-bold text-item-menu"> Categorias</h3>
                 <select
                     aria-label="Filtrar por categoria"
-                    className="min-[900px]:hidden mb-4 w-full max-w-sm min-h-11 rounded-lg border border-[#b2b5b9] bg-white px-3 py-2 text-[15px] leading-normal text-item-menu cursor-pointer"
+                    className="min-[900px]:hidden mb-4 w-full max-w-sm min-h-11 rounded-lg border border-[#eae1d6] bg-white px-3 py-2 text-[15px] leading-normal font-[inherit] text-item-menu cursor-pointer focus:outline-none focus:border-botao-destaque focus:shadow-foco"
                     value={categoriaSelecionada === null ? "" : String(categoriaSelecionada)}
                     onChange={(evento) => {
                         const valor = evento.target.value;

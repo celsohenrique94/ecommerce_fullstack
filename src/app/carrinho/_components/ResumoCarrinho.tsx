@@ -24,10 +24,10 @@ export const ResumoCarrinho = ({totalItens, totalValor}: ResumoCarrinhoProps) =>
                     </div>
                     <div className="flex justify-between mt-1 pt-3 text-[1.1rem] font-bold text-texto-suave [border-top:var(--bordaPadrao)]">
                         <span>Total</span>
-                        <span className="text-checkout">{valorFormatado}</span>
+                        <span className="text-texto-item">{valorFormatado}</span>
                     </div>
                 </div>
-                <BotaoCheckout className="flex justify-center items-center gap-2 mt-5 p-[15px] w-full text-[1rem] font-bold font-[inherit] text-white bg-checkout border-none rounded-[10px] shadow-[0_4px_12px_rgba(2,132,199,0.3)] no-underline cursor-pointer [transition:background-color_0.4s] hover:bg-[#1ecc4a]" />
+                <BotaoCheckout className="flex justify-center items-center gap-2 mt-5 p-[15px] w-full text-[1rem] font-bold font-[inherit] text-white bg-checkout border-none rounded-[10px] shadow-[0_4px_12px_rgba(194,65,12,0.25)] no-underline cursor-pointer [transition:background-color_0.2s] hover:bg-destaque-hover" />
             </PainelCartao>
         </aside>
     );

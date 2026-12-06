@@ -14,9 +14,9 @@ type AcaoParaONavegador =
     | { tipo: "remover_do_carrinho"; produtoId: number };
 
 const CLASSES_MENSAGEM_DO_CLIENTE =
-    "self-end px-3 py-2 max-w-[85%] text-[14px] whitespace-pre-wrap text-white bg-[#f97316] rounded-lg";
+    "self-end px-3 py-2 max-w-[85%] text-[14px] whitespace-pre-wrap text-fundo-pagina bg-item-menu rounded-lg";
 const CLASSES_MENSAGEM_DO_ASSISTENTE =
-    "self-start px-3 py-2 max-w-[85%] text-[14px] whitespace-pre-wrap text-[#1f2937] bg-[#f3f4f6] rounded-lg";
+    "self-start px-3 py-2 max-w-[85%] text-[14px] whitespace-pre-wrap text-item-menu bg-superficie-quente rounded-lg";
 
 function ConteudoDaMensagem({ conteudo }: { conteudo: string }) {
     return (
@@ -112,8 +112,8 @@ export function AssistenteChat() {
     return (
         <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
             {chatEstaAberto && (
-                <div className="flex flex-col mb-3 w-[calc(100vw_-_2rem)] max-w-[320px] h-[480px] max-h-[calc(100dvh_-_2rem)] bg-white border border-[#e5e7eb] rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.2)]">
-                    <div className="px-4 py-3 font-semibold text-white bg-[#f97316] rounded-t-xl">
+                <div className="flex flex-col mb-3 w-[calc(100vw_-_2rem)] max-w-[320px] h-[480px] max-h-[calc(100dvh_-_2rem)] bg-white border border-[#eae1d6] rounded-xl shadow-[0_10px_25px_rgba(59,35,20,0.2)]">
+                    <div className="px-4 py-3 font-semibold text-white bg-botao-destaque rounded-t-xl">
                         Assistente da loja
                     </div>
 
@@ -136,25 +136,25 @@ export function AssistenteChat() {
                         ))}
 
                         {estaAguardandoResposta && (
-                            <div className="self-start px-3 py-2 text-[14px] text-[#6b7280] bg-[#f3f4f6] rounded-lg">
+                            <div className="self-start px-3 py-2 text-[14px] text-texto-suave bg-superficie-quente rounded-lg">
                                 Digitando...
                             </div>
                         )}
                         <div ref={fimDasMensagensRef} />
                     </div>
 
-                    <div className="flex gap-2 p-2 border-t border-[#e5e7eb]">
+                    <div className="flex gap-2 p-2 border-t border-[#eae1d6]">
                         <input
                             value={textoDigitado}
                             onChange={(evento) => setTextoDigitado(evento.target.value)}
                             onKeyDown={(evento) => evento.key === "Enter" && enviarMensagem()}
                             placeholder="Digite sua mensagem..."
-                            className="flex-1 min-w-0 min-h-11 px-3 py-2 text-[14px] text-[#1f2937] border border-[#d1d5db] rounded-lg outline-none"
+                            className="flex-1 min-w-0 min-h-11 px-3 py-2 text-[14px] text-item-menu border border-[#eae1d6] rounded-lg outline-none focus:border-botao-destaque"
                         />
                         <button
                             onClick={enviarMensagem}
                             disabled={estaAguardandoResposta}
-                            className="px-3 py-2 min-h-11 text-[14px] text-white bg-[#f97316] border-none rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-3 py-2 min-h-11 text-[14px] text-white bg-botao-destaque border-none rounded-lg cursor-pointer [transition:background-color_0.2s] hover:bg-destaque-hover disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Enviar
                         </button>
@@ -164,7 +164,7 @@ export function AssistenteChat() {
 
             <button
                 onClick={alternarChat}
-                className="flex items-center justify-center w-14 h-14 text-[24px] text-white bg-[#f97316] border-none rounded-[50%] shadow-[0_4px_12px_rgba(0,0,0,0.25)] cursor-pointer"
+                className="flex items-center justify-center w-14 h-14 text-[24px] text-white bg-acento border-none rounded-[50%] shadow-[0_4px_12px_rgba(59,35,20,0.25)] cursor-pointer [transition:background-color_0.2s] hover:bg-botao-destaque"
                 aria-label="Abrir chat"
             >
                 {chatEstaAberto ? "✕" : "💬"}

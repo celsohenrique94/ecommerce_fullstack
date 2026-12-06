@@ -41,7 +41,7 @@ export const ItemCarrinho = ({ item, botaoAumentar, botaoDiminuir, botaoRemover 
             </div>
             <div className="min-w-[90px] text-right">{formatarValor((item.preco_centavos * item.quantidadeSelecionada) / 100)}</div>
             <Botao
-                className={"p-2 text-texto-suave bg-transparent border-none cursor-pointer [transition:color_0.2s] hover:text-botao-login"}
+                className={"p-2 text-texto-suave bg-transparent border-none cursor-pointer [transition:color_0.2s] hover:text-[#b91c1c]"}
                 label={`Remover ${item.nome} do carrinho`}
                 onClick={botaoRemover}
                 conteudo={<FontAwesomeIcon icon={faTrash}/>}/>

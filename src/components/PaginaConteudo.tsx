@@ -13,7 +13,7 @@ export function PaginaConteudo({
 }: PaginaConteudoProps) {
     return (
         <Elemento
-            className={`mx-auto my-[30px] p-2.5 w-full max-w-[1200px] bg-white border border-black ${className}`}
+            className={`mx-auto my-[30px] p-2.5 w-full max-w-[1200px] ${className}`}
             {...propriedades}
         >
             {children}

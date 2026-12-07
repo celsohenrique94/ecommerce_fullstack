@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { BotaoCheckout } from "@/components/BotaoCheckout";
+import { BotaoAdicionarCarrinho } from "@/components/BotaoAdicionarCarrinho";
 import { formatarValor } from "@/lib/utils/formatar";
 import { calcularPrecoComDesconto, temDesconto } from "@/lib/utils/preco";
 
@@ -72,10 +72,10 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
                     </div>
                 </div>
                 <div className="relative z-10">
-                    <BotaoCheckout
+                    <BotaoAdicionarCarrinho
                         className="p-[3px] w-full font-[inherit] text-white bg-botao-destaque border border-botao-destaque rounded-[5px] cursor-pointer [transition:background-color_0.2s] hover:bg-destaque-hover disabled:opacity-60 disabled:cursor-not-allowed max-[600px]:min-h-11 max-[600px]:px-1 max-[600px]:text-[12px] max-[600px]:leading-tight"
-                        itens={produtoIndisponivel ? [] : [{ id: produto.id, quantidade: 1 }]}
-                        textoPadrao="Comprar agora"
+                        id={produto.id}
+                        disponivel={!produtoIndisponivel}
                     />
                 </div>
             </div>

@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <html lang="pt-br">
                 <body>
                     <Header/>
-                    {children}
+                    <div className="flex-1">{children}</div>
                     <Footer/>
                 </body>
             </html>

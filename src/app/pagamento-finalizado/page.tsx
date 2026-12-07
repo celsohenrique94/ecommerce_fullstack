@@ -140,6 +140,24 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
                                 : 'Cartão'}
                         </strong>
                     </div>
+                    {pedido.cidade_entrega && pedido.uf_entrega && (
+                        <>
+                            <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
+                                <span>Entrega</span>
+                                <strong className="text-texto-item">
+                                    {pedido.cidade_entrega} - {pedido.uf_entrega}
+                                </strong>
+                            </div>
+                            <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
+                                <span>Frete</span>
+                                <strong className="text-texto-item">
+                                    {pedido.frete_centavos === 0
+                                        ? 'Grátis'
+                                        : formatarValor(pedido.frete_centavos / 100)}
+                                </strong>
+                            </div>
+                        </>
+                    )}
                     <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
                         <span>Total</span>
                         <strong className="text-texto-item">{formatarValor(pedido.total_centavos / 100)}</strong>

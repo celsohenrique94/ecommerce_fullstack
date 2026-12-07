@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     buscarProdutosPorId: vi.fn(),
+    consultarFretePorCep: vi.fn(),
     refresh: vi.fn(),
     removerItemCarrinho: vi.fn(),
     estadoCarrinho: {
@@ -16,6 +17,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/acoes/produtos", () => ({
     buscarProdutosPorId: mocks.buscarProdutosPorId,
+}));
+
+vi.mock("@/lib/acoes/frete", () => ({
+    consultarFretePorCep: mocks.consultarFretePorCep,
 }));
 
 vi.mock("@/lib/acoes/pedidos", () => ({
@@ -46,6 +51,7 @@ const produtoDoCarrinho = {
 describe("CarrinhoCliente", () => {
     beforeEach(() => {
         mocks.buscarProdutosPorId.mockReset();
+        mocks.consultarFretePorCep.mockReset();
         mocks.refresh.mockReset();
         mocks.removerItemCarrinho.mockReset();
         mocks.estadoCarrinho.itens = [{ id: 1, quantidade: 1 }];
@@ -114,5 +120,99 @@ describe("CarrinhoCliente", () => {
         expect(await screen.findByText("Ração Premium")).toBeInTheDocument();
         expect(mocks.removerItemCarrinho).toHaveBeenCalledWith(99);
         expect(mocks.removerItemCarrinho).toHaveBeenCalledTimes(1);
+    });
+
+    it("calcula o frete por CEP, soma no total e libera o checkout", async () => {
+        const usuario = userEvent.setup();
+        mocks.buscarProdutosPorId.mockResolvedValue([produtoDoCarrinho]);
+        mocks.consultarFretePorCep.mockResolvedValue({
+            sucesso: true,
+            dados: {
+                cep: "83005000",
+                cidade: "São José dos Pinhais",
+                uf: "PR",
+                regiao: "Sul",
+                prazoTexto: "2 a 3 dias úteis",
+                freteBaseCentavos: 1000,
+            },
+        });
+
+        render(<CarrinhoCliente />);
+
+        expect(await screen.findByText("Ração Premium")).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: /Informe o CEP para finalizar/i })
+        ).toBeDisabled();
+
+        await usuario.type(screen.getByLabelText("Calcular frete"), "83005000");
+        await usuario.click(screen.getByRole("button", { name: "Calcular" }));
+
+        expect(
+            await screen.findByText("São José dos Pinhais - PR (Sul)")
+        ).toBeInTheDocument();
+        expect(screen.getByText("Prazo estimado: 2 a 3 dias úteis")).toBeInTheDocument();
+        expect(screen.getByText(/R\$\s*10,00/)).toBeInTheDocument();
+        expect(screen.getByText(/R\$\s*60,00/)).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: /Finalizar Pedido/i })
+        ).toBeEnabled();
+    });
+
+    it("exibe frete grátis quando o subtotal atinge R$ 200,00", async () => {
+        const usuario = userEvent.setup();
+        mocks.estadoCarrinho.itens = [{ id: 1, quantidade: 4 }];
+        mocks.buscarProdutosPorId.mockResolvedValue([produtoDoCarrinho]);
+        mocks.consultarFretePorCep.mockResolvedValue({
+            sucesso: true,
+            dados: {
+                cep: "69005010",
+                cidade: "Manaus",
+                uf: "AM",
+                regiao: "Norte",
+                prazoTexto: "7 a 10 dias úteis",
+                freteBaseCentavos: 3000,
+            },
+        });
+
+        render(<CarrinhoCliente />);
+
+        expect(await screen.findByText("Você ganhou frete grátis neste pedido!")).toBeInTheDocument();
+
+        await usuario.type(screen.getByLabelText("Calcular frete"), "69005010");
+        await usuario.click(screen.getByRole("button", { name: "Calcular" }));
+
+        expect(await screen.findByText("Grátis")).toBeInTheDocument();
+        expect(screen.getAllByText(/R\$\s*200,00/)).toHaveLength(3);
+    });
+
+    it("zera o frete e o total exibidos quando o carrinho fica vazio após calcular CEP", async () => {
+        const usuario = userEvent.setup();
+        mocks.buscarProdutosPorId.mockResolvedValue([produtoDoCarrinho]);
+        mocks.consultarFretePorCep.mockResolvedValue({
+            sucesso: true,
+            dados: {
+                cep: "83005000",
+                cidade: "São José dos Pinhais",
+                uf: "PR",
+                regiao: "Sul",
+                prazoTexto: "2 a 3 dias úteis",
+                freteBaseCentavos: 1000,
+            },
+        });
+
+        const { rerender } = render(<CarrinhoCliente />);
+
+        expect(await screen.findByText("Ração Premium")).toBeInTheDocument();
+        await usuario.type(screen.getByLabelText("Calcular frete"), "83005000");
+        await usuario.click(screen.getByRole("button", { name: "Calcular" }));
+        expect(await screen.findByText(/R\$\s*60,00/)).toBeInTheDocument();
+
+        mocks.estadoCarrinho.itens = [];
+        rerender(<CarrinhoCliente />);
+
+        expect(await screen.findByText("Seu carrinho está vazio")).toBeInTheDocument();
+        expect(screen.queryByText(/R\$\s*10,00/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/R\$\s*60,00/)).not.toBeInTheDocument();
+        expect(screen.getAllByText(/R\$\s*0,00/)).toHaveLength(2);
     });
 });

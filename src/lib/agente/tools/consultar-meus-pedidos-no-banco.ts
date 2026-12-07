@@ -89,6 +89,9 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
                     id: true,
                     status: true,
                     total_centavos: true,
+                    frete_centavos: true,
+                    cidade_entrega: true,
+                    uf_entrega: true,
                     criado_em: true,
                     itens_pedido: {
                         orderBy: { produto_id: "asc" },
@@ -111,6 +114,15 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
             id: pedido.id,
             status: pedido.status,
             total_formatado: formatarValor(pedido.total_centavos / 100),
+            ...(pedido.cidade_entrega && pedido.uf_entrega
+                ? {
+                      entrega: `${pedido.cidade_entrega} - ${pedido.uf_entrega}`,
+                      frete_formatado:
+                          pedido.frete_centavos === 0
+                              ? "Grátis"
+                              : formatarValor(pedido.frete_centavos / 100),
+                  }
+                : {}),
             data_do_pedido: formatarData(pedido.criado_em),
             itens: pedido.itens_pedido.map((itemDoPedido) => ({
                 nome: itemDoPedido.produto.nome,

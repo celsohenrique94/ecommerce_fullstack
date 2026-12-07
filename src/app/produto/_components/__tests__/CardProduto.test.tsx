@@ -1,5 +1,16 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+    adicionarItem: vi.fn(),
+    estadoCarrinho: {
+        itens: [] as { id: number; quantidade: number }[],
+        adicionarItem: (id: number, quantidade?: number) => {
+            mocks.adicionarItem(id, quantidade);
+            mocks.estadoCarrinho.itens.push({ id, quantidade: quantidade ?? 1 });
+        },
+    },
+}));
 
 vi.mock("next/image", () => ({
     default: (props: Record<string, unknown>) => {
@@ -15,15 +26,10 @@ vi.mock("next/link", () => ({
     ),
 }));
 
-vi.mock("@/lib/acoes/pedidos", () => ({
-    criarPedido: vi.fn(),
-}));
-
 vi.mock("@/lib/carrinho/carrinho", () => {
-    const estadoCarrinho = { itens: [] as { id: number; quantidade: number }[] };
-    const usarCarrinho = (selector: (estado: typeof estadoCarrinho) => unknown) =>
-        selector(estadoCarrinho);
-    usarCarrinho.getState = () => estadoCarrinho;
+    const usarCarrinho = (selector: (estado: typeof mocks.estadoCarrinho) => unknown) =>
+        selector(mocks.estadoCarrinho);
+    usarCarrinho.getState = () => mocks.estadoCarrinho;
     return { usarCarrinho };
 });
 
@@ -39,11 +45,17 @@ const produtoBase = {
 };
 
 describe("CardProduto", () => {
+    beforeEach(() => {
+        mocks.adicionarItem.mockReset();
+        mocks.estadoCarrinho.itens = [];
+    });
+
     afterEach(() => {
+        vi.useRealTimers();
         cleanup();
     });
 
-    it("mantém o produto visível e bloqueia a compra quando está sem estoque", () => {
+    it("mantém o produto visível e bloqueia a adição quando está sem estoque", () => {
         render(<CardProduto produto={{ ...produtoBase, estoque: 0 }} />);
 
         expect(screen.getByText("Racao Premium")).toBeInTheDocument();
@@ -56,11 +68,26 @@ describe("CardProduto", () => {
         expect(screen.queryByText(/Estoque:/)).not.toBeInTheDocument();
     });
 
-    it("permite comprar quando há estoque disponível", () => {
+    it("adiciona ao carrinho, exibe feedback temporário e volta ao texto original", () => {
+        vi.useFakeTimers();
         render(<CardProduto produto={{ ...produtoBase, estoque: 3 }} />);
 
         expect(screen.getByText("Estoque: 3")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /Comprar agora/i })).toBeEnabled();
+
+        const botao = screen.getByRole("button", { name: /Adicionar ao carrinho/i });
+        expect(botao).toBeEnabled();
+
+        fireEvent.click(botao);
+        expect(mocks.adicionarItem).toHaveBeenCalledWith(1, 1);
+        expect(botao).toHaveTextContent("Adicionado ao carrinho!");
+
+        act(() => {
+            vi.advanceTimersByTime(2_000);
+        });
+        expect(botao).toHaveTextContent("Adicionar ao carrinho");
+
+        fireEvent.click(botao);
+        expect(botao).toHaveTextContent("Já está no carrinho");
     });
 
     it("exibe apenas o preço normal quando não há desconto", () => {

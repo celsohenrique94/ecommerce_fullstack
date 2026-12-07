@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     },
     criarSessaoCheckout: vi.fn(),
     recuperarSessaoCheckout: vi.fn(),
+    consultarFretePorCep: vi.fn(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -40,9 +41,26 @@ vi.mock("@/lib/stripe", () => ({
     },
 }));
 
+vi.mock("../frete", () => ({
+    consultarFretePorCep: mocks.consultarFretePorCep,
+}));
+
 import { criarPedido } from "../pedidos";
 
 const URL_DA_SESSAO_STRIPE = "https://checkout.stripe.com/c/pay/cs_test_123";
+const CEP_VALIDO = "83005000";
+
+const freteSul = {
+    sucesso: true as const,
+    dados: {
+        cep: CEP_VALIDO,
+        cidade: "São José dos Pinhais",
+        uf: "PR",
+        regiao: "Sul" as const,
+        prazoTexto: "2 a 3 dias úteis",
+        freteBaseCentavos: 1000,
+    },
+};
 
 const produtoDoBanco = {
     id: 1,
@@ -54,7 +72,9 @@ const produtoDoBanco = {
 
 const pedidoPendenteComMesmoCarrinho = {
     id: 7,
-    total_centavos: 10000,
+    total_centavos: 11000,
+    frete_centavos: 1000,
+    cep_entrega: CEP_VALIDO,
     stripe_sessao_id: "cs_antiga",
     itens_pedido: [{ produto_id: 1, quantidade: 2 }],
 };
@@ -76,6 +96,7 @@ describe("criarPedido", () => {
         mocks.auth.mockResolvedValue({ userId: "usuario_clerk" });
         mocks.prisma.usuario.findUnique.mockResolvedValue({ id: 10 });
         mocks.prisma.produto.findMany.mockResolvedValue([produtoDoBanco]);
+        mocks.consultarFretePorCep.mockResolvedValue(freteSul);
         mocks.prisma.pedido.findMany.mockResolvedValue([]);
         mocks.prisma.pedido.findFirst.mockResolvedValue(null);
         mocks.prisma.pedido.updateMany.mockResolvedValue({ count: 1 });
@@ -97,7 +118,7 @@ describe("criarPedido", () => {
     });
 
     it("cria a sessão do Stripe aceitando somente cartão de crédito", async () => {
-        const resultado = await criarPedido([{ id: 1, quantidade: 2 }]);
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
 
         expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
         expect(mocks.criarSessaoCheckout).toHaveBeenCalledTimes(1);
@@ -105,13 +126,24 @@ describe("criarPedido", () => {
             expect.objectContaining({
                 mode: "payment",
                 allowed_payment_method_types: ["card"],
+                shipping_address_collection: { allowed_countries: ["BR"] },
+                shipping_options: [
+                    {
+                        shipping_rate_data: {
+                            type: "fixed_amount",
+                            fixed_amount: { amount: 1000, currency: "brl" },
+                            display_name:
+                                "Frete Sul (São José dos Pinhais - PR) — 2 a 3 dias úteis",
+                        },
+                    },
+                ],
             }),
             expect.objectContaining({ idempotencyKey: expect.any(String) })
         );
     });
 
-    it("reserva o estoque e grava o pedido com a sessão criada", async () => {
-        await criarPedido([{ id: 1, quantidade: 2 }]);
+    it("reserva o estoque e grava o pedido com a sessão criada e o frete", async () => {
+        await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
 
         expect(transacaoFalsa.produto.updateMany).toHaveBeenCalledWith({
             where: { id: 1, estoque: { gte: 2 } },
@@ -120,7 +152,11 @@ describe("criarPedido", () => {
         expect(transacaoFalsa.pedido.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
                 usuario_id: 10,
-                total_centavos: 10000,
+                total_centavos: 11000,
+                frete_centavos: 1000,
+                cep_entrega: CEP_VALIDO,
+                cidade_entrega: "São José dos Pinhais",
+                uf_entrega: "PR",
                 stripe_sessao_id: "cs_test_123",
             }),
         });
@@ -135,7 +171,7 @@ describe("criarPedido", () => {
             url: URL_DA_SESSAO_STRIPE,
         });
 
-        const resultado = await criarPedido([{ id: 1, quantidade: 2 }]);
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
 
         expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
         expect(mocks.recuperarSessaoCheckout).toHaveBeenCalledWith("cs_antiga");
@@ -150,7 +186,7 @@ describe("criarPedido", () => {
             payment_status: "paid",
         });
 
-        const resultado = await criarPedido([{ id: 1, quantidade: 2 }]);
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
 
         expect(resultado).toEqual({ erro: "PAGO" });
         expect(mocks.prisma.pedido.updateMany).toHaveBeenCalledWith({
@@ -169,7 +205,7 @@ describe("criarPedido", () => {
             itens_pedido: [{ produto_id: 1, quantidade: 2 }],
         });
 
-        const resultado = await criarPedido([{ id: 1, quantidade: 2 }]);
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
 
         expect(transacaoFalsa.produto.update).toHaveBeenCalledWith({
             where: { id: 1 },
@@ -179,12 +215,12 @@ describe("criarPedido", () => {
         expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
     });
 
-    it("cobra no Stripe e grava o pedido usando o preço com desconto", async () => {
+    it("cobra no Stripe e grava o pedido usando o preço com desconto somado ao frete", async () => {
         mocks.prisma.produto.findMany.mockResolvedValue([
             { ...produtoDoBanco, desconto_percentual: 20 },
         ]);
 
-        const resultado = await criarPedido([{ id: 1, quantidade: 2 }]);
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
 
         expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
         expect(mocks.prisma.produto.findMany).toHaveBeenCalledWith(
@@ -207,7 +243,8 @@ describe("criarPedido", () => {
         );
         expect(transacaoFalsa.pedido.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
-                total_centavos: 7998,
+                total_centavos: 8998,
+                frete_centavos: 1000,
                 itens_pedido: {
                     create: [
                         expect.objectContaining({
@@ -221,6 +258,50 @@ describe("criarPedido", () => {
         });
     });
 
+    it("zera o frete no Stripe e no banco quando o subtotal atinge R$ 200,00", async () => {
+        mocks.prisma.produto.findMany.mockResolvedValue([
+            { ...produtoDoBanco, preco_centavos: 20000 },
+        ]);
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+        expect(mocks.criarSessaoCheckout).toHaveBeenCalledWith(
+            expect.objectContaining({
+                shipping_options: [
+                    {
+                        shipping_rate_data: {
+                            type: "fixed_amount",
+                            fixed_amount: { amount: 0, currency: "brl" },
+                            display_name: "Frete grátis (São José dos Pinhais - PR)",
+                        },
+                    },
+                ],
+            }),
+            expect.any(Object)
+        );
+        expect(transacaoFalsa.pedido.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                total_centavos: 20000,
+                frete_centavos: 0,
+            }),
+        });
+    });
+
+    it("retorna CEP_INVALIDO quando o CEP não passa na consulta de frete", async () => {
+        mocks.consultarFretePorCep.mockResolvedValue({
+            sucesso: false,
+            codigo: "CEP_INVALIDO",
+            erro: "Informe um CEP válido com 8 dígitos.",
+        });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], "123");
+
+        expect(resultado).toEqual({ erro: "CEP_INVALIDO" });
+        expect(mocks.prisma.produto.findMany).not.toHaveBeenCalled();
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
     it.each([
         [{ id: 1, quantidade: 0 }],
         [{ id: 1, quantidade: -3 }],
@@ -231,7 +312,7 @@ describe("criarPedido", () => {
             { id: 1, quantidade: 2 },
         ],
     ])("recusa itens inválidos ou duplicados antes de consultar produtos", async (...itensInvalidos) => {
-        const resultado = await criarPedido(itensInvalidos);
+        const resultado = await criarPedido(itensInvalidos, CEP_VALIDO);
 
         expect(resultado).toEqual({ erro: "GENERICO" });
         expect(mocks.prisma.produto.findMany).not.toHaveBeenCalled();

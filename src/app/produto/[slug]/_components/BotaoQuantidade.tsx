@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCartShopping, faCheck, faMinus, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faCartShopping, faCheck, faLock, faMinus, faPlus } from '@fortawesome/free-solid-svg-icons'
 
 import { Botao } from '@/components/Botao'
-import { BotaoCheckout } from '@/components/BotaoCheckout'
 import { usarCarrinho } from '@/lib/carrinho/carrinho'
 
 interface BotaoQuantidadeProps {
@@ -15,6 +15,7 @@ interface BotaoQuantidadeProps {
 }
 
 export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
+    const router = useRouter();
     const [quantidade, setQuantidade] = useState(1);
     const [avisoCarrinho, setAvisoCarrinho] = useState<string | null>(null);
     const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,6 +56,16 @@ export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
         mostrarAviso("Adicionado ao carrinho!");
     }
 
+    const comprarAgora = () => {
+        const jaNoCarrinho = usarCarrinho.getState().itens.some((item) => item.id === id);
+
+        if (!jaNoCarrinho) {
+            usarCarrinho.getState().adicionarItem(id, quantidade);
+        }
+
+        router.push("/carrinho");
+    }
+
     return (
         <div className="flex flex-col gap-[30px]">
             <div className="flex items-center gap-4">
@@ -82,10 +93,10 @@ export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
                             ? <><FontAwesomeIcon icon={faCheck}/> {avisoCarrinho}</>
                             : <><FontAwesomeIcon icon={faCartShopping}/> Adicionar ao carrinho</>
                     }/>
-                <BotaoCheckout
-                    className="cursor-pointer border-2 border-botao-destaque rounded-[10px] bg-white p-[13px] text-botao-destaque font-bold text-[1rem] font-[inherit] [transition:background-color_0.2s,color_0.2s] hover:bg-botao-destaque hover:text-white"
-                    itens={[{ id, quantidade }]}
-                    textoPadrao="Comprar agora"
+                <Botao
+                    className="flex justify-center items-center gap-2 cursor-pointer border-2 border-botao-destaque rounded-[10px] bg-white p-[13px] text-botao-destaque font-bold text-[1rem] font-[inherit] [transition:background-color_0.2s,color_0.2s] hover:bg-botao-destaque hover:text-white"
+                    onClick={comprarAgora}
+                    conteudo={<><FontAwesomeIcon icon={faLock}/> Comprar agora</>}
                 />
             </div>
         </div>

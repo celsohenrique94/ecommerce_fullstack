@@ -14,6 +14,8 @@ import { prisma } from "@/lib/prisma";
 
 import { formatarData, formatarValor } from "@/lib/utils/formatar";
 
+import { SkeletonMeusPedidos } from "./_components/SkeletonMeusPedidos";
+
 interface InformacoesStatusPedido {
     rotulo: string;
     classesStatus: string;
@@ -44,7 +46,7 @@ export default function MeusPedidos() {
         <div>
             <PaginaConteudo>
                 <PainelCartao>
-                    <Suspense fallback={<p>Carregando pedidos...</p>}>
+                    <Suspense fallback={<SkeletonMeusPedidos />}>
                         <ListaDePedidos />
                     </Suspense>
                 </PainelCartao>
@@ -139,6 +141,14 @@ async function ListaDePedidos() {
                             <footer className="flex justify-between items-center gap-3 mt-3 pt-3 [border-top:var(--bordaPadrao)] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch">
                                 <div>
                                     <div className="text-[0.8rem] text-texto-suave">{informacoesStatus.descricaoPagamento}</div>
+                                    {pedido.cidade_entrega && pedido.uf_entrega && (
+                                        <div className="mt-0.5 text-[0.8rem] text-texto-suave">
+                                            Entrega: {pedido.cidade_entrega} - {pedido.uf_entrega} · Frete:{" "}
+                                            {pedido.frete_centavos === 0
+                                                ? "Grátis"
+                                                : formatarValor(pedido.frete_centavos / 100)}
+                                        </div>
+                                    )}
                                     <div className="font-bold text-texto-item">
                                         Total: {formatarValor(pedido.total_centavos / 100)}
                                     </div>

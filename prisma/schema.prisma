@@ -34,6 +34,10 @@ model pedido {
   id               Int            @id @default(autoincrement())
   status           status_pedido  @default(PENDENTE)
   total_centavos   Int
+  frete_centavos   Int            @default(0)
+  cep_entrega      String?        @db.VarChar(8)
+  cidade_entrega   String?        @db.VarChar(100)
+  uf_entrega       String?        @db.Char(2)
   stripe_sessao_id String         @unique(map: "uq_pedido_stripe_sessao_id")
   usuario_id       Int
   criado_em        DateTime       @default(now()) @db.Timestamptz(6)

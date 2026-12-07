@@ -53,17 +53,35 @@ describe("BotaoCheckout", () => {
         expect(screen.getByRole("button", { name: /Indisponível/i })).toBeDisabled();
     });
 
+    it("fica desabilitado quando falta informar o CEP", () => {
+        estadoCarrinho.itens = [{ id: 5, quantidade: 1 }];
+        render(<BotaoCheckout />);
+
+        expect(
+            screen.getByRole("button", { name: /Informe o CEP para finalizar/i })
+        ).toBeDisabled();
+    });
+
     it("envia itens da compra direta, redireciona e preserva o carrinho", async () => {
         const user = userEvent.setup();
         estadoCarrinho.itens = [{ id: 5, quantidade: 1 }];
         criarPedidoMock.mockResolvedValue({ url: "https://stripe.test/checkout" });
 
-        render(<BotaoCheckout itens={[{ id: 1, quantidade: 2 }]} textoPadrao="Comprar agora" />);
+        render(
+            <BotaoCheckout
+                itens={[{ id: 1, quantidade: 2 }]}
+                cep="83005000"
+                textoPadrao="Comprar agora"
+            />
+        );
 
         await user.click(screen.getByRole("button", { name: /Comprar agora/i }));
 
         await waitFor(() => {
-            expect(criarPedidoMock).toHaveBeenCalledWith([{ id: 1, quantidade: 2 }]);
+            expect(criarPedidoMock).toHaveBeenCalledWith(
+                [{ id: 1, quantidade: 2 }],
+                "83005000"
+            );
             expect(window.location.href).toBe("https://stripe.test/checkout");
         });
         expect(limparCarrinhoMock).not.toHaveBeenCalled();
@@ -77,12 +95,15 @@ describe("BotaoCheckout", () => {
         ];
         criarPedidoMock.mockResolvedValue({ url: "https://stripe.test/checkout" });
 
-        render(<BotaoCheckout />);
+        render(<BotaoCheckout cep="83005000" />);
 
         await user.click(screen.getByRole("button", { name: /Finalizar Pedido/i }));
 
         await waitFor(() => {
-            expect(criarPedidoMock).toHaveBeenCalledWith(estadoCarrinho.itens);
+            expect(criarPedidoMock).toHaveBeenCalledWith(
+                estadoCarrinho.itens,
+                "83005000"
+            );
             expect(window.location.href).toBe("https://stripe.test/checkout");
         });
         expect(limparCarrinhoMock).toHaveBeenCalledWith({ itens: [] });
@@ -93,12 +114,28 @@ describe("BotaoCheckout", () => {
         estadoCarrinho.itens = [{ id: 5, quantidade: 1 }];
         criarPedidoMock.mockResolvedValue({ erro: "ESTOQUE", produto: "Racao" });
 
-        render(<BotaoCheckout />);
+        render(<BotaoCheckout cep="83005000" />);
 
         await user.click(screen.getByRole("button", { name: /Finalizar Pedido/i }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent("Estoque insuficiente: Racao. Ajuste a quantidade ou remova o item.");
         expect(screen.getByRole("button", { name: /Finalizar Pedido/i })).not.toBeDisabled();
         expect(limparCarrinhoMock).not.toHaveBeenCalled();
+    });
+
+    it("limpa o alerta de erro anterior quando o CEP muda", async () => {
+        const user = userEvent.setup();
+        estadoCarrinho.itens = [{ id: 5, quantidade: 1 }];
+        criarPedidoMock.mockResolvedValue({ erro: "CEP_NAO_ENCONTRADO" });
+
+        const { rerender } = render(<BotaoCheckout cep="83005000" />);
+
+        await user.click(screen.getByRole("button", { name: /Finalizar Pedido/i }));
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "CEP não encontrado. Verifique os números digitados."
+        );
+
+        rerender(<BotaoCheckout cep="01001000" />);
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 });

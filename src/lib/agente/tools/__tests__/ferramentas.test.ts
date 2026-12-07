@@ -22,11 +22,21 @@ function normalizarEspacos(texto: string): string {
     return texto.replace(/\u00A0/g, " ");
 }
 
-function criarPedidoDoBanco(id: number) {
+function criarPedidoDoBanco(
+    id: number,
+    sobrescreve: {
+        frete_centavos?: number;
+        cidade_entrega?: string | null;
+        uf_entrega?: string | null;
+    } = {}
+) {
     return {
         id,
         status: "PAGO",
         total_centavos: 5000,
+        frete_centavos: 0,
+        cidade_entrega: null,
+        uf_entrega: null,
         criado_em: new Date("2026-01-01T12:00:00.000Z"),
         itens_pedido: [
             {
@@ -35,6 +45,7 @@ function criarPedidoDoBanco(id: number) {
                 produto: { nome: "Ração" },
             },
         ],
+        ...sobrescreve,
     };
 }
 
@@ -325,6 +336,43 @@ describe("ferramentas do agente", () => {
             expect(resultado.totalDePedidos).toBe(1);
             expect(resultado.temMais).toBe(false);
             expect(normalizarEspacos(resultado.resumo.total_pago_formatado)).toBe("R$ 50,00");
+        });
+
+        it("retorna entrega e frete formatado (pago ou grátis) quando registrados no pedido", async () => {
+            mocks.auth.mockResolvedValue({ userId: "user_123" });
+            mocks.prisma.pedido.findMany.mockResolvedValue([
+                criarPedidoDoBanco(10, {
+                    frete_centavos: 1500,
+                    cidade_entrega: "Ilha Comprida",
+                    uf_entrega: "SP",
+                }),
+                criarPedidoDoBanco(9, {
+                    frete_centavos: 0,
+                    cidade_entrega: "São José dos Pinhais",
+                    uf_entrega: "PR",
+                }),
+                criarPedidoDoBanco(8),
+            ]);
+            mocks.prisma.pedido.count.mockResolvedValue(3);
+            mocks.prisma.pedido.aggregate.mockResolvedValue({
+                _sum: { total_centavos: 15000 },
+            });
+
+            const { executores } = criarFerramentas([]);
+            const resultado = (await executores.consultar_pedidos({})) as {
+                pedidos: Array<{
+                    id: number;
+                    entrega?: string;
+                    frete_formatado?: string;
+                }>;
+            };
+
+            expect(resultado.pedidos[0].entrega).toBe("Ilha Comprida - SP");
+            expect(normalizarEspacos(resultado.pedidos[0].frete_formatado ?? "")).toBe("R$ 15,00");
+            expect(resultado.pedidos[1].entrega).toBe("São José dos Pinhais - PR");
+            expect(resultado.pedidos[1].frete_formatado).toBe("Grátis");
+            expect(resultado.pedidos[2]).not.toHaveProperty("entrega");
+            expect(resultado.pedidos[2]).not.toHaveProperty("frete_formatado");
         });
 
         it("filtra os pedidos pelo período informado no fuso de São Paulo", async () => {

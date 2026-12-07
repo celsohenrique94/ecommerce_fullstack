@@ -8,7 +8,10 @@ import { updateTag } from "next/cache";
 import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
+import { calcularFreteEmCentavos } from "@/lib/utils/frete";
 import { calcularPrecoComDesconto } from "@/lib/utils/preco";
+
+import { consultarFretePorCep } from "./frete";
 
 interface ItemDoCarrinho {
     id: number;
@@ -18,7 +21,15 @@ interface ItemDoCarrinho {
 type ResultadoDoPedido =
     | { url: string }
     | {
-          erro: "NAO_AUTENTICADO" | "PRODUTO_INDISPONIVEL" | "ESTOQUE" | "PAGO" | "GENERICO";
+          erro:
+              | "NAO_AUTENTICADO"
+              | "PRODUTO_INDISPONIVEL"
+              | "ESTOQUE"
+              | "PAGO"
+              | "CEP_INVALIDO"
+              | "CEP_NAO_ENCONTRADO"
+              | "FRETE_INDISPONIVEL"
+              | "GENERICO";
           produto?: string;
       };
 
@@ -29,7 +40,10 @@ class SemEstoqueError extends Error {
     }
 }
 
-export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<ResultadoDoPedido> {
+export async function criarPedido(
+    itensDoCarrinho: ItemDoCarrinho[],
+    cepInformado: string
+): Promise<ResultadoDoPedido> {
     
     const { userId: idDoUsuarioNoClerk } = await auth();
     if (!idDoUsuarioNoClerk) return { erro: "NAO_AUTENTICADO" };
@@ -60,6 +74,20 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
         idsInformados.add(itemDoCarrinho.id);
     }
 
+    const resultadoFrete = await consultarFretePorCep(cepInformado);
+
+    if (!resultadoFrete.sucesso) {
+        if (resultadoFrete.codigo === "CEP_INVALIDO") {
+            return { erro: "CEP_INVALIDO" };
+        }
+        if (resultadoFrete.codigo === "CEP_NAO_ENCONTRADO") {
+            return { erro: "CEP_NAO_ENCONTRADO" };
+        }
+        return { erro: "FRETE_INDISPONIVEL" };
+    }
+
+    const dadosFrete = resultadoFrete.dados;
+
     const itensOrdenadosPorId = [...itensDoCarrinho].sort(
         (itemA, itemB) => itemA.id - itemB.id
     );
@@ -89,10 +117,16 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
     const obterPrecoEfetivoEmCentavos = (produto: (typeof produtosDoBanco)[number]) =>
         calcularPrecoComDesconto(produto.preco_centavos, produto.desconto_percentual);
 
-    const totalEmCentavos = itensOrdenadosPorId.reduce((somaAcumulada, itemDoCarrinho) => {
+    const subtotalEmCentavos = itensOrdenadosPorId.reduce((somaAcumulada, itemDoCarrinho) => {
         const produto = buscarProdutoDoItem(itemDoCarrinho);
         return somaAcumulada + obterPrecoEfetivoEmCentavos(produto) * itemDoCarrinho.quantidade;
     }, 0);
+
+    const freteEmCentavos = calcularFreteEmCentavos(
+        subtotalEmCentavos,
+        dadosFrete.freteBaseCentavos
+    );
+    const totalEmCentavos = subtotalEmCentavos + freteEmCentavos;
 
     // Reaproveita pedido pendente idêntico, se a sessão do Stripe ainda estiver aberta
     const assinaturaDoCarrinho = itensOrdenadosPorId
@@ -104,6 +138,8 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
             usuario_id: usuarioDoBanco.id,
             status: "PENDENTE",
             total_centavos: totalEmCentavos,
+            frete_centavos: freteEmCentavos,
+            cep_entrega: dadosFrete.cep,
         },
         include: { itens_pedido: true },
         orderBy: { id: "desc" },
@@ -161,10 +197,17 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
                 usuarioDoBanco.id,
                 ultimoPedidoDoUsuario?.id ?? 0,
                 totalEmCentavos,
+                freteEmCentavos,
+                dadosFrete.cep,
                 assinaturaDoCarrinho,
             ].join("|")
         )
         .digest("hex");
+
+    const descricaoFreteStripe =
+        freteEmCentavos === 0
+            ? `Frete grátis (${dadosFrete.cidade} - ${dadosFrete.uf})`
+            : `Frete ${dadosFrete.regiao} (${dadosFrete.cidade} - ${dadosFrete.uf}) — ${dadosFrete.prazoTexto}`;
 
     const MINUTOS_PARA_EXPIRAR_SESSAO = 31; // O Stripe exige no mínimo 30
     const sessaoDeCheckout = await stripe.checkout.sessions.create(
@@ -173,6 +216,21 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
             // Somente cartão: não existe tratamento para pagamentos assíncronos (Pix, boleto).
             allowed_payment_method_types: ["card"],
             expires_at: Math.floor(Date.now() / 1000) + MINUTOS_PARA_EXPIRAR_SESSAO * 60,
+            shipping_address_collection: {
+                allowed_countries: ["BR"],
+            },
+            shipping_options: [
+                {
+                    shipping_rate_data: {
+                        type: "fixed_amount",
+                        fixed_amount: {
+                            amount: freteEmCentavos,
+                            currency: "brl",
+                        },
+                        display_name: descricaoFreteStripe,
+                    },
+                },
+            ],
             line_items: itensOrdenadosPorId.map((itemDoCarrinho) => {
                 const produto = buscarProdutoDoItem(itemDoCarrinho);
                 return {
@@ -214,6 +272,10 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
                 data: {
                     usuario_id: usuarioDoBanco.id,
                     total_centavos: totalEmCentavos,
+                    frete_centavos: freteEmCentavos,
+                    cep_entrega: dadosFrete.cep,
+                    cidade_entrega: dadosFrete.cidade,
+                    uf_entrega: dadosFrete.uf,
                     stripe_sessao_id: sessaoDeCheckout.id,
                     itens_pedido: {
                         create: itensOrdenadosPorId.map((itemDoCarrinho) => ({

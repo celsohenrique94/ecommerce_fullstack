@@ -1,0 +1,78 @@
+﻿import { cacheLife, cacheTag } from "next/cache";
+
+import { prisma } from "@/lib/prisma";
+
+export interface AvaliacaoDoProduto {
+    id: number;
+    nota: number;
+    comentario: string | null;
+    criadoEm: Date;
+    nomeAutor: string;
+}
+
+export type ResultadoAvaliacoesDoProduto =
+    | {
+          sucesso: true;
+          avaliacoes: AvaliacaoDoProduto[];
+          mediaDasNotas: number | null;
+          totalDeAvaliacoes: number;
+      }
+    | {
+          sucesso: false;
+          mensagem: string;
+      };
+
+export async function buscarAvaliacoesDoProduto(
+    produtoId: number
+): Promise<ResultadoAvaliacoesDoProduto> {
+    "use cache";
+    cacheLife("hours");
+    cacheTag(`avaliacoes-produto-${produtoId}`);
+
+    try {
+        const [avaliacoesEncontradas, agregacaoDasNotas] = await Promise.all([
+            prisma.avaliacao.findMany({
+                where: { produto_id: produtoId },
+                orderBy: { criado_em: "desc" },
+                select: {
+                    id: true,
+                    nota: true,
+                    comentario: true,
+                    criado_em: true,
+                    usuario: { select: { nome: true } },
+                },
+            }),
+            prisma.avaliacao.aggregate({
+                where: { produto_id: produtoId },
+                _avg: { nota: true },
+                _count: { _all: true },
+            }),
+        ]);
+
+        const avaliacoes: AvaliacaoDoProduto[] = avaliacoesEncontradas.map((avaliacao) => ({
+            id: avaliacao.id,
+            nota: avaliacao.nota,
+            comentario: avaliacao.comentario,
+            criadoEm: avaliacao.criado_em,
+            nomeAutor: avaliacao.usuario.nome,
+        }));
+
+        const mediaDasNotas =
+            agregacaoDasNotas._avg.nota === null
+                ? null
+                : Number(agregacaoDasNotas._avg.nota);
+
+        return {
+            sucesso: true,
+            avaliacoes,
+            mediaDasNotas,
+            totalDeAvaliacoes: agregacaoDasNotas._count._all,
+        };
+    } catch (erro) {
+        console.error("Erro ao buscar avaliações do produto:", erro);
+        return {
+            sucesso: false,
+            mensagem: "Não foi possível carregar as avaliações agora.",
+        };
+    }
+}

@@ -1,16 +1,19 @@
-import { cleanup, render, screen } from "@testing-library/react";
+﻿import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({
     default: (props: Record<string, unknown>) => {
         const { src, alt } = props;
-        // eslint-disable-next-line @next/next/no-img-element
         return <img src={String(src)} alt={String(alt)} />;
     },
 }));
 
 vi.mock("../BotaoQuantidade", () => ({
     BotaoQuantidade: () => <div data-testid="seletor-quantidade" />,
+}));
+
+vi.mock("../AvaliacoesProduto", () => ({
+    AvaliacoesProduto: () => <div data-testid="secao-avaliacoes" />,
 }));
 
 import { PainelProduto } from "../PainelProduto";
@@ -23,16 +26,25 @@ const produtoBase = {
     descricao: "Racao para caes adultos",
 };
 
+const propriedadesAvaliacoes = {
+    avaliacoes: [],
+    mediaDasNotas: null,
+    totalDeAvaliacoes: 0,
+    usuarioPodeAvaliar: false,
+    mensagemCarregamentoAvaliacoes: null,
+};
+
 describe("PainelProduto", () => {
     afterEach(() => {
         cleanup();
     });
 
-    it("mostra produto indisponível e esconde a compra quando está sem estoque", () => {
+    it("mostra produto indisponivel e esconde a compra quando esta sem estoque", () => {
         render(
             <PainelProduto
                 produto={{ ...produtoBase, estoque: 0 }}
                 informacoesProduto={{}}
+                {...propriedadesAvaliacoes}
             />
         );
 
@@ -40,11 +52,12 @@ describe("PainelProduto", () => {
         expect(screen.queryByTestId("seletor-quantidade")).not.toBeInTheDocument();
     });
 
-    it("mostra o seletor de quantidade quando há estoque", () => {
+    it("mostra o seletor de quantidade quando ha estoque", () => {
         render(
             <PainelProduto
                 produto={{ ...produtoBase, estoque: 4 }}
                 informacoesProduto={{}}
+                {...propriedadesAvaliacoes}
             />
         );
 

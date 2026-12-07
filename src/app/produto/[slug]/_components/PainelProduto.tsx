@@ -5,6 +5,7 @@ import { PainelCartao } from "@/components/PainelCartao";
 import { TituloSecao } from "@/components/TituloSecao";
 import { formatarValor } from "@/lib/utils/formatar";
 
+import { AvaliacoesProduto } from "./AvaliacoesProduto";
 import { BotaoQuantidade } from "./BotaoQuantidade";
 
 interface Produto {
@@ -16,12 +17,33 @@ interface Produto {
     descricao: string;
 }
 
+interface AvaliacaoDoProduto {
+    id: number;
+    nota: number;
+    comentario: string | null;
+    criadoEm: Date;
+    nomeAutor: string;
+}
+
 interface PainelProdutoProps {
     produto: Produto;
     informacoesProduto: Record<string, string>;
+    avaliacoes: AvaliacaoDoProduto[];
+    mediaDasNotas: number | null;
+    totalDeAvaliacoes: number;
+    usuarioPodeAvaliar: boolean;
+    mensagemCarregamentoAvaliacoes?: string | null;
 }
 
-export const PainelProduto = ({ produto, informacoesProduto }: PainelProdutoProps) => {
+export const PainelProduto = ({
+    produto,
+    informacoesProduto,
+    avaliacoes,
+    mediaDasNotas,
+    totalDeAvaliacoes,
+    usuarioPodeAvaliar,
+    mensagemCarregamentoAvaliacoes = null,
+}: PainelProdutoProps) => {
     const produtoIndisponivel = produto.estoque <= 0;
 
     return (
@@ -65,6 +87,15 @@ export const PainelProduto = ({ produto, informacoesProduto }: PainelProdutoProp
                         ))}
                     </ul>
                 </section>
+
+                <AvaliacoesProduto
+                    produtoId={produto.id}
+                    avaliacoes={avaliacoes}
+                    mediaDasNotas={mediaDasNotas}
+                    totalDeAvaliacoes={totalDeAvaliacoes}
+                    usuarioPodeAvaliar={usuarioPodeAvaliar}
+                    mensagemCarregamento={mensagemCarregamentoAvaliacoes}
+                />
             </PainelCartao>
         </PaginaConteudo>
     );

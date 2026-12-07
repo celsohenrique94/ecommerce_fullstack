@@ -12,6 +12,10 @@ import { CampoInput } from "@/components/CampoInput";
 import { CampoInputSelect } from "@/components/CampoInputSelect";
 import { CampoInputText } from "@/components/CampoInputText";
 import { EditarRegistroProduto } from "@/lib/acoes/editar-produto";
+import {
+    descontoPercentualEhValido,
+    MENSAGEM_DESCONTO_INVALIDO,
+} from "@/lib/utils/preco";
 
 interface Categoria {
     id: number;
@@ -25,6 +29,7 @@ interface Produto {
     descricao: string;
     detalhes: unknown;
     preco_centavos: number;
+    desconto_percentual: number;
     estoque: number;
     url_imagem: string;
     categoria_id: number;
@@ -78,6 +83,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
     const [descricaoProduto, setDescricaoProduto] = useState('');
     const [detalhesProduto, setDetalhesProduto] = useState<Record<string, string>>({});
     const [precoEmCentavos, setPrecoEmCentavos] = useState('');
+    const [descontoPercentual, setDescontoPercentual] = useState('0');
     const [estoque, setEstoque] = useState('');
     const [urlImagemProduto, setUrlImagemProduto] = useState('');
     const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState('');
@@ -129,6 +135,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
             descricaoProduto.trim() !== produtoSelecionado.descricao ||
             !detalhesSaoIguais(detalhesProduto, detalhesOriginais) ||
             Number(precoEmCentavos) !== produtoSelecionado.preco_centavos ||
+            descontoPercentual.trim() !== String(produtoSelecionado.desconto_percentual) ||
             Number(estoque) !== produtoSelecionado.estoque ||
             urlImagemProduto.trim() !== produtoSelecionado.url_imagem ||
             Number(categoriaSelecionadaId) !== produtoSelecionado.categoria_id ||
@@ -150,6 +157,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
         setDescricaoProduto(produtoEscolhido.descricao);
         setDetalhesProduto(normalizarDetalhes(produtoEscolhido.detalhes));
         setPrecoEmCentavos(String(produtoEscolhido.preco_centavos));
+        setDescontoPercentual(String(produtoEscolhido.desconto_percentual));
         setEstoque(String(produtoEscolhido.estoque));
         setUrlImagemProduto(produtoEscolhido.url_imagem);
         setCategoriaSelecionadaId(String(produtoEscolhido.categoria_id));
@@ -160,6 +168,18 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
         evento.preventDefault();
 
         if (!produtoSelecionado || !houveAlteracao || estaEnviando) return;
+
+        if (
+            descontoPercentual.trim() === '' ||
+            !descontoPercentualEhValido(Number(descontoPercentual))
+        ) {
+            setErroFormulario({
+                campo: 'desconto_percentual',
+                mensagem: MENSAGEM_DESCONTO_INVALIDO,
+            });
+            setMensagemSucesso('');
+            return;
+        }
 
         setErroFormulario(null);
         setMensagemSucesso('');
@@ -174,6 +194,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                     descricao: descricaoProduto,
                     detalhes: detalhesProduto,
                     preco_centavos: Number(precoEmCentavos),
+                    desconto_percentual: Number(descontoPercentual),
                     estoque: Number(estoque),
                     url_imagem: urlImagemProduto,
                     categoria_id: Number(categoriaSelecionadaId),
@@ -252,6 +273,14 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                         value={precoEmCentavos}
                         onChange={setPrecoEmCentavos}
                         msgErro={obterErroDoCampo('preco_centavos')}
+                    />
+
+                    <CampoInput
+                        infoInput={{ label: "Desconto (%)", id: "desconto_percentual", type: "number" }}
+                        classes={CLASSES_CAMPO_PADRAO}
+                        value={descontoPercentual}
+                        onChange={setDescontoPercentual}
+                        msgErro={obterErroDoCampo('desconto_percentual')}
                     />
 
                     <CampoInput

@@ -8,6 +8,10 @@ import {
     urlDeImagemPertenceAoCloudinary,
 } from "@/lib/imagens/url-de-imagem-cloudinary";
 import { prisma } from "@/lib/prisma";
+import {
+    descontoPercentualEhValido,
+    MENSAGEM_DESCONTO_INVALIDO,
+} from "@/lib/utils/preco";
 
 import { usuarioLogadoEhAdministrador } from "./verificar-admin";
 
@@ -17,6 +21,7 @@ interface DadosNovoProduto {
     descricao: string;
     detalhes: Record<string, string>;
     preco_centavos: number;
+    desconto_percentual?: number;
     estoque: number;
     url_imagem: string;
     categoria_id: number;
@@ -36,12 +41,22 @@ export async function inserirProdutoNoBanco({ novoProduto }: InserirProdutoNoBan
             return { sucesso: false, erro: "Nome e Slug são obrigatórios" };
         }
 
-        if (novoProduto.preco_centavos <= 0) {
-            return { sucesso: false, erro: "O preço deve ser maior que zero" };
+        if (!Number.isInteger(novoProduto.preco_centavos) || novoProduto.preco_centavos <= 0) {
+            return { sucesso: false, erro: "O preço deve ser um número inteiro maior que zero" };
         }
 
-        if (novoProduto.estoque < 0) {
-            return { sucesso: false, erro: "O estoque não pode ser negativo" };
+        const descontoPercentual = novoProduto.desconto_percentual ?? 0;
+
+        if (!descontoPercentualEhValido(descontoPercentual)) {
+            return {
+                sucesso: false,
+                campo: "desconto_percentual",
+                erro: MENSAGEM_DESCONTO_INVALIDO,
+            };
+        }
+
+        if (!Number.isInteger(novoProduto.estoque) || novoProduto.estoque < 0) {
+            return { sucesso: false, erro: "O estoque deve ser um número inteiro maior ou igual a zero" };
         }
 
         if (!urlDeImagemPertenceAoCloudinary(novoProduto.url_imagem.trim())) {
@@ -59,6 +74,7 @@ export async function inserirProdutoNoBanco({ novoProduto }: InserirProdutoNoBan
                 descricao: novoProduto.descricao.trim(),
                 detalhes: novoProduto.detalhes,
                 preco_centavos: novoProduto.preco_centavos,
+                desconto_percentual: descontoPercentual,
                 estoque: novoProduto.estoque,
                 url_imagem: novoProduto.url_imagem.trim(),
                 categoria_id: novoProduto.categoria_id,
@@ -66,6 +82,7 @@ export async function inserirProdutoNoBanco({ novoProduto }: InserirProdutoNoBan
         });
 
         updateTag("produtos");
+        updateTag("produto");
         return { sucesso: true, produto: produtoCriado };
 
     } catch (erro) {

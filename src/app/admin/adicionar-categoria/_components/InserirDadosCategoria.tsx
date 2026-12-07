@@ -68,19 +68,25 @@ export function InserirDadosCategoria() {
             url_banner: urlBannerCategoria,
         };
 
-        const respostaServidor = await inserirCategoriaNoBanco({ novaCategoria });
+        try {
+            const respostaServidor = await inserirCategoriaNoBanco({ novaCategoria });
 
-        setEstaEnviando(false);
+            if (!respostaServidor.sucesso) {
+                setErroDoServidor({
+                    campo: respostaServidor.campo,
+                    mensagem: respostaServidor.erro || "Erro ao cadastrar categoria."
+                });
+                return;
+            }
 
-        if (!respostaServidor.sucesso) {
+            router.push("/admin");
+        } catch {
             setErroDoServidor({
-                campo: respostaServidor.campo,
-                mensagem: respostaServidor.erro || "Erro ao cadastrar categoria."
+                mensagem: "Não foi possível cadastrar a categoria. Tente novamente.",
             });
-            return;
+        } finally {
+            setEstaEnviando(false);
         }
-
-        router.push("/admin");
     };
 
     return (

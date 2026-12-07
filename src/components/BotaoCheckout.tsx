@@ -15,7 +15,7 @@ export interface BotaoCheckoutProps {
 }
 
 export function BotaoCheckout({
-    className = "botaoEnviar",
+    className = "",
     itens,
     textoPadrao = "Finalizar Pedido",
 }: BotaoCheckoutProps) {
@@ -90,7 +90,11 @@ export function BotaoCheckout({
                     ? compraDireta ? "Produto indisponível" : "Carrinho vazio"
                     : textoPadrao}
             </button>
-            {mensagemDeErro && <p role="alert" className="erroCheckout">{mensagemDeErro}</p>}
+            {mensagemDeErro && (
+                <p role="alert" className="mt-2 text-[0.8rem] text-[#b91c1c] text-center">
+                    {mensagemDeErro}
+                </p>
+            )}
         </>
     );
 }

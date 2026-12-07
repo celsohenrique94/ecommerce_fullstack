@@ -35,6 +35,7 @@ function montarFiltroDosPedidos(
 ): Prisma.pedidoWhereInput {
     const filtroDosPedidos: Prisma.pedidoWhereInput = {
         usuario: { clerk_id: clerkIdDoCliente },
+        status: { in: ["PAGO", "PENDENTE"] },
     };
 
     if (!dataInicio && !dataFim) {

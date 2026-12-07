@@ -29,6 +29,7 @@ const produtos = [
         descricao: "Racao premium para caes adultos",
         detalhes: { peso: "10kg" },
         preco_centavos: 5000,
+        desconto_percentual: 15,
         estoque: 10,
         url_imagem: "https://res.cloudinary.com/demo/image/upload/racao.png",
         categoria_id: 2,
@@ -41,6 +42,7 @@ const produtos = [
         descricao: "Brinquedo resistente para caes",
         detalhes: { material: "nylon" },
         preco_centavos: 2500,
+        desconto_percentual: 0,
         estoque: 4,
         url_imagem: "https://res.cloudinary.com/demo/image/upload/brinquedo.png",
         categoria_id: 3,
@@ -81,6 +83,7 @@ describe("AlterarDadosProduto", () => {
             "Racao premium para caes adultos"
         );
         expect(screen.getByLabelText("Preço (em centavos)")).toHaveValue(5000);
+        expect(screen.getByLabelText("Desconto (%)")).toHaveValue(15);
         expect(screen.getByLabelText("Estoque")).toHaveValue(10);
         expect(screen.getByLabelText("URL da imagem")).toHaveValue(
             "https://res.cloudinary.com/demo/image/upload/racao.png"
@@ -127,6 +130,7 @@ describe("AlterarDadosProduto", () => {
                     descricao: "Racao premium para caes adultos",
                     detalhes: { peso: "10kg" },
                     preco_centavos: 5000,
+                    desconto_percentual: 15,
                     estoque: 10,
                     url_imagem: "https://res.cloudinary.com/demo/image/upload/racao.png",
                     categoria_id: 2,
@@ -182,6 +186,30 @@ describe("AlterarDadosProduto", () => {
 
         expect(await screen.findByText("Falha interna ao salvar")).toBeInTheDocument();
         expect(mocks.refresh).not.toHaveBeenCalled();
+    });
+
+    it("bloqueia envio com desconto vazio ou fora de 0 a 65", async () => {
+        const user = userEvent.setup();
+        renderizarFormulario();
+
+        await user.selectOptions(screen.getByLabelText("Produto"), "1");
+
+        const campoDesconto = screen.getByLabelText("Desconto (%)");
+        await user.clear(campoDesconto);
+        await user.click(screen.getByRole("button", { name: "Editar produto" }));
+
+        expect(
+            screen.getByText("Informe um desconto inteiro entre 0 e 65.")
+        ).toBeInTheDocument();
+        expect(mocks.editarRegistroProduto).not.toHaveBeenCalled();
+
+        await user.type(campoDesconto, "70");
+        await user.click(screen.getByRole("button", { name: "Editar produto" }));
+
+        expect(
+            screen.getByText("Informe um desconto inteiro entre 0 e 65.")
+        ).toBeInTheDocument();
+        expect(mocks.editarRegistroProduto).not.toHaveBeenCalled();
     });
 
     it("recarrega os campos ao trocar o produto selecionado", async () => {

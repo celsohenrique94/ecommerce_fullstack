@@ -1,4 +1,4 @@
-﻿import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({
@@ -23,6 +23,7 @@ const produtoBase = {
     nome: "Racao Premium",
     url_imagem: "https://exemplo.com/racao.png",
     preco_centavos: 5000,
+    desconto_percentual: 0,
     descricao: "Racao para caes adultos",
 };
 
@@ -63,5 +64,32 @@ describe("PainelProduto", () => {
 
         expect(screen.getByTestId("seletor-quantidade")).toBeInTheDocument();
         expect(screen.queryByText("Produto indisponível")).not.toBeInTheDocument();
+    });
+
+    it("exibe preço original riscado, preço com desconto e badge quando em promoção", () => {
+        render(
+            <PainelProduto
+                produto={{ ...produtoBase, desconto_percentual: 20, estoque: 4 }}
+                informacoesProduto={{}}
+                {...propriedadesAvaliacoes}
+            />
+        );
+
+        expect(screen.getByText(/R\$\s*50,00/)).toHaveClass("line-through");
+        expect(screen.getByText(/R\$\s*39,99/)).toBeInTheDocument();
+        expect(screen.getByText("-20%")).toBeInTheDocument();
+    });
+
+    it("não exibe badge de desconto quando o desconto é zero", () => {
+        render(
+            <PainelProduto
+                produto={{ ...produtoBase, estoque: 4 }}
+                informacoesProduto={{}}
+                {...propriedadesAvaliacoes}
+            />
+        );
+
+        expect(screen.getByText(/R\$\s*50,00/)).not.toHaveClass("line-through");
+        expect(screen.queryByText(/-\d+%/)).not.toBeInTheDocument();
     });
 });

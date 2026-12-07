@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { formatarValor } from "@/lib/utils/formatar";
+import { calcularPrecoComDesconto } from "@/lib/utils/preco";
 
 import type { FerramentaDoAgente, ItemDoCarrinhoDoCliente } from "./tipos";
 
@@ -29,11 +30,15 @@ export function criarFerramentaVerCarrinho(
             }
 
             const produtosDoCarrinho = await prisma.produto.findMany({
-                where: { id: { in: itensDoCarrinho.map((item) => item.produtoId) } },
+                where: {
+                    id: { in: itensDoCarrinho.map((item) => item.produtoId) },
+                    ativo: true,
+                },
                 select: {
                     id: true,
                     nome: true,
                     preco_centavos: true,
+                    desconto_percentual: true,
                 },
             });
 
@@ -49,8 +54,12 @@ export function criarFerramentaVerCarrinho(
 
                 if (!produto) continue;
 
+                const precoUnitarioCentavos = calcularPrecoComDesconto(
+                    produto.preco_centavos,
+                    produto.desconto_percentual
+                );
                 const subtotalEmCentavos =
-                    produto.preco_centavos * itemDoCarrinho.quantidade;
+                    precoUnitarioCentavos * itemDoCarrinho.quantidade;
 
                 totalEmCentavos += subtotalEmCentavos;
 
@@ -58,7 +67,7 @@ export function criarFerramentaVerCarrinho(
                     produtoId: produto.id,
                     nome: produto.nome,
                     quantidade: itemDoCarrinho.quantidade,
-                    preco_unitario_formatado: formatarValor(produto.preco_centavos / 100),
+                    preco_unitario_formatado: formatarValor(precoUnitarioCentavos / 100),
                     subtotal_formatado: formatarValor(subtotalEmCentavos / 100),
                 });
             }

@@ -49,8 +49,9 @@ model produto {
   slug           String    @unique(map: "uq_produto_slug") @db.VarChar(100)
   descricao      String
   detalhes       Json      @default("{}")
-  preco_centavos Int
-  estoque        Int       @default(0) @db.SmallInt
+  preco_centavos      Int
+  desconto_percentual Int       @default(0) @db.SmallInt
+  estoque             Int       @default(0) @db.SmallInt
   url_imagem     String
   categoria_id   Int       @db.SmallInt
   ativo          Boolean   @default(true)

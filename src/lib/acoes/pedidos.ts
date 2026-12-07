@@ -8,6 +8,7 @@ import { updateTag } from "next/cache";
 import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
+import { calcularPrecoComDesconto } from "@/lib/utils/preco";
 
 interface ItemDoCarrinho {
     id: number;
@@ -39,7 +40,25 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
     });
     if (!usuarioDoBanco) return { erro: "GENERICO" };
 
-    if (itensDoCarrinho.length === 0) return { erro: "GENERICO" };
+    if (!Array.isArray(itensDoCarrinho) || itensDoCarrinho.length === 0) {
+        return { erro: "GENERICO" };
+    }
+
+    const idsInformados = new Set<number>();
+    for (const itemDoCarrinho of itensDoCarrinho) {
+        const itemValido =
+            Number.isInteger(itemDoCarrinho.id) &&
+            itemDoCarrinho.id > 0 &&
+            Number.isInteger(itemDoCarrinho.quantidade) &&
+            itemDoCarrinho.quantidade > 0 &&
+            !idsInformados.has(itemDoCarrinho.id);
+
+        if (!itemValido) {
+            return { erro: "GENERICO" };
+        }
+
+        idsInformados.add(itemDoCarrinho.id);
+    }
 
     const itensOrdenadosPorId = [...itensDoCarrinho].sort(
         (itemA, itemB) => itemA.id - itemB.id
@@ -50,7 +69,7 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
             id: { in: itensOrdenadosPorId.map((itemDoCarrinho) => itemDoCarrinho.id) },
             ativo: true,
         },
-        select: { id: true, nome: true, preco_centavos: true, estoque: true },
+        select: { id: true, nome: true, preco_centavos: true, desconto_percentual: true, estoque: true },
     });
 
     if (produtosDoBanco.length !== itensOrdenadosPorId.length) {
@@ -67,9 +86,12 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
         }
     }
 
+    const obterPrecoEfetivoEmCentavos = (produto: (typeof produtosDoBanco)[number]) =>
+        calcularPrecoComDesconto(produto.preco_centavos, produto.desconto_percentual);
+
     const totalEmCentavos = itensOrdenadosPorId.reduce((somaAcumulada, itemDoCarrinho) => {
         const produto = buscarProdutoDoItem(itemDoCarrinho);
-        return somaAcumulada + produto.preco_centavos * itemDoCarrinho.quantidade;
+        return somaAcumulada + obterPrecoEfetivoEmCentavos(produto) * itemDoCarrinho.quantidade;
     }, 0);
 
     // Reaproveita pedido pendente idêntico, se a sessão do Stripe ainda estiver aberta
@@ -157,7 +179,7 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
                     quantity: itemDoCarrinho.quantidade,
                     price_data: {
                         currency: "brl",
-                        unit_amount: produto.preco_centavos,
+                        unit_amount: obterPrecoEfetivoEmCentavos(produto),
                         product_data: { name: produto.nome },
                     },
                 };
@@ -197,7 +219,9 @@ export async function criarPedido(itensDoCarrinho: ItemDoCarrinho[]): Promise<Re
                         create: itensOrdenadosPorId.map((itemDoCarrinho) => ({
                             produto_id: itemDoCarrinho.id,
                             quantidade: itemDoCarrinho.quantidade,
-                            preco_unidade: buscarProdutoDoItem(itemDoCarrinho).preco_centavos,
+                            preco_unidade: obterPrecoEfetivoEmCentavos(
+                                buscarProdutoDoItem(itemDoCarrinho)
+                            ),
                         })),
                     },
                 },

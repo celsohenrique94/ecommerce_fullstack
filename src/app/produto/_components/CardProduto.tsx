@@ -3,12 +3,14 @@ import Link from "next/link";
 
 import { BotaoCheckout } from "@/components/BotaoCheckout";
 import { formatarValor } from "@/lib/utils/formatar";
+import { calcularPrecoComDesconto, temDesconto } from "@/lib/utils/preco";
 
 interface Produto {
     id: number;
     nome: string;
     url_imagem: string;
     preco_centavos: number;
+    desconto_percentual: number;
     estoque: number;
     slug: string;
 }
@@ -19,6 +21,11 @@ interface CardProdutoProps {
 
 export const CardProduto = ({ produto }: CardProdutoProps) => {
     const produtoIndisponivel = produto.estoque <= 0;
+    const produtoEmPromocao = temDesconto(produto.desconto_percentual);
+    const precoFinalCentavos = calcularPrecoComDesconto(
+        produto.preco_centavos,
+        produto.desconto_percentual
+    );
 
     return (
         <div className="relative flex flex-col justify-between p-2.5 max-[600px]:p-2 bg-card-produto [border:var(--bordaPadrao)] rounded-lg shadow-menu hover:-translate-y-[6px] hover:shadow-[0_8px_20px_rgba(59,35,20,0.12)]">
@@ -40,13 +47,29 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
             </Link>
 
             <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-center max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-1">
-                    <p className="text-[16px] max-[600px]:text-[14px] font-bold text-left text-texto-item">{formatarValor(produto.preco_centavos / 100)}</p>
-                    <p className={`inline-block px-2 py-0.5 text-[0.7em] max-[600px]:text-[10px] text-right max-[600px]:text-left text-item-menu rounded-full ${produtoIndisponivel ? 'bg-superficie-quente' : 'bg-mel'}`}>
-                        {produtoIndisponivel
-                            ? 'Produto indisponível'
-                            : `Unidades disponíveis: ${produto.estoque}`}
-                    </p>
+                <div className="flex flex-col gap-0.5">
+                    {produtoEmPromocao && (
+                        <p className="text-[12px] max-[600px]:text-[11px] leading-tight text-left text-texto-suave line-through">
+                            {formatarValor(produto.preco_centavos / 100)}
+                        </p>
+                    )}
+                    <div className="flex justify-between items-center gap-1.5 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-1">
+                        <div className="flex items-center gap-1.5">
+                            <p className="text-[16px] max-[600px]:text-[14px] font-bold text-left text-texto-item">
+                                {formatarValor(precoFinalCentavos / 100)}
+                            </p>
+                            {produtoEmPromocao && (
+                                <span className="inline-block px-1.5 py-0.5 text-[11px] max-[600px]:text-[10px] leading-none font-bold text-white bg-[#16a34a] rounded-full">
+                                    -{produto.desconto_percentual}%
+                                </span>
+                            )}
+                        </div>
+                        <p className={`inline-block px-2 py-0.5 text-[0.7em] max-[600px]:text-[10px] text-right max-[600px]:text-left text-item-menu rounded-full ${produtoIndisponivel ? 'bg-superficie-quente' : 'bg-mel'}`}>
+                            {produtoIndisponivel
+                                ? 'Produto indisponível'
+                                : `Estoque: ${produto.estoque}`}
+                        </p>
+                    </div>
                 </div>
                 <div className="relative z-10">
                     <BotaoCheckout

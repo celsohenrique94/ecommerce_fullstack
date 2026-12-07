@@ -127,7 +127,7 @@ export function AvaliacoesProduto({
                 <form
                     onSubmit={aoEnviarAvaliacao}
                     noValidate
-                    className="mb-6 flex flex-col gap-4 rounded-[10px] border border-[#eae1d6] bg-white p-4"
+                    className="mb-6 flex flex-col gap-4 rounded-[10px] border border-borda bg-white p-4"
                 >
                     <fieldset className="flex flex-col gap-2 border-none p-0">
                         <legend className="text-[0.95rem] font-semibold text-texto-item">Sua nota (obrigatória)</legend>
@@ -137,7 +137,7 @@ export function AvaliacoesProduto({
                                 return (
                                     <label
                                         key={nota}
-                                        className={`cursor-pointer rounded-full border px-3 py-1 text-[0.9rem] ${notaSelecionadaAtualmente ? "border-botao-destaque bg-superficie-quente text-texto-item font-semibold" : "border-[#eae1d6] bg-white text-texto-suave"}`}
+                                        className={`cursor-pointer rounded-full border px-3 py-1 text-[0.9rem] ${notaSelecionadaAtualmente ? "border-botao-destaque bg-superficie-quente text-texto-item font-semibold" : "border-borda bg-white text-texto-suave"}`}
                                     >
                                         <input
                                             className="sr-only"
@@ -158,7 +158,7 @@ export function AvaliacoesProduto({
                         Comentário (opcional)
                         <textarea
                             id="comentario-avaliacao"
-                            className="min-h-[110px] rounded-[8px] border border-[#eae1d6] p-3 font-[inherit] text-[0.95rem] font-normal text-texto-item"
+                            className="min-h-[110px] rounded-[8px] border border-borda p-3 font-[inherit] text-[0.95rem] font-normal text-texto-item"
                             maxLength={1000}
                             value={comentario}
                             onChange={(evento) => setComentario(evento.target.value)}
@@ -195,7 +195,7 @@ export function AvaliacoesProduto({
             ) : (
                 <ul className="flex flex-col gap-4 list-none p-0">
                     {avaliacoes.map((avaliacao) => (
-                        <li key={avaliacao.id} className="rounded-[10px] border border-[#eae1d6] bg-white p-4">
+                        <li key={avaliacao.id} className="rounded-[10px] border border-borda bg-white p-4">
                             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                                 <div className="flex flex-wrap items-baseline gap-2">
                                     <span className="font-semibold text-texto-item">{avaliacao.nomeAutor}</span>

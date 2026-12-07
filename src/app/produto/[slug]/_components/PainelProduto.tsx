@@ -4,6 +4,7 @@ import { PaginaConteudo } from "@/components/PaginaConteudo";
 import { PainelCartao } from "@/components/PainelCartao";
 import { TituloSecao } from "@/components/TituloSecao";
 import { formatarValor } from "@/lib/utils/formatar";
+import { calcularPrecoComDesconto, temDesconto } from "@/lib/utils/preco";
 
 import { AvaliacoesProduto } from "./AvaliacoesProduto";
 import { BotaoQuantidade } from "./BotaoQuantidade";
@@ -13,6 +14,7 @@ interface Produto {
     nome: string;
     url_imagem: string;
     preco_centavos: number;
+    desconto_percentual: number;
     estoque: number;
     descricao: string;
 }
@@ -45,12 +47,17 @@ export const PainelProduto = ({
     mensagemCarregamentoAvaliacoes = null,
 }: PainelProdutoProps) => {
     const produtoIndisponivel = produto.estoque <= 0;
+    const produtoEmPromocao = temDesconto(produto.desconto_percentual);
+    const precoFinalCentavos = calcularPrecoComDesconto(
+        produto.preco_centavos,
+        produto.desconto_percentual
+    );
 
     return (
         <PaginaConteudo>
             <PainelCartao>
                 <div className="grid grid-cols-1 gap-[30px] mb-6 min-[900px]:grid-cols-2">
-                    <div className="relative mt-1.5 border border-[#eae1d6] rounded-[10px] bg-white overflow-hidden">
+                    <div className="relative mt-1.5 border border-borda rounded-[10px] bg-white overflow-hidden">
                         <Image
                             src={produto.url_imagem}
                             alt={produto.nome}
@@ -64,7 +71,21 @@ export const PainelProduto = ({
                         <h1 className="text-texto-item font-bold text-[1.6rem]">{produto.nome}</h1>
         
                         <div className="flex flex-col gap-1">
-                            <span className="text-texto-item font-bold text-[2rem]">{formatarValor(produto.preco_centavos / 100)}</span>
+                            {produtoEmPromocao && (
+                                <span className="text-[1rem] text-texto-suave line-through">
+                                    {formatarValor(produto.preco_centavos / 100)}
+                                </span>
+                            )}
+                            <div className="flex items-center gap-2.5">
+                                <span className="text-texto-item font-bold text-[2rem]">
+                                    {formatarValor(precoFinalCentavos / 100)}
+                                </span>
+                                {produtoEmPromocao && (
+                                    <span className="inline-block px-2.5 py-1 text-[0.85rem] leading-none font-bold text-white bg-[#16a34a] rounded-full">
+                                        -{produto.desconto_percentual}%
+                                    </span>
+                                )}
+                            </div>
                         </div>
         
                         {produtoIndisponivel ? (

@@ -6,7 +6,9 @@ import Link from 'next/link'
 import { AssistenteChat } from '@/components/AssistenteChat'
 import { buscarCategorias } from '@/lib/dados/categoria'
 
+import { ProdutosDestaque } from './pagina-inicial/_components/ProdutosDestaque'
 import { SkeletonBannersCategoria } from './pagina-inicial/_components/SkeletonBannersCategoria'
+import { SkeletonProdutosDestaque } from './pagina-inicial/_components/SkeletonProdutosDestaque'
 
 async function BannerCategoria() {
     const banners_categoria = await buscarCategorias();
@@ -56,6 +58,9 @@ export default function PaginaInicial() {
                         />
                     </Link>
                 </section>              
+                <Suspense fallback={<SkeletonProdutosDestaque/>}>
+                    <ProdutosDestaque/>
+                </Suspense>
                 <h2 className="m-5 md:m-[30px] text-center">Produtos por Categoria</h2>
                 <Suspense fallback={<SkeletonBannersCategoria/>}>
                     <BannerCategoria/>

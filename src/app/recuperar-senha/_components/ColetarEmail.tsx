@@ -28,7 +28,7 @@ export function ColetarEmail() {
         evento.preventDefault();
 
         const { error: createError } = await signIn.create({
-            identifier: email
+            identifier: email.trim()
         })
 
         if (createError) return
@@ -43,7 +43,7 @@ export function ColetarEmail() {
         evento.preventDefault()
 
         const { error } = await signIn.resetPasswordEmailCode.verifyCode({
-            code: codigo
+            code: codigo.trim()
         })
 
         if (error) return

@@ -13,7 +13,7 @@ export const ResumoCarrinho = ({totalItens, totalValor}: ResumoCarrinhoProps) =>
     const valorFormatado = formatarValor(totalValor / 100);
 
     return (
-        <aside className="carrinhoResumoPainel">
+        <aside>
             <PainelCartao>
                 <TituloSecao className="justify-between">Resumo</TituloSecao>
 

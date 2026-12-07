@@ -36,7 +36,7 @@ export function LoginUsuario() {
     const classesLogin = {
         campo: CLASSES_CAMPO_FORMULARIO.campo,
         rotulo: 'text-[14px] font-medium text-item-menu',
-        entrada: 'px-3 py-2.5 w-full text-[16px] border border-[#eae1d6] rounded-md focus:border-botao-destaque focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:outline-none',
+        entrada: 'px-3 py-2.5 w-full text-[16px] border border-borda rounded-md focus:border-botao-destaque focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:outline-none',
         mensagemErro: CLASSES_MENSAGEM_ERRO_FORMULARIO,
     }
     const signInAtual = useRef(signIn)
@@ -171,7 +171,7 @@ export function LoginUsuario() {
                         </Link>
                     </div>
                     <input
-                        className="px-3 py-2.5 w-full text-[16px] border border-[#eae1d6] rounded-md focus:border-botao-destaque focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:outline-none"
+                        className="px-3 py-2.5 w-full text-[16px] border border-borda rounded-md focus:border-botao-destaque focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:outline-none"
                         id="password"
                         name="password"
                         type="password"

@@ -26,6 +26,7 @@ const produtos = [
         nome: "Ração de Cães",
         url_imagem: "https://exemplo.com/racao.png",
         preco_centavos: 1000,
+        desconto_percentual: 0,
         categoria_id: 1,
         slug: "racao-de-caes",
         estoque: 2,
@@ -35,6 +36,7 @@ const produtos = [
         nome: "Bifinho",
         url_imagem: "https://exemplo.com/bifinho.png",
         preco_centavos: 500,
+        desconto_percentual: 0,
         categoria_id: 2,
         slug: "bifinho",
         estoque: 3,
@@ -147,5 +149,86 @@ describe("CatalogoProduto", () => {
         );
 
         expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto");
+    });
+
+    it("filtra somente produtos em promoção ordenados por maior desconto em Ofertas", () => {
+        searchParamsMock.current = new URLSearchParams("categoria=ofertas");
+        const produtosComPromocao = [
+            { ...produtos[0], desconto_percentual: 10 },
+            { ...produtos[1], desconto_percentual: 0 },
+            {
+                id: 3,
+                nome: "Aquário 40L",
+                url_imagem: "https://exemplo.com/aquario.png",
+                preco_centavos: 25000,
+                desconto_percentual: 30,
+                categoria_id: 1,
+                slug: "aquario-40l",
+                estoque: 0,
+            },
+        ];
+
+        render(<CatalogoProduto produtos={produtosComPromocao} categorias={categorias} />);
+
+        const cardsExibidos = screen
+            .getAllByText(/Aquário 40L|Ração de Cães/)
+            .map((elemento) => elemento.textContent);
+
+        expect(cardsExibidos).toEqual(["Aquário 40L", "Ração de Cães"]);
+        expect(screen.queryByText("Bifinho")).not.toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Botão da categoria Ofertas" })
+        ).toHaveClass("bg-botao-destaque");
+        expect(screen.getByRole("button", { name: "Botão categoria" })).not.toHaveClass(
+            "bg-botao-destaque"
+        );
+    });
+
+    it("exibe mensagem amigável quando não há produtos em promoção", () => {
+        searchParamsMock.current = new URLSearchParams("categoria=ofertas");
+
+        renderizarCatalogo();
+
+        expect(
+            screen.getByText("Nenhum produto em promoção no momento")
+        ).toBeInTheDocument();
+        expect(screen.queryByText("Ração de Cães")).not.toBeInTheDocument();
+    });
+
+    it("atualiza a URL ao clicar em Ofertas e limpa ao clicar novamente", () => {
+        const substituirUrl = vi
+            .spyOn(window.history, "replaceState")
+            .mockImplementation(() => {});
+
+        renderizarCatalogo();
+
+        fireEvent.click(
+            screen.getByRole("button", { name: "Botão da categoria Ofertas" })
+        );
+        expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto?categoria=ofertas");
+
+        cleanup();
+        searchParamsMock.current = new URLSearchParams("categoria=ofertas");
+        renderizarCatalogo();
+
+        fireEvent.click(
+            screen.getByRole("button", { name: "Botão da categoria Ofertas" })
+        );
+        expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto");
+    });
+
+    it("seleciona Ofertas pelo select do celular", () => {
+        const substituirUrl = vi
+            .spyOn(window.history, "replaceState")
+            .mockImplementation(() => {});
+
+        renderizarCatalogo();
+
+        fireEvent.change(
+            screen.getByRole("combobox", { name: "Filtrar por categoria" }),
+            { target: { value: "ofertas" } }
+        );
+
+        expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto?categoria=ofertas");
     });
 });

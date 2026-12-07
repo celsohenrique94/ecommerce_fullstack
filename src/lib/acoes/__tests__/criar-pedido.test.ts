@@ -48,6 +48,7 @@ const produtoDoBanco = {
     id: 1,
     nome: "Racao Premium",
     preco_centavos: 5000,
+    desconto_percentual: 0,
     estoque: 10,
 };
 
@@ -176,5 +177,64 @@ describe("criarPedido", () => {
         });
         expect(mocks.criarSessaoCheckout).toHaveBeenCalledTimes(1);
         expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+    });
+
+    it("cobra no Stripe e grava o pedido usando o preço com desconto", async () => {
+        mocks.prisma.produto.findMany.mockResolvedValue([
+            { ...produtoDoBanco, desconto_percentual: 20 },
+        ]);
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }]);
+
+        expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+        expect(mocks.prisma.produto.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                select: expect.objectContaining({ desconto_percentual: true }),
+            })
+        );
+        expect(mocks.criarSessaoCheckout).toHaveBeenCalledWith(
+            expect.objectContaining({
+                line_items: [
+                    expect.objectContaining({
+                        quantity: 2,
+                        price_data: expect.objectContaining({
+                            unit_amount: 3999,
+                        }),
+                    }),
+                ],
+            }),
+            expect.any(Object)
+        );
+        expect(transacaoFalsa.pedido.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                total_centavos: 7998,
+                itens_pedido: {
+                    create: [
+                        expect.objectContaining({
+                            produto_id: 1,
+                            quantidade: 2,
+                            preco_unidade: 3999,
+                        }),
+                    ],
+                },
+            }),
+        });
+    });
+
+    it.each([
+        [{ id: 1, quantidade: 0 }],
+        [{ id: 1, quantidade: -3 }],
+        [{ id: 1, quantidade: 1.5 }],
+        [{ id: 0, quantidade: 1 }],
+        [
+            { id: 1, quantidade: 1 },
+            { id: 1, quantidade: 2 },
+        ],
+    ])("recusa itens inválidos ou duplicados antes de consultar produtos", async (...itensInvalidos) => {
+        const resultado = await criarPedido(itensInvalidos);
+
+        expect(resultado).toEqual({ erro: "GENERICO" });
+        expect(mocks.prisma.produto.findMany).not.toHaveBeenCalled();
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
     });
 });

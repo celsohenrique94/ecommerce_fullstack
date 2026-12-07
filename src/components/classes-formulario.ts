@@ -9,7 +9,7 @@ export const CLASSES_ROTULO_FORMULARIO =
     "text-[14px] font-medium text-item-menu";
 
 export const CLASSES_ENTRADA_FORMULARIO =
-    "w-full px-3 py-2.5 text-[16px] [font-family:inherit] [border:1px_solid_#eae1d6] rounded-md focus:outline-none focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:border-botao-destaque";
+    "w-full px-3 py-2.5 text-[16px] [font-family:inherit] [border:var(--bordaPadrao)] rounded-md focus:outline-none focus:shadow-[0_0_0_3px_rgba(194,65,12,0.25)] focus:border-botao-destaque";
 
 export const CLASSES_ENTRADA_DESCRICAO = `${CLASSES_ENTRADA_FORMULARIO} h-[100px]`;
 

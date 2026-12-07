@@ -87,6 +87,7 @@ const dadosProdutoSelecionado = {
         descricao: "Racao premium para caes adultos",
         detalhes: { peso: "10kg" },
         preco_centavos: 5000,
+        desconto_percentual: 0,
         estoque: 10,
         url_imagem: "https://res.cloudinary.com/demo/image/upload/racao.png",
         categoria_id: 1,

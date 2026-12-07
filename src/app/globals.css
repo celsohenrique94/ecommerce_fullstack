@@ -9,22 +9,23 @@
   --corCardProduto: #ffffff;
   --corItemMenu: #3b2314;
   --corBotaoDestaque: #c2410c;
-  --corFundoPagina: #f3ece4;
-  --corTextoSuave: #6b5b4d;
+  --corFundoPagina: #e8dfd4;
+  --corTextoSuave: #55463a;
   --corTextoItem: #3b2314;
   --corCheckout: #c2410c;
   --corAcento: #e05a1e;
   --corMel: #f4b942;
-  --corSuperficieQuente: #f3ece4;
-  --corNavegacao: #e6dacb;
+  --corSuperficieQuente: #efe7dc;
+  --corNavegacao: #dfd1bf;
   --corDestaqueHover: #a63c0c;
+  --corBorda: #c9b9a6;
 
-  --bordaMenu: 1px solid #eae1d6;
-  --bordaPadrao: 1px solid #eae1d6;
+  --bordaMenu: 1px solid var(--corBorda);
+  --bordaPadrao: 1px solid var(--corBorda);
 
-  --sombraMenu: 0 4px 12px rgba(59, 35, 20, 0.08);
+  --sombraMenu: 0 4px 12px rgba(59, 35, 20, 0.12);
   --sombraFoco: 0 0 0 3px rgba(194, 65, 12, 0.2);
-  --sombraCartao: 0 1px 3px rgba(59, 35, 20, 0.06);
+  --sombraCartao: 0 2px 6px rgba(59, 35, 20, 0.1);
 
   --fontePadrao: "Fredoka", sans-serif;
   --fonteLogin: "Inter", sans-serif;
@@ -65,6 +66,7 @@ body {
   --color-superficie-quente: var(--corSuperficieQuente);
   --color-navegacao: var(--corNavegacao);
   --color-destaque-hover: var(--corDestaqueHover);
+  --color-borda: var(--corBorda);
 
   --font-padrao: var(--fontePadrao);
   --font-login: var(--fonteLogin);

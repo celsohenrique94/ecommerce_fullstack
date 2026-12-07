@@ -27,7 +27,7 @@ describe("buscarProdutosPorId", () => {
         const produtos = await buscarProdutosPorId([2, 5]);
 
         expect(mocks.produtoFindMany).toHaveBeenCalledWith({
-            where: { id: { in: [2, 5] } },
+            where: { id: { in: [2, 5] }, ativo: true },
         });
         expect(produtos).toEqual(produtosEsperados);
     });
@@ -36,7 +36,7 @@ describe("buscarProdutosPorId", () => {
         await buscarProdutosPorId([]);
 
         expect(mocks.produtoFindMany).toHaveBeenCalledWith({
-            where: { id: { in: [] } },
+            where: { id: { in: [] }, ativo: true },
         });
     });
 });

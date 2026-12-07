@@ -27,8 +27,18 @@ export async function inserirCategoriaNoBanco({ novaCategoria }: InserirCategori
     }
 
     try {
-        if (!novaCategoria.nome.trim() || !novaCategoria.slug.trim() || !novaCategoria.url_banner.trim()) {
+        const slugLimpo = novaCategoria.slug.trim().toLowerCase();
+
+        if (!novaCategoria.nome.trim() || !slugLimpo || !novaCategoria.url_banner.trim()) {
             return { sucesso: false, erro: "Nome, slug e URL do banner são obrigatórios" };
+        }
+
+        if (slugLimpo === "ofertas") {
+            return {
+                sucesso: false,
+                campo: "slug",
+                erro: 'O slug "ofertas" é reservado pela loja. Escolha outro.',
+            };
         }
 
         if (!urlDeImagemPertenceAoCloudinary(novaCategoria.url_banner.trim())) {
@@ -42,7 +52,7 @@ export async function inserirCategoriaNoBanco({ novaCategoria }: InserirCategori
         const categoriaCriada = await prisma.categoria.create({
             data: {
                 nome: novaCategoria.nome.trim(),
-                slug: novaCategoria.slug.trim().toLowerCase(),
+                slug: slugLimpo,
                 url_banner: novaCategoria.url_banner.trim(),
             }
         });

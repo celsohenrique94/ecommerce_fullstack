@@ -35,7 +35,7 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
 
     try {
         const nomeLimpo = categoriaSelecionada.nome.trim();
-        const slugLimpo = categoriaSelecionada.slug.trim();
+        const slugLimpo = categoriaSelecionada.slug.trim().toLowerCase();
         const urlBannerLimpa = categoriaSelecionada.url_banner.trim();
 
         if (!nomeLimpo) {
@@ -43,6 +43,13 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
         }
         if (!slugLimpo) {
             return { sucesso: false, campo: "slug", erro: "O slug não pode ficar vazio." };
+        }
+        if (slugLimpo === "ofertas") {
+            return {
+                sucesso: false,
+                campo: "slug",
+                erro: 'O slug "ofertas" é reservado pela loja. Escolha outro.',
+            };
         }
         if (!urlBannerLimpa) {
             return { sucesso: false, campo: "url_banner", erro: "O banner não pode ficar vazio." };

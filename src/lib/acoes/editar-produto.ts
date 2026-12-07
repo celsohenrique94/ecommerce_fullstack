@@ -8,6 +8,10 @@ import {
     urlDeImagemPertenceAoCloudinary,
 } from "@/lib/imagens/url-de-imagem-cloudinary";
 import { prisma } from "@/lib/prisma";
+import {
+    descontoPercentualEhValido,
+    MENSAGEM_DESCONTO_INVALIDO,
+} from "@/lib/utils/preco";
 
 import { usuarioLogadoEhAdministrador } from "./verificar-admin";
 
@@ -18,6 +22,7 @@ export interface DadosProdutoEditavel {
     descricao: string;
     detalhes: Record<string, string>;
     preco_centavos: number;
+    desconto_percentual: number;
     estoque: number;
     url_imagem: string;
     categoria_id: number;
@@ -34,6 +39,7 @@ interface CamposAlterados {
     descricao?: string;
     detalhes?: Record<string, string>;
     preco_centavos?: number;
+    desconto_percentual?: number;
     estoque?: number;
     url_imagem?: string;
     categoria_id?: number;
@@ -80,7 +86,7 @@ export async function EditarRegistroProduto({
 
     try {
         const nomeLimpo = produtoSelecionado.nome.trim();
-        const slugLimpo = produtoSelecionado.slug.trim();
+        const slugLimpo = produtoSelecionado.slug.trim().toLowerCase();
         const descricaoLimpa = produtoSelecionado.descricao.trim();
         const urlImagemLimpa = produtoSelecionado.url_imagem.trim();
         const detalhesLimpos = normalizarDetalhes(produtoSelecionado.detalhes);
@@ -109,6 +115,9 @@ export async function EditarRegistroProduto({
         }
         if (!Number.isInteger(produtoSelecionado.preco_centavos) || produtoSelecionado.preco_centavos <= 0) {
             return { sucesso: false, campo: "preco_centavos", erro: "O preço deve ser um número inteiro maior que zero." };
+        }
+        if (!descontoPercentualEhValido(produtoSelecionado.desconto_percentual)) {
+            return { sucesso: false, campo: "desconto_percentual", erro: MENSAGEM_DESCONTO_INVALIDO };
         }
         if (!Number.isInteger(produtoSelecionado.estoque) || produtoSelecionado.estoque < 0) {
             return { sucesso: false, campo: "estoque", erro: "O estoque deve ser um número inteiro maior ou igual a zero." };
@@ -141,6 +150,9 @@ export async function EditarRegistroProduto({
         }
         if (produtoSelecionado.preco_centavos !== produtoAtualNoBanco.preco_centavos) {
             camposAlterados.preco_centavos = produtoSelecionado.preco_centavos;
+        }
+        if (produtoSelecionado.desconto_percentual !== produtoAtualNoBanco.desconto_percentual) {
+            camposAlterados.desconto_percentual = produtoSelecionado.desconto_percentual;
         }
         if (produtoSelecionado.estoque !== produtoAtualNoBanco.estoque) {
             camposAlterados.estoque = produtoSelecionado.estoque;

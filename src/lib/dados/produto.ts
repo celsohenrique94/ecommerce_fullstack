@@ -32,3 +32,47 @@ export async function buscarProdutosParaAdministracao() {
         orderBy: { nome: 'asc' }
     });
 }
+
+const LIMITE_PRODUTOS_EM_DESTAQUE = 8;
+
+// Prioriza produtos em promoção (maior desconto, desempate pelo mais recente)
+// e completa até o limite com os produtos de maior estoque disponíveis.
+export async function buscarProdutosEmDestaque(limite = LIMITE_PRODUTOS_EM_DESTAQUE) {
+    'use cache';
+    cacheLife('hours');
+    cacheTag('produtos');
+
+    const produtosEmPromocao = await prisma.produto.findMany({
+        where: {
+            ativo: true,
+            estoque: { gt: 0 },
+            desconto_percentual: { gt: 0 },
+        },
+        orderBy: [
+            { desconto_percentual: 'desc' },
+            { criado_em: 'desc' },
+        ],
+        take: limite,
+    });
+
+    const quantidadeFaltante = limite - produtosEmPromocao.length;
+
+    if (quantidadeFaltante <= 0) {
+        return produtosEmPromocao;
+    }
+
+    const produtosComplementares = await prisma.produto.findMany({
+        where: {
+            ativo: true,
+            estoque: { gt: 0 },
+            desconto_percentual: 0,
+        },
+        orderBy: [
+            { estoque: 'desc' },
+            { criado_em: 'desc' },
+        ],
+        take: quantidadeFaltante,
+    });
+
+    return [...produtosEmPromocao, ...produtosComplementares];
+}

@@ -12,6 +12,10 @@ import { CampoInputSelect, type CampoSelectProps } from "@/components/CampoInput
 import { CampoInputText, type CampoInputTextProps } from "@/components/CampoInputText";
 import { CLASSES_MENSAGEM_ERRO_FORMULARIO } from "@/components/classes-formulario";
 import { inserirProdutoNoBanco } from "@/lib/acoes/adicionar-produto";
+import {
+    descontoPercentualEhValido,
+    MENSAGEM_DESCONTO_INVALIDO,
+} from "@/lib/utils/preco";
 
 import { CampoDetalhes } from "./CampoDetalhes";
 
@@ -38,6 +42,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
     const [descricaoProduto, setDescricaoProduto] = useState('');
     const [detalhesProduto, setDetalhesProduto] = useState<Record<string, string>>({});
     const [precoEmReais, setPrecoEmReais] = useState('');
+    const [descontoPercentual, setDescontoPercentual] = useState('0');
     const [quantidadeEmEstoque, setQuantidadeEmEstoque] = useState('');
     const [urlImagemProduto, setUrlImagemProduto] = useState('');
     const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState('');
@@ -87,6 +92,14 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
         },
         {
             tipoCampo: "texto",
+            infoInput: { label: "Desconto (%)", id: "desconto", type: "number" },
+            classes: CLASSES_CAMPO_PADRAO,
+            value: descontoPercentual,
+            onChange: setDescontoPercentual,
+            msgErro: MENSAGEM_DESCONTO_INVALIDO
+        },
+        {
+            tipoCampo: "texto",
             infoInput: { label: "Estoque", id: "estoque", type: "number" },
             classes: CLASSES_CAMPO_PADRAO,
             value: quantidadeEmEstoque,
@@ -124,14 +137,20 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
         setTentouEnviarFormulario(true);
         setErroDoServidor(null);
 
+        const descontoEhValido =
+            descontoPercentual.trim() !== '' &&
+            descontoPercentualEhValido(Number(descontoPercentual));
+
         const existeCampoObrigatorioVazio =
             !nomeProduto.trim() ||
             !slugProduto.trim() ||
             !descricaoProduto.trim() ||
             !precoEmReais ||
+            !descontoEhValido ||
             !quantidadeEmEstoque ||
             !urlImagemProduto.trim() ||
-            !categoriaSelecionadaId;
+            !categoriaSelecionadaId ||
+            Object.keys(detalhesProduto).length === 0;
 
         if (existeCampoObrigatorioVazio) {
             return;
@@ -145,30 +164,43 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
             descricao: descricaoProduto,
             detalhes: detalhesProduto,
             preco_centavos: Number(precoEmReais),
+            desconto_percentual: Number(descontoPercentual),
             estoque: Number(quantidadeEmEstoque),
             url_imagem: urlImagemProduto,
             categoria_id: Number(categoriaSelecionadaId),
         };
 
-        const respostaServidor = await inserirProdutoNoBanco({ novoProduto });
+        try {
+            const respostaServidor = await inserirProdutoNoBanco({ novoProduto });
 
-        setEstaEnviando(false);
+            if (!respostaServidor.sucesso) {
+                setErroDoServidor({
+                    campo: respostaServidor.campo,
+                    mensagem: respostaServidor.erro || "Erro ao cadastrar produto."
+                });
+                return;
+            }
 
-        if (!respostaServidor.sucesso) {
+            router.push("/admin");
+        } catch {
             setErroDoServidor({
-                campo: respostaServidor.campo,
-                mensagem: respostaServidor.erro || "Erro ao cadastrar produto."
+                mensagem: "Não foi possível cadastrar o produto. Tente novamente.",
             });
-            return;
+        } finally {
+            setEstaEnviando(false);
         }
-
-        router.push("/admin");
     };
 
     return (
         <form onSubmit={aoEnviarFormulario} noValidate className={CLASSES_FORMULARIO_ADMIN}>
             {camposDoFormulario.map((campoFormulario) => {
                 if (campoFormulario.tipoCampo === "texto") {
+                    const campoInvalido =
+                        campoFormulario.infoInput.id === "desconto"
+                            ? campoFormulario.value.trim() === '' ||
+                              !descontoPercentualEhValido(Number(campoFormulario.value))
+                            : campoFormulario.value.trim() === '';
+
                     return (
                         <CampoInput
                             key={campoFormulario.infoInput.id}
@@ -176,7 +208,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
                             classes={campoFormulario.classes}
                             value={campoFormulario.value}
                             onChange={campoFormulario.onChange}
-                            msgErro={tentouEnviarFormulario && campoFormulario.value.trim() === '' ? campoFormulario.msgErro : ''}
+                            msgErro={tentouEnviarFormulario && campoInvalido ? campoFormulario.msgErro : ''}
                         />
                     );
                 } else if (campoFormulario.tipoCampo === "descricao") {

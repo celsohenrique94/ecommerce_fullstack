@@ -8,6 +8,7 @@ import { PainelCartao } from '@/components/PainelCartao';
 import { TituloSecao } from '@/components/TituloSecao';
 import { buscarProdutosPorId } from '@/lib/acoes/produtos';
 import { usarCarrinho } from '@/lib/carrinho/carrinho';
+import { calcularPrecoComDesconto } from '@/lib/utils/preco';
 
 import { ItemCarrinho } from './ItemCarrinho';
 import { ResumoCarrinho } from './ResumoCarrinho';
@@ -41,6 +42,16 @@ export function CarrinhoCliente() {
                 const produtosEncontrados = await buscarProdutosPorId(idsProdutos);
 
                 if (componenteMontado) {
+                    const idsAtivosEncontrados = new Set(
+                        produtosEncontrados.map((produto) => produto.id)
+                    );
+
+                    for (const idConsultado of idsProdutos) {
+                        if (!idsAtivosEncontrados.has(idConsultado)) {
+                            usarCarrinho.getState().removerItemCarrinho(idConsultado);
+                        }
+                    }
+
                     setProdutosCarregados(produtosEncontrados);
                 }
             } catch {
@@ -79,7 +90,13 @@ export function CarrinhoCliente() {
         0
     );
     const valorTotalCentavos = itensComDadosDoProduto.reduce(
-        (somaValores, itemDetalhado) => somaValores + itemDetalhado.preco_centavos * itemDetalhado.quantidadeSelecionada,
+        (somaValores, itemDetalhado) => {
+            const precoUnitarioCentavos = calcularPrecoComDesconto(
+                itemDetalhado.preco_centavos,
+                itemDetalhado.desconto_percentual
+            );
+            return somaValores + precoUnitarioCentavos * itemDetalhado.quantidadeSelecionada;
+        },
         0
     );
 
@@ -88,8 +105,8 @@ export function CarrinhoCliente() {
             <section>
                 <PainelCartao>
                     <TituloSecao className="justify-between">
-                        <span>{produtosCarregados.length === 0 ? 'Seu carrinho está vazio' : 'Meu carrinho'}</span>
-                        <span className="text-[0.8rem] font-normal text-texto-suave">{produtosCarregados.length} itens</span>
+                        <span>{itensComDadosDoProduto.length === 0 ? 'Seu carrinho está vazio' : 'Meu carrinho'}</span>
+                        <span className="text-[0.8rem] font-normal text-texto-suave">{itensComDadosDoProduto.length} itens</span>
                     </TituloSecao>
                     <div className="flex flex-col">
                         {itensComDadosDoProduto.map((itemDetalhado) => (

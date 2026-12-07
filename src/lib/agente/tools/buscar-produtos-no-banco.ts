@@ -7,59 +7,125 @@ import {
 } from "@/lib/agente/limites";
 import { prisma } from "@/lib/prisma";
 import { formatarValor } from "@/lib/utils/formatar";
+import { calcularPrecoComDesconto, temDesconto } from "@/lib/utils/preco";
 
 import type { FerramentaDoAgente } from "./tipos";
 
-const argumentosDaBusca = z.object({
-    termoDeBusca: z.string().min(1).max(100),
-    limite: z.number().int().min(1).max(LIMITE_MAXIMO_DE_PRODUTOS_POR_PAGINA).optional(),
-    pagina: z.number().int().min(0).optional(),
-});
+const argumentosDaBusca = z
+    .object({
+        termoDeBusca: z.string().trim().min(1).max(100).optional(),
+        apenasPromocoes: z.boolean().optional(),
+        limite: z.number().int().min(1).max(LIMITE_MAXIMO_DE_PRODUTOS_POR_PAGINA).optional(),
+        pagina: z.number().int().min(0).optional(),
+    })
+    .refine((dados) => Boolean(dados.termoDeBusca) || dados.apenasPromocoes === true, {
+        message: "Informe termoDeBusca ou apenasPromocoes: true.",
+    });
+
+const CAMPOS_PRODUTO_BUSCA = {
+    id: true,
+    nome: true,
+    preco_centavos: true,
+    desconto_percentual: true,
+    estoque: true,
+    descricao: true,
+    detalhes: true,
+    categoria: { select: { nome: true } },
+} satisfies Prisma.produtoSelect;
+
+function normalizarTextoParaBusca(texto: string): string {
+    return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
 
 async function buscarProdutosNoBanco(
-    termoDeBusca: string,
+    termoDeBusca: string | undefined,
+    apenasPromocoes: boolean,
     limite: number,
     pagina: number
 ) {
     try {
-        const filtro: Prisma.produtoWhereInput = {
+        const filtroBase: Prisma.produtoWhereInput = {
             ativo: true,
-            OR: [
-                { nome: { contains: termoDeBusca, mode: "insensitive" } },
-                { descricao: { contains: termoDeBusca, mode: "insensitive" } },
-                { categoria: { nome: { contains: termoDeBusca, mode: "insensitive" } } },
-            ],
+            ...(apenasPromocoes ? { desconto_percentual: { gt: 0 } } : {}),
         };
 
-        const [totalEncontrado, produtosEncontrados] = await Promise.all([
+        const filtro: Prisma.produtoWhereInput = termoDeBusca
+            ? {
+                  ...filtroBase,
+                  OR: [
+                      { nome: { contains: termoDeBusca, mode: "insensitive" } },
+                      { descricao: { contains: termoDeBusca, mode: "insensitive" } },
+                      { categoria: { nome: { contains: termoDeBusca, mode: "insensitive" } } },
+                  ],
+              }
+            : filtroBase;
+
+        // Em promoções prioriza maior desconto; na busca normal prioriza disponibilidade.
+        const ordenacao: Prisma.produtoOrderByWithRelationInput[] = apenasPromocoes
+            ? [{ desconto_percentual: "desc" }, { estoque: "desc" }, { nome: "asc" }]
+            : [{ estoque: "desc" }, { nome: "asc" }];
+
+        let [totalEncontrado, produtosEncontrados] = await Promise.all([
             prisma.produto.count({ where: filtro }),
             prisma.produto.findMany({
                 where: filtro,
-                // Prioriza o que está disponível; a paginação usa esta ordem.
-                orderBy: [{ estoque: "desc" }, { nome: "asc" }],
+                orderBy: ordenacao,
                 skip: pagina * limite,
                 take: limite,
-                select: {
-                    id: true,
-                    nome: true,
-                    preco_centavos: true,
-                    estoque: true,
-                    descricao: true,
-                    detalhes: true,
-                    categoria: { select: { nome: true } },
-                },
+                select: CAMPOS_PRODUTO_BUSCA,
             }),
         ]);
 
-        const produtosFormatados = produtosEncontrados.map((produto) => ({
-            produtoId: produto.id,
-            nome: produto.nome,
-            preco_formatado: formatarValor(produto.preco_centavos / 100),
-            estoque: produto.estoque,
-            descricao: produto.descricao,
-            detalhes: produto.detalhes,
-            categoria: produto.categoria.nome,
-        }));
+        // O contains do Postgres diferencia acentos (ex.: "aquario" vs "Aquário").
+        // Se a busca direta não achar nada, faz um fallback insensível a acentos.
+        if (termoDeBusca && totalEncontrado === 0) {
+            const termoNormalizado = normalizarTextoParaBusca(termoDeBusca);
+            const candidatos = await prisma.produto.findMany({
+                where: filtroBase,
+                orderBy: ordenacao,
+                select: CAMPOS_PRODUTO_BUSCA,
+            });
+
+            const correspondentes = candidatos.filter(
+                (produto) =>
+                    normalizarTextoParaBusca(produto.nome).includes(termoNormalizado) ||
+                    normalizarTextoParaBusca(produto.descricao).includes(termoNormalizado) ||
+                    normalizarTextoParaBusca(produto.categoria.nome).includes(termoNormalizado)
+            );
+
+            totalEncontrado = correspondentes.length;
+            produtosEncontrados = correspondentes.slice(
+                pagina * limite,
+                (pagina + 1) * limite
+            );
+        }
+
+        const produtosFormatados = produtosEncontrados.map((produto) => {
+            const precoFinalCentavos = calcularPrecoComDesconto(
+                produto.preco_centavos,
+                produto.desconto_percentual
+            );
+            const produtoEmPromocao = temDesconto(produto.desconto_percentual);
+
+            return {
+                produtoId: produto.id,
+                nome: produto.nome,
+                preco_formatado: formatarValor(precoFinalCentavos / 100),
+                ...(produtoEmPromocao
+                    ? {
+                          preco_original_formatado: formatarValor(produto.preco_centavos / 100),
+                          desconto_percentual: produto.desconto_percentual,
+                      }
+                    : {}),
+                estoque: produto.estoque,
+                descricao: produto.descricao,
+                detalhes: produto.detalhes,
+                categoria: produto.categoria.nome,
+            };
+        });
 
         return {
             produtos: produtosFormatados,
@@ -78,13 +144,19 @@ export const ferramentaBuscarProdutos: FerramentaDoAgente = {
         function: {
             name: "buscar_produtos",
             description:
-                "Busca produtos ativos no catálogo por nome, descrição ou categoria. Use uma palavra-chave curta, sem artigos nem preposições (ex: ração, coleira, shampoo). Se o resultado tiver temMais=true, existem mais produtos do que os exibidos: refine a busca ou consulte a próxima página.",
+                "Busca produtos ativos no catálogo por nome, descrição, categoria e/ou promoção. Use uma palavra-chave curta em termoDeBusca (ex: ração, aquário, coleira) sem incluir 'promoção' no termo. Para listar ou filtrar produtos em promoção, passe apenasPromocoes: true (com ou sem termoDeBusca). Se temMais=true, existem mais produtos além desta página.",
             parameters: {
                 type: "object",
                 properties: {
                     termoDeBusca: {
                         type: "string",
-                        description: "Palavra-chave da busca, por exemplo: ração, coleira, shampoo",
+                        description:
+                            "Palavra-chave curta da busca (ex: ração, aquário, coleira). Opcional quando apenasPromocoes for true.",
+                    },
+                    apenasPromocoes: {
+                        type: "boolean",
+                        description:
+                            "Quando true, retorna somente produtos com desconto ativo. Pode ser usado sozinho ou junto com termoDeBusca.",
                     },
                     limite: {
                         type: "integer",
@@ -98,7 +170,6 @@ export const ferramentaBuscarProdutos: FerramentaDoAgente = {
                         description: "Página de resultados, começando em 0.",
                     },
                 },
-                required: ["termoDeBusca"],
             },
         },
     },
@@ -106,10 +177,11 @@ export const ferramentaBuscarProdutos: FerramentaDoAgente = {
     async executar(argumentosBrutos) {
         const {
             termoDeBusca,
+            apenasPromocoes = false,
             limite = LIMITE_DE_PRODUTOS_POR_PAGINA,
             pagina = 0,
         } = argumentosDaBusca.parse(argumentosBrutos);
 
-        return await buscarProdutosNoBanco(termoDeBusca, limite, pagina);
+        return await buscarProdutosNoBanco(termoDeBusca, apenasPromocoes, limite, pagina);
     },
 };

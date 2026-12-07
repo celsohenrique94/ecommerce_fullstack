@@ -21,7 +21,7 @@ export function SkeletonCarrinho() {
                 </PainelCartao>
             </section>
 
-            <aside className="carrinhoResumoPainel">
+            <aside>
                 <PainelCartao>
                     <div className="mb-5 w-2/5 h-6" />
                     <div className="mb-5 h-20" />

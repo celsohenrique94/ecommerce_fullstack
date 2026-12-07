@@ -45,7 +45,7 @@ export function criarFerramentaAdicionarAoCarrinho(
             const { produtoId, quantidade } = argumentosDoCarrinho.parse(argumentosBrutos);
 
             const produto = await prisma.produto.findUnique({
-                where: { id: produtoId },
+                where: { id: produtoId, ativo: true },
                 select: { id: true, nome: true, estoque: true },
             });
 

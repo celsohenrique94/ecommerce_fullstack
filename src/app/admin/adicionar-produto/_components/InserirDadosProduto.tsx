@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { CampoImagemAdmin } from "@/app/admin/_components/CampoImagemAdmin";
 import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { Botao } from "@/components/Botao";
@@ -105,14 +106,6 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
             value: quantidadeEmEstoque,
             onChange: setQuantidadeEmEstoque,
             msgErro: "Informe a quantidade em estoque"
-        },
-        {
-            tipoCampo: "texto",
-            infoInput: { label: "URL da imagem", id: "urlImagem", type: "url" },
-            classes: CLASSES_CAMPO_PADRAO,
-            value: urlImagemProduto,
-            onChange: setUrlImagemProduto,
-            msgErro: "Informe a URL da imagem"
         },
         {
             tipoCampo: "select",
@@ -235,6 +228,15 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
                     );
                 }
             })}
+
+            <CampoImagemAdmin
+                id="urlImagem"
+                label="URL da imagem"
+                classes={CLASSES_CAMPO_PADRAO}
+                value={urlImagemProduto}
+                onChange={setUrlImagemProduto}
+                msgErro={tentouEnviarFormulario && urlImagemProduto.trim() === '' ? "Informe a URL da imagem" : ''}
+            />
 
             <CampoDetalhes
                 classes={CLASSES_CAMPO_PADRAO}

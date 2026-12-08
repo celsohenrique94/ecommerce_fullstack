@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { CampoImagemAdmin } from "@/app/admin/_components/CampoImagemAdmin";
 import { CLASSES_CAMPO_DESCRICAO, CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { CampoDetalhes } from "@/app/admin/adicionar-produto/_components/CampoDetalhes";
@@ -296,8 +297,9 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                         msgErro={obterErroDoCampo('estoque')}
                     />
 
-                    <CampoInput
-                        infoInput={{ label: "URL da imagem", id: "url_imagem", type: "url" }}
+                    <CampoImagemAdmin
+                        id="url_imagem"
+                        label="URL da imagem"
                         classes={CLASSES_CAMPO_PADRAO}
                         value={urlImagemProduto}
                         onChange={setUrlImagemProduto}

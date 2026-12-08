@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { CampoImagemAdmin } from "@/app/admin/_components/CampoImagemAdmin";
 import { CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { Botao } from "@/components/Botao";
@@ -36,13 +37,6 @@ export function InserirDadosCategoria() {
             value: slugCategoria,
             onChange: setSlugCategoria,
             msgErro: "Informe o slug da categoria"
-        },
-        {
-            infoInput: { label: "URL do banner", id: "urlBanner", type: "url" },
-            classes: CLASSES_CAMPO_PADRAO,
-            value: urlBannerCategoria,
-            onChange: setUrlBannerCategoria,
-            msgErro: "Informe a URL do banner"
         }
     ];
 
@@ -101,6 +95,15 @@ export function InserirDadosCategoria() {
                     msgErro={tentouEnviarFormulario && campoFormulario.value.trim() === '' ? campoFormulario.msgErro : ''}
                 />
             ))}
+
+            <CampoImagemAdmin
+                id="urlBanner"
+                label="URL do banner"
+                classes={CLASSES_CAMPO_PADRAO}
+                value={urlBannerCategoria}
+                onChange={setUrlBannerCategoria}
+                msgErro={tentouEnviarFormulario && urlBannerCategoria.trim() === '' ? "Informe a URL do banner" : ''}
+            />
 
             {erroDoServidor && (
                 <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { CampoImagemAdmin } from "@/app/admin/_components/CampoImagemAdmin";
 import { CLASSES_CAMPO_PADRAO } from "@/app/admin/_components/classes-campo-formulario";
 import { CLASSES_BOTAO_CADASTRO, CLASSES_FORMULARIO_ADMIN, CLASSES_PAINEL_BOTOES_ADMIN } from "@/app/admin/_components/classes-admin";
 import { Botao } from "@/components/Botao";
@@ -152,16 +153,14 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                         <span className={CLASSES_CAMPO_PADRAO.mensagemErro}>{obterErroDoCampo('slug')}</span>
                     </div>
 
-                    <div className={CLASSES_CAMPO_PADRAO.campo}>
-                        <label htmlFor="url_banner" className={CLASSES_CAMPO_PADRAO.rotulo}>URL do banner</label>
-                        <input
-                            id="url_banner"
-                            className={CLASSES_CAMPO_PADRAO.entrada}
-                            value={urlBannerCategoria}
-                            onChange={(e) => setUrlBannerCategoria(e.target.value)}
-                        />
-                        <span className={CLASSES_CAMPO_PADRAO.mensagemErro}>{obterErroDoCampo('url_banner')}</span>
-                    </div>
+                    <CampoImagemAdmin
+                        id="url_banner"
+                        label="URL do banner"
+                        classes={CLASSES_CAMPO_PADRAO}
+                        value={urlBannerCategoria}
+                        onChange={setUrlBannerCategoria}
+                        msgErro={obterErroDoCampo('url_banner')}
+                    />
                 </>
             )}
 

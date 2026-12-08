@@ -102,6 +102,11 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                 resultado.alterado ? 'Categoria atualizada com sucesso!' : 'Nenhuma alteração foi feita.'
             );
             router.refresh(); // traz as props atualizadas
+        } catch (erro) {
+            console.error("Erro inesperado ao editar categoria:", erro);
+            setErroFormulario({
+                mensagem: "Não foi possível salvar as alterações. Tente novamente.",
+            });
         } finally {
             setEstaEnviando(false);
         }
@@ -160,7 +165,11 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                 </>
             )}
 
-            {erroGeral && <p className={CLASSES_CAMPO_PADRAO.mensagemErro}>{erroGeral}</p>}
+            {erroGeral && (
+                <p className={CLASSES_CAMPO_PADRAO.mensagemErro} role="alert">
+                    {erroGeral}
+                </p>
+            )}
             {mensagemSucesso && <p>{mensagemSucesso}</p>}
 
             <div className={CLASSES_PAINEL_BOTOES_ADMIN}>

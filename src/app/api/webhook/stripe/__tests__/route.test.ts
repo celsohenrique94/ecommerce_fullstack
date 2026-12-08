@@ -124,4 +124,19 @@ describe("webhook do Stripe", () => {
         expect(resposta.status).toBe(400);
         expect(mocks.construirEvento).not.toHaveBeenCalled();
     });
+
+    it("retorna status 500 controlado quando o banco falha para o Stripe reenviar o evento", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.construirEvento.mockReturnValue({
+            type: "checkout.session.completed",
+            data: { object: { id: "cs_test_123", payment_status: "paid" } },
+        });
+        mocks.prisma.pedido.updateMany.mockRejectedValue(new Error("db indisponível"));
+
+        const resposta = await POST(requisicaoComAssinatura());
+
+        expect(resposta.status).toBe(500);
+        expect(consoleError).toHaveBeenCalled();
+        consoleError.mockRestore();
+    });
 });

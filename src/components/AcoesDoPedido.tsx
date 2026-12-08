@@ -20,12 +20,16 @@ export function AcoesDoPedido({ pedidoId }: { pedidoId: number }) {
                 return; // mantém travado durante o redirecionamento
             }
 
-            setMensagem(
-                resultado.erro === "PAGO"
-                    ? "Este pedido já foi pago."
-                    : "O prazo de pagamento acabou. Refaça o pedido pelo carrinho."
-            );
-            router.refresh();
+            if (resultado.erro === "GENERICO") {
+                setMensagem("Não foi possível continuar o pagamento. Tente novamente.");
+            } else {
+                setMensagem(
+                    resultado.erro === "PAGO"
+                        ? "Este pedido já foi pago."
+                        : "O prazo de pagamento acabou. Refaça o pedido pelo carrinho."
+                );
+                router.refresh();
+            }
         } catch {
             setMensagem("Não foi possível continuar o pagamento. Tente novamente.");
         }

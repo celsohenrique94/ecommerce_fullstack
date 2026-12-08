@@ -227,4 +227,28 @@ describe("AlterarDadosProduto", () => {
         expect(screen.getByLabelText("Característica 1")).toHaveValue("material");
         expect(screen.getByLabelText("Valor")).toHaveValue("nylon");
     });
+
+    it("destrava o botão e exibe alerta quando ocorre erro inesperado ao salvar", async () => {
+        const user = userEvent.setup();
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.editarRegistroProduto.mockRejectedValue(new Error("banco indisponível"));
+
+        renderizarFormulario();
+
+        await user.selectOptions(screen.getByLabelText("Produto"), "1");
+        const nome = screen.getByLabelText("Nome");
+        await user.clear(nome);
+        await user.type(nome, "Racao Atualizada");
+
+        const botao = screen.getByRole("button", { name: "Editar produto" });
+        await user.click(botao);
+
+        expect(
+            await screen.findByText("Não foi possível salvar as alterações. Tente novamente.")
+        ).toBeInTheDocument();
+        expect(botao).not.toBeDisabled();
+        expect(mocks.refresh).not.toHaveBeenCalled();
+
+        consoleError.mockRestore();
+    });
 });

@@ -24,26 +24,34 @@ export async function POST(requisicao: Request) {
         return NextResponse.json({ erro: "Assinatura inválida" }, { status: 400 });
     }
 
-    if (eventoDoStripe.type === "checkout.session.completed") {
-        const sessaoDeCheckoutConcluida = eventoDoStripe.data.object;
+    try {
+        if (eventoDoStripe.type === "checkout.session.completed") {
+            const sessaoDeCheckoutConcluida = eventoDoStripe.data.object;
 
-        // Somente cartão: quando a sessão conclui, o pagamento já está confirmado.
-        if (sessaoDeCheckoutConcluida.payment_status === "paid") {
-            await confirmarPagamentoDoPedido(sessaoDeCheckoutConcluida.id);
+            // Somente cartão: quando a sessão conclui, o pagamento já está confirmado.
+            if (sessaoDeCheckoutConcluida.payment_status === "paid") {
+                await confirmarPagamentoDoPedido(sessaoDeCheckoutConcluida.id);
+            }
         }
-    }
 
-    if (eventoDoStripe.type === "checkout.session.expired") {
-        const sessaoDeCheckoutExpirada = eventoDoStripe.data.object;
-        const estoqueFoiDevolvido = await cancelarReservaDoPedido(
-            sessaoDeCheckoutExpirada.id
+        if (eventoDoStripe.type === "checkout.session.expired") {
+            const sessaoDeCheckoutExpirada = eventoDoStripe.data.object;
+            const estoqueFoiDevolvido = await cancelarReservaDoPedido(
+                sessaoDeCheckoutExpirada.id
+            );
+
+            if (estoqueFoiDevolvido) {
+                revalidateTag("produtos", { expire: 0 });
+                revalidateTag("produto", { expire: 0 });
+            }
+        }
+
+        return NextResponse.json({ recebido: true });
+    } catch (erro) {
+        console.error("Erro ao processar webhook do Stripe:", erro);
+        return NextResponse.json(
+            { erro: "Erro ao processar webhook" },
+            { status: 500 }
         );
-
-        if (estoqueFoiDevolvido) {
-            revalidateTag("produtos", { expire: 0 });
-            revalidateTag("produto", { expire: 0 });
-        }
     }
-
-    return NextResponse.json({ recebido: true });
 }

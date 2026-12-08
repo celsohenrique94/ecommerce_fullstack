@@ -138,6 +138,16 @@ describe("retomarPagamento", () => {
         expect(resultado).toEqual({ erro: "PAGO" });
         expect(mocks.recuperarSessaoCheckout).not.toHaveBeenCalled();
     });
+
+    it("retorna GENERICO quando o banco falha ao retomar o pagamento", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.prisma.pedido.findFirst.mockRejectedValue(new Error("db fora"));
+
+        const resultado = await retomarPagamento(1);
+
+        expect(resultado).toEqual({ erro: "GENERICO" });
+        consoleError.mockRestore();
+    });
 });
 
 describe("cancelarPedido", () => {
@@ -195,5 +205,15 @@ describe("cancelarPedido", () => {
             data: { status: "PAGO" },
         });
         expect(transacaoFalsa.produto.update).not.toHaveBeenCalled();
+    });
+
+    it("retorna GENERICO quando o banco falha ao cancelar o pedido", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.prisma.pedido.findFirst.mockRejectedValue(new Error("db fora"));
+
+        const resultado = await cancelarPedido(1);
+
+        expect(resultado).toEqual({ erro: "GENERICO" });
+        consoleError.mockRestore();
     });
 });

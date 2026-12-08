@@ -214,6 +214,11 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                 resultado.alterado ? 'Produto atualizado com sucesso!' : 'Nenhuma alteração foi feita.'
             );
             router.refresh();
+        } catch (erro) {
+            console.error("Erro inesperado ao editar produto:", erro);
+            setErroFormulario({
+                mensagem: "Não foi possível salvar as alterações. Tente novamente.",
+            });
         } finally {
             setEstaEnviando(false);
         }

@@ -4,14 +4,28 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { AssistenteChat } from '@/components/AssistenteChat'
+import { AvisoDeErro } from '@/components/AvisoDeErro'
 import { buscarCategorias } from '@/lib/dados/categoria'
 
+import { BannersPromocionais } from './pagina-inicial/_components/BannersPromocionais'
 import { ProdutosDestaque } from './pagina-inicial/_components/ProdutosDestaque'
 import { SkeletonBannersCategoria } from './pagina-inicial/_components/SkeletonBannersCategoria'
+import { SkeletonBannersPromocionais } from './pagina-inicial/_components/SkeletonBannersPromocionais'
 import { SkeletonProdutosDestaque } from './pagina-inicial/_components/SkeletonProdutosDestaque'
 
 async function BannerCategoria() {
-    const banners_categoria = await buscarCategorias();
+    const banners_categoria = await buscarCategorias().catch((erro) => {
+        console.error("Erro ao carregar categorias na página inicial:", erro);
+        return null;
+    });
+
+    if (banners_categoria === null) {
+        return (
+            <div className="px-2.5 md:px-5 mx-auto mb-6 w-full max-w-[1360px]">
+                <AvisoDeErro mensagem="Não foi possível carregar as categorias agora." />
+            </div>
+        );
+    }
 
     return (
         <section className="grid grid-cols-2 md:grid-cols-4 w-full h-auto">
@@ -40,7 +54,13 @@ export default function PaginaInicial() {
     return (
         <div>
             <main>
-                <section className="p-2.5">
+                <Suspense fallback={<SkeletonBannersPromocionais/>}>
+                    <BannersPromocionais/>
+                </Suspense>
+                <Suspense fallback={<SkeletonProdutosDestaque/>}>
+                    <ProdutosDestaque/>
+                </Suspense>
+                <section className="px-2.5 mt-6 md:mt-10">
                     <Link href="/produto"> 
                         <Image
                             src="/banners/banner-explorar-produto.png"
@@ -57,10 +77,7 @@ export default function PaginaInicial() {
                             }}  
                         />
                     </Link>
-                </section>              
-                <Suspense fallback={<SkeletonProdutosDestaque/>}>
-                    <ProdutosDestaque/>
-                </Suspense>
+                </section>
                 <h2 className="m-5 md:m-[30px] text-center">Produtos por Categoria</h2>
                 <Suspense fallback={<SkeletonBannersCategoria/>}>
                     <BannerCategoria/>

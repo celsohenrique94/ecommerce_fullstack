@@ -1,8 +1,20 @@
 import { CardProduto } from "@/app/produto/_components/CardProduto";
+import { AvisoDeErro } from "@/components/AvisoDeErro";
 import { buscarProdutosEmDestaque } from "@/lib/dados/produto";
 
 export async function ProdutosDestaque() {
-    const produtosEmDestaque = await buscarProdutosEmDestaque();
+    const produtosEmDestaque = await buscarProdutosEmDestaque().catch((erro) => {
+        console.error("Erro ao carregar produtos em destaque:", erro);
+        return null;
+    });
+
+    if (produtosEmDestaque === null) {
+        return (
+            <div className="px-2.5 md:px-5 mx-auto mt-6 w-full max-w-[1360px]">
+                <AvisoDeErro mensagem="Não foi possível carregar os produtos em destaque agora." />
+            </div>
+        );
+    }
 
     if (produtosEmDestaque.length === 0) {
         return null;

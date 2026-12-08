@@ -55,7 +55,7 @@ export async function criarPedido(
     cepInformado: string,
     codigoCupomInformado?: string
 ): Promise<ResultadoDoPedido> {
-    
+    try {
     const { userId: idDoUsuarioNoClerk } = await auth();
     if (!idDoUsuarioNoClerk) return { erro: "NAO_AUTENTICADO" };
 
@@ -394,15 +394,21 @@ export async function criarPedido(
         const codigoDoErroPrisma = (erroAoReservarEstoque as { code?: string }).code;
 
         // Se existe pedido para esta sessão, ela é legítima (ex.: clique duplo) e não pode ser expirada
-        const pedidoDessaSessao = await prisma.pedido.findUnique({
-            where: { stripe_sessao_id: sessaoDeCheckout.id },
-            select: { id: true },
-        });
+        const pedidoDessaSessao = await prisma.pedido
+            .findUnique({
+                where: { stripe_sessao_id: sessaoDeCheckout.id },
+                select: { id: true },
+            })
+            .catch(() => null);
         if (pedidoDessaSessao) {
             return { url: urlDePagamento };
         }
 
-        await stripe.checkout.sessions.expire(sessaoDeCheckout.id);
+        await stripe.checkout.sessions
+            .expire(sessaoDeCheckout.id)
+            .catch((erroExpirar) => {
+                console.error("Erro ao expirar sessão órfã no Stripe:", erroExpirar);
+            });
 
         if (codigoDoErroPrisma === "P2002" && cupomAplicado) {
             return { erro: "CUPOM_JA_UTILIZADO" };
@@ -412,11 +418,16 @@ export async function criarPedido(
             return { erro: "ESTOQUE", produto: erroAoReservarEstoque.nomeDoProduto };
         }
 
-        throw erroAoReservarEstoque;
+        console.error("Erro ao reservar estoque e criar pedido:", erroAoReservarEstoque);
+        return { erro: "GENERICO" };
     }
 
     updateTag("produtos");
     updateTag("produto");
 
     return { url: urlDePagamento };
+    } catch (erroInesperado) {
+        console.error("Erro inesperado ao criar pedido:", erroInesperado);
+        return { erro: "GENERICO" };
+    }
 }

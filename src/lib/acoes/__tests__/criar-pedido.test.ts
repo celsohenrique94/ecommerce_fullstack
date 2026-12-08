@@ -413,4 +413,27 @@ describe("criarPedido", () => {
         expect(resultado).toEqual({ erro: "CUPOM_JA_UTILIZADO" });
         expect(mocks.expirarSessaoCheckout).toHaveBeenCalledWith("cs_test_123");
     });
+
+    it("retorna GENERICO sem lançar exceção quando o banco falha antes do checkout", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.prisma.produto.findMany.mockRejectedValue(new Error("connection refused"));
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ erro: "GENERICO" });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+        consoleError.mockRestore();
+    });
+
+    it("expira a sessão órfã no Stripe e retorna GENERICO quando o banco cai durante a transação", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.prisma.$transaction.mockRejectedValue(new Error("db caiu na transação"));
+        mocks.prisma.pedido.findUnique.mockRejectedValue(new Error("db ainda fora"));
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
+
+        expect(mocks.expirarSessaoCheckout).toHaveBeenCalledWith("cs_test_123");
+        expect(resultado).toEqual({ erro: "GENERICO" });
+        consoleError.mockRestore();
+    });
 });

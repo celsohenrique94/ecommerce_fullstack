@@ -27,11 +27,14 @@ vi.mock("next/link", () => ({
     ),
 }));
 
+import { usarCarrinho } from "@/lib/carrinho/carrinho";
+
 import { Header } from "../Header";
 
 describe("Header", () => {
     beforeEach(() => {
         estadoAuth.atual = { isLoaded: true, isSignedIn: false };
+        usarCarrinho.setState({ itens: [] });
     });
 
     afterEach(() => {
@@ -69,5 +72,32 @@ describe("Header", () => {
         expect(screen.queryByRole("button", { name: "Conta do usuário" })).not.toBeInTheDocument();
         expect(screen.queryByRole("link", { name: "Meus Pedidos" })).not.toBeInTheDocument();
         expect(screen.queryByTestId("conta-carregando")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("contador-carrinho")).not.toBeInTheDocument();
+    });
+
+    it("exibe no botão Carrinho a quantidade de itens distintos", () => {
+        usarCarrinho.setState({
+            itens: [
+                { id: 1, quantidade: 2 },
+                { id: 2, quantidade: 1 },
+            ],
+        });
+
+        render(<Header />);
+
+        expect(screen.getByTestId("contador-carrinho")).toHaveTextContent("2");
+    });
+
+    it("exibe 99+ quando há mais de 99 itens distintos no carrinho", () => {
+        usarCarrinho.setState({
+            itens: Array.from({ length: 100 }, (_, indice) => ({
+                id: indice + 1,
+                quantidade: 1,
+            })),
+        });
+
+        render(<Header />);
+
+        expect(screen.getByTestId("contador-carrinho")).toHaveTextContent("99+");
     });
 });

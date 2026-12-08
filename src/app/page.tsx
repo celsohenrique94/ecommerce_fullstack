@@ -8,9 +8,11 @@ import { AvisoDeErro } from '@/components/AvisoDeErro'
 import { buscarCategorias } from '@/lib/dados/categoria'
 
 import { BannersPromocionais } from './pagina-inicial/_components/BannersPromocionais'
+import { BarraBuscaInicial } from './pagina-inicial/_components/BarraBuscaInicial'
 import { ProdutosDestaque } from './pagina-inicial/_components/ProdutosDestaque'
 import { SkeletonBannersCategoria } from './pagina-inicial/_components/SkeletonBannersCategoria'
 import { SkeletonBannersPromocionais } from './pagina-inicial/_components/SkeletonBannersPromocionais'
+import { SkeletonBarraBuscaInicial } from './pagina-inicial/_components/SkeletonBarraBuscaInicial'
 import { SkeletonProdutosDestaque } from './pagina-inicial/_components/SkeletonProdutosDestaque'
 
 async function BannerCategoria() {
@@ -56,6 +58,9 @@ export default function PaginaInicial() {
             <main>
                 <Suspense fallback={<SkeletonBannersPromocionais/>}>
                     <BannersPromocionais/>
+                </Suspense>
+                <Suspense fallback={<SkeletonBarraBuscaInicial/>}>
+                    <BarraBuscaInicial/>
                 </Suspense>
                 <Suspense fallback={<SkeletonProdutosDestaque/>}>
                     <ProdutosDestaque/>

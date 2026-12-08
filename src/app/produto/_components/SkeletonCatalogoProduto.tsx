@@ -17,23 +17,29 @@ export function SkeletonCatalogoProduto({ quantidade = 10 }: { quantidade?: numb
                 </ul>
             </aside>
 
-        <section className="grid grid-cols-1 min-[360px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] auto-rows-auto min-[900px]:auto-rows-[340px] grow gap-2.5 p-2.5 min-[600px]:gap-5 min-[600px]:p-5 min-w-0">
-            {Array.from({ length: quantidade }).map((_, indice) => (
-                <div className="flex flex-col justify-between p-2.5 max-[600px]:p-2 bg-card-produto [border:var(--bordaPadrao)] rounded-lg shadow-menu hover:-translate-y-[6px] hover:shadow-[0_8px_20px_rgba(59,35,20,0.12)]" key={indice}>
-                    <div className="flex flex-col overflow-hidden">
-                        <div className={`${CLASSES_SKELETON} w-full aspect-[3/2] h-auto rounded-lg`} />
-                        <div className={`${CLASSES_SKELETON} w-full h-4 max-[600px]:h-3 rounded-lg`} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <div className="flex justify-between items-center max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-1">
-                            <div className={`${CLASSES_SKELETON} w-[60%] h-4 rounded-lg`} />
-                            <div className={`${CLASSES_SKELETON} w-full h-4 rounded-lg`} />
+        <div className="flex flex-col grow min-w-0 gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5 p-3 bg-cabecalho [border:var(--bordaPadrao)] rounded-lg shadow-menu">
+                <div className={`${CLASSES_SKELETON} flex-1 h-10 rounded-lg`} />
+                <div className={`${CLASSES_SKELETON} w-40 h-10 rounded-lg`} />
+            </div>
+            <section className="grid grid-cols-1 min-[360px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] auto-rows-auto min-[900px]:auto-rows-[340px] grow gap-2.5 p-2.5 min-[600px]:gap-5 min-[600px]:p-5 min-w-0">
+                {Array.from({ length: quantidade }).map((_, indice) => (
+                    <div className="flex flex-col justify-between p-2.5 max-[600px]:p-2 bg-card-produto [border:var(--bordaPadrao)] rounded-lg shadow-menu hover:-translate-y-[6px] hover:shadow-[0_8px_20px_rgba(59,35,20,0.12)]" key={indice}>
+                        <div className="flex flex-col overflow-hidden">
+                            <div className={`${CLASSES_SKELETON} w-full aspect-[3/2] h-auto rounded-lg`} />
+                            <div className={`${CLASSES_SKELETON} w-full h-4 max-[600px]:h-3 rounded-lg`} />
                         </div>
-                        <div className={`${CLASSES_SKELETON} w-full h-10 max-[600px]:h-11 rounded-lg`} />
+                        <div className="flex flex-col gap-2">
+                            <div className="flex justify-between items-center max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-1">
+                                <div className={`${CLASSES_SKELETON} w-[60%] h-4 rounded-lg`} />
+                                <div className={`${CLASSES_SKELETON} w-full h-4 rounded-lg`} />
+                            </div>
+                            <div className={`${CLASSES_SKELETON} w-full h-10 max-[600px]:h-11 rounded-lg`} />
+                        </div>
                     </div>
-                </div>
-            ))}
-        </section>
+                ))}
+            </section>
+        </div>
     </div>
   );
 }

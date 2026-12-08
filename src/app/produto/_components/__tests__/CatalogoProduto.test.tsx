@@ -231,4 +231,59 @@ describe("CatalogoProduto", () => {
 
         expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto?categoria=ofertas");
     });
+
+    it("filtra produtos pela busca da URL ignorando acentos e tolerando erro de digitação", () => {
+        searchParamsMock.current = new URLSearchParams("busca=rakao");
+
+        renderizarCatalogo();
+
+        expect(screen.getByText("Ração de Cães")).toBeInTheDocument();
+        expect(screen.queryByText("Bifinho")).not.toBeInTheDocument();
+        expect(screen.getByText("1 produto")).toBeInTheDocument();
+    });
+
+    it("atualiza a URL ao digitar na busca e exibe estado vazio com botão para limpar filtros", () => {
+        const substituirUrl = vi
+            .spyOn(window.history, "replaceState")
+            .mockImplementation(() => {});
+
+        renderizarCatalogo();
+
+        const campoBusca = screen.getByRole("searchbox", { name: "Buscar produtos" });
+        fireEvent.change(campoBusca, { target: { value: "inexistente" } });
+
+        expect(substituirUrl).toHaveBeenCalledWith(null, "", "/produto?busca=inexistente");
+        expect(screen.getByText("Nenhum produto encontrado")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+
+        expect(substituirUrl).toHaveBeenLastCalledWith(null, "", "/produto");
+        expect(screen.getByText("Ração de Cães")).toBeInTheDocument();
+        expect(screen.getByText("Bifinho")).toBeInTheDocument();
+    });
+
+    it("ordena produtos por menor preço e maior preço considerando desconto", () => {
+        const produtosComDesconto = [
+            { ...produtos[0], preco_centavos: 1000, desconto_percentual: 60 }, // efetivo: 399
+            { ...produtos[1], preco_centavos: 500, desconto_percentual: 0 }, // efetivo: 500
+        ];
+
+        render(<CatalogoProduto produtos={produtosComDesconto} categorias={categorias} />);
+
+        fireEvent.change(screen.getByRole("combobox", { name: "Ordenar produtos" }), {
+            target: { value: "menor-preco" },
+        });
+
+        expect(
+            screen.getAllByText(/Ração de Cães|Bifinho/).map((el) => el.textContent)
+        ).toEqual(["Ração de Cães", "Bifinho"]);
+
+        fireEvent.change(screen.getByRole("combobox", { name: "Ordenar produtos" }), {
+            target: { value: "maior-preco" },
+        });
+
+        expect(
+            screen.getAllByText(/Ração de Cães|Bifinho/).map((el) => el.textContent)
+        ).toEqual(["Bifinho", "Ração de Cães"]);
+    });
 });

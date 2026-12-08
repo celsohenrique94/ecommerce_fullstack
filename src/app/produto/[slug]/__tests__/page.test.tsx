@@ -62,8 +62,11 @@ describe("generateMetadata da página de produto", () => {
         expect(metadata.openGraph?.title).toBe("Antipulgas Cães 10 a 20kg | PetShop Store");
         expect(metadata.openGraph?.images).toEqual([
             {
-                url: "https://res.cloudinary.com/demo/image/upload/antipulgas.png",
+                url: "https://res.cloudinary.com/demo/image/upload/f_jpg,q_auto:good,w_1200,h_630,c_pad,b_white/antipulgas.png",
                 alt: "Antipulgas Cães 10 a 20kg",
+                width: 1200,
+                height: 630,
+                type: "image/jpeg",
             },
         ]);
     });

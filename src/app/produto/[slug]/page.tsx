@@ -8,6 +8,7 @@ import { PaginaConteudo } from '@/components/PaginaConteudo'
 import { buscarPedidoElegivelParaAvaliacao } from '@/lib/acoes/avaliacao'
 import { buscarAvaliacoesDoProduto } from '@/lib/dados/avaliacao'
 import { buscarProdutoPorSlug, buscarProdutosRelacionados } from '@/lib/dados/produto'
+import { gerarUrlImagemOpenGraph } from '@/lib/imagens/url-de-imagem-cloudinary'
 import { formatarValor } from '@/lib/utils/formatar'
 import { calcularPrecoComDesconto, temDesconto } from '@/lib/utils/preco'
 
@@ -65,6 +66,8 @@ export async function generateMetadata({
         produto.desconto_percentual,
         produto.descricao
     );
+    const urlImagemOpenGraph = gerarUrlImagemOpenGraph(produto.url_imagem);
+    const imagemOtimizadaOpenGraph = urlImagemOpenGraph !== produto.url_imagem;
 
     return {
         title: produto.nome,
@@ -77,8 +80,11 @@ export async function generateMetadata({
             description: descricaoMetadata,
             images: [
                 {
-                    url: produto.url_imagem,
+                    url: urlImagemOpenGraph,
                     alt: produto.nome,
+                    ...(imagemOtimizadaOpenGraph
+                        ? { width: 1200, height: 630, type: "image/jpeg" }
+                        : {}),
                 },
             ],
         },
@@ -86,7 +92,7 @@ export async function generateMetadata({
             card: "summary_large_image",
             title: `${produto.nome} | PetShop Store`,
             description: descricaoMetadata,
-            images: [produto.url_imagem],
+            images: [urlImagemOpenGraph],
         },
     };
 }

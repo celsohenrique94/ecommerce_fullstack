@@ -25,6 +25,8 @@ function normalizarEspacos(texto: string): string {
 function criarPedidoDoBanco(
     id: number,
     sobrescreve: {
+        status?: "PAGO" | "PENDENTE";
+        status_entrega?: "AGUARDANDO_ENVIO" | "EM_SEPARACAO" | "ENVIADO" | "ENTREGUE";
         frete_centavos?: number;
         desconto_cupom_centavos?: number;
         codigo_cupom?: string | null;
@@ -35,6 +37,7 @@ function criarPedidoDoBanco(
     return {
         id,
         status: "PAGO",
+        status_entrega: "AGUARDANDO_ENVIO",
         total_centavos: 5000,
         frete_centavos: 0,
         desconto_cupom_centavos: 0,
@@ -386,6 +389,32 @@ describe("ferramentas do agente", () => {
             expect(resultado.pedidos[1]).not.toHaveProperty("cupom");
             expect(resultado.pedidos[2]).not.toHaveProperty("entrega");
             expect(resultado.pedidos[2]).not.toHaveProperty("frete_formatado");
+        });
+
+        it("inclui status_entrega legível apenas para pedidos pagos", async () => {
+            mocks.auth.mockResolvedValue({ userId: "user_123" });
+            mocks.prisma.pedido.findMany.mockResolvedValue([
+                criarPedidoDoBanco(11, {
+                    status: "PAGO",
+                    status_entrega: "EM_SEPARACAO",
+                }),
+                criarPedidoDoBanco(12, {
+                    status: "PENDENTE",
+                    status_entrega: "AGUARDANDO_ENVIO",
+                }),
+            ]);
+            mocks.prisma.pedido.count.mockResolvedValue(2);
+            mocks.prisma.pedido.aggregate.mockResolvedValue({
+                _sum: { total_centavos: 5000 },
+            });
+
+            const { executores } = criarFerramentas([]);
+            const resultado = (await executores.consultar_pedidos({})) as {
+                pedidos: Array<{ id: number; status_entrega?: string }>;
+            };
+
+            expect(resultado.pedidos[0].status_entrega).toBe("Em separação");
+            expect(resultado.pedidos[1].status_entrega).toBeUndefined();
         });
 
         it("filtra os pedidos pelo período informado no fuso de São Paulo", async () => {

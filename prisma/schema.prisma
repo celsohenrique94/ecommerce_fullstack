@@ -45,6 +45,7 @@ model cupom {
 model pedido {
   id                      Int            @id @default(autoincrement())
   status                  status_pedido  @default(PENDENTE)
+  status_entrega          status_entrega @default(AGUARDANDO_ENVIO)
   total_centavos          Int
   frete_centavos          Int            @default(0)
   desconto_cupom_centavos Int            @default(0)
@@ -118,4 +119,11 @@ enum status_pedido {
   PENDENTE
   PAGO
   CANCELADO
+}
+
+enum status_entrega {
+  AGUARDANDO_ENVIO
+  EM_SEPARACAO
+  ENVIADO
+  ENTREGUE
 }

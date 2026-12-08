@@ -12,6 +12,7 @@ import { PainelCartao } from "@/components/PainelCartao";
 import { TituloSecao } from "@/components/TituloSecao";
 import { prisma } from "@/lib/prisma";
 
+import { INFORMACOES_STATUS_ENTREGA, validarStatusEntrega } from "@/lib/utils/entrega";
 import { formatarData, formatarValor } from "@/lib/utils/formatar";
 
 import { SkeletonMeusPedidos } from "./_components/SkeletonMeusPedidos";
@@ -110,18 +111,30 @@ async function ListaDePedidos() {
                         descricaoPagamento: "",
                     };
 
+                    const informacoesEntrega =
+                        pedido.status === "PAGO" && validarStatusEntrega(pedido.status_entrega)
+                            ? INFORMACOES_STATUS_ENTREGA[pedido.status_entrega]
+                            : null;
+
                     return (
                         <article key={pedido.id} className="p-4 [border:var(--bordaPadrao)] rounded-[10px] [transition:box-shadow_0.2s] hover:[box-shadow:var(--sombraCartao)]">
-                            <header className="flex justify-between items-center gap-3 mb-3 pb-3 [border-bottom:var(--bordaPadrao)]">
+                            <header className="flex flex-wrap justify-between items-center gap-3 mb-3 pb-3 [border-bottom:var(--bordaPadrao)]">
                                 <div>
                                     <div className="font-bold text-texto-item">Pedido #{pedido.id}</div>
                                     <div className="text-[0.8rem] text-texto-suave">
                                         {formatarData(pedido.criado_em)}
                                     </div>
                                 </div>
-                                <span className={`px-3 py-1 text-[0.75rem] font-semibold ${informacoesStatus.classesStatus} bg-fundo-pagina rounded-full`}>
-                                    {informacoesStatus.rotulo}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className={`px-3 py-1 text-[0.75rem] font-semibold ${informacoesStatus.classesStatus} bg-fundo-pagina rounded-full`}>
+                                        {informacoesStatus.rotulo}
+                                    </span>
+                                    {informacoesEntrega && (
+                                        <span className={`px-3 py-1 text-[0.75rem] font-semibold ${informacoesEntrega.classesBadge} rounded-full`}>
+                                            {informacoesEntrega.rotulo}
+                                        </span>
+                                    )}
+                                </div>
                             </header>
 
                             {pedido.itens_pedido.map((itemPedido) => (
@@ -140,7 +153,11 @@ async function ListaDePedidos() {
 
                             <footer className="flex justify-between items-center gap-3 mt-3 pt-3 [border-top:var(--bordaPadrao)] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch">
                                 <div>
-                                    <div className="text-[0.8rem] text-texto-suave">{informacoesStatus.descricaoPagamento}</div>
+                                    <div className="text-[0.8rem] text-texto-suave">
+                                        {informacoesEntrega
+                                            ? informacoesEntrega.descricao
+                                            : informacoesStatus.descricaoPagamento}
+                                    </div>
                                     {pedido.cidade_entrega && pedido.uf_entrega && (
                                         <div className="mt-0.5 text-[0.8rem] text-texto-suave">
                                             Entrega: {pedido.cidade_entrega} - {pedido.uf_entrega} · Frete:{" "}

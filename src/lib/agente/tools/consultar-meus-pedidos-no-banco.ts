@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { LIMITE_DE_PEDIDOS_POR_PAGINA } from "@/lib/agente/limites";
 import { prisma } from "@/lib/prisma";
+import { obterRotuloStatusEntrega } from "@/lib/utils/entrega";
 import { formatarData, formatarValor } from "@/lib/utils/formatar";
 
 import type { FerramentaDoAgente } from "./tipos";
@@ -88,6 +89,7 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
                 select: {
                     id: true,
                     status: true,
+                    status_entrega: true,
                     total_centavos: true,
                     frete_centavos: true,
                     desconto_cupom_centavos: true,
@@ -115,6 +117,9 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
         const pedidosFormatados = pedidosDoCliente.map((pedido) => ({
             id: pedido.id,
             status: pedido.status,
+            ...(pedido.status === "PAGO" && pedido.status_entrega
+                ? { status_entrega: obterRotuloStatusEntrega(pedido.status_entrega) }
+                : {}),
             total_formatado: formatarValor(pedido.total_centavos / 100),
             ...(pedido.cidade_entrega && pedido.uf_entrega
                 ? {

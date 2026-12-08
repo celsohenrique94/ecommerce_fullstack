@@ -1,11 +1,95 @@
 import { Suspense } from 'react'
 
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+import { AvisoDeErro } from '@/components/AvisoDeErro'
+import { PaginaConteudo } from '@/components/PaginaConteudo'
 import { buscarPedidoElegivelParaAvaliacao } from '@/lib/acoes/avaliacao'
 import { buscarAvaliacoesDoProduto } from '@/lib/dados/avaliacao'
-import { buscarProdutoPorSlug } from '@/lib/dados/produto'
+import { buscarProdutoPorSlug, buscarProdutosRelacionados } from '@/lib/dados/produto'
+import { formatarValor } from '@/lib/utils/formatar'
+import { calcularPrecoComDesconto, temDesconto } from '@/lib/utils/preco'
 
 import { PainelProduto } from './_components/PainelProduto'
+import { ProdutosRelacionados } from './_components/ProdutosRelacionados'
 import { SkeletonProduto } from './_components/SkeletonProduto'
+
+const LIMITE_DESCRICAO_METADATA = 160;
+
+function montarDescricaoMetadata(
+    precoCentavos: number,
+    descontoPercentual: number,
+    descricaoProduto: string
+): string {
+    const precoFinalCentavos = calcularPrecoComDesconto(precoCentavos, descontoPercentual);
+    const precoFormatado = formatarValor(precoFinalCentavos / 100).replace(/\u00A0/g, ' ');
+    const prefixoPreco = temDesconto(descontoPercentual)
+        ? `Por ${precoFormatado} (-${descontoPercentual}% OFF)`
+        : `Por ${precoFormatado}`;
+
+    const descricaoLimpa = descricaoProduto.replace(/\s+/g, ' ').trim();
+    if (!descricaoLimpa) {
+        return `${prefixoPreco} na PetShop Store.`;
+    }
+
+    const textoCompleto = `${prefixoPreco} — ${descricaoLimpa}`;
+    if (textoCompleto.length <= LIMITE_DESCRICAO_METADATA) {
+        return textoCompleto;
+    }
+
+    return `${textoCompleto.slice(0, LIMITE_DESCRICAO_METADATA - 3).trimEnd()}...`;
+}
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+    const { slug } = await params;
+
+    const produto = await buscarProdutoPorSlug(slug).catch((erro) => {
+        console.error("Erro ao gerar metadata do produto:", erro);
+        return null;
+    });
+
+    if (!produto) {
+        return {
+            title: "Produto não encontrado",
+            description: "Confira todos os produtos disponíveis na PetShop Store.",
+        };
+    }
+
+    const descricaoMetadata = montarDescricaoMetadata(
+        produto.preco_centavos,
+        produto.desconto_percentual,
+        produto.descricao
+    );
+
+    return {
+        title: produto.nome,
+        description: descricaoMetadata,
+        openGraph: {
+            type: "website",
+            locale: "pt_BR",
+            siteName: "PetShop Store",
+            title: `${produto.nome} | PetShop Store`,
+            description: descricaoMetadata,
+            images: [
+                {
+                    url: produto.url_imagem,
+                    alt: produto.nome,
+                },
+            ],
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: `${produto.nome} | PetShop Store`,
+            description: descricaoMetadata,
+            images: [produto.url_imagem],
+        },
+    };
+}
 
 async function ConteudoProduto({
         params,
@@ -19,16 +103,26 @@ async function ConteudoProduto({
             produto = await buscarProdutoPorSlug(slug)
         } catch (erro) {
             console.error("Erro ao carregar produto:", erro);
-            return <p>Não foi possível carregar o produto agora. Tente novamente.</p>
+            return (
+                <PaginaConteudo>
+                    <AvisoDeErro mensagem="Não foi possível carregar o produto agora. Tente novamente." />
+                </PaginaConteudo>
+            );
         }
 
         if (!produto) {
-            return <p>Produto não encontrado.</p>
+            notFound();
         }
 
         const informacoesProduto = produto.detalhes as Record<string, string>;
-        const resultadoAvaliacoes = await buscarAvaliacoesDoProduto(produto.id);
-        const idPedidoElegivel = await buscarPedidoElegivelParaAvaliacao(produto.id);
+        const [resultadoAvaliacoes, idPedidoElegivel, produtosRelacionados] = await Promise.all([
+            buscarAvaliacoesDoProduto(produto.id),
+            buscarPedidoElegivelParaAvaliacao(produto.id),
+            buscarProdutosRelacionados(produto.categoria_id, produto.id).catch((erro) => {
+                console.error("Erro ao carregar produtos relacionados:", erro);
+                return [];
+            }),
+        ]);
 
         const avaliacoes = resultadoAvaliacoes.sucesso ? resultadoAvaliacoes.avaliacoes : [];
         const mediaDasNotas = resultadoAvaliacoes.sucesso ? resultadoAvaliacoes.mediaDasNotas : null;
@@ -38,15 +132,18 @@ async function ConteudoProduto({
             : resultadoAvaliacoes.mensagem;
 
     return (
-        <PainelProduto 
-            produto={produto} 
-            informacoesProduto={informacoesProduto}
-            avaliacoes={avaliacoes}
-            mediaDasNotas={mediaDasNotas}
-            totalDeAvaliacoes={totalDeAvaliacoes}
-            usuarioPodeAvaliar={idPedidoElegivel !== null}
-            mensagemCarregamentoAvaliacoes={mensagemCarregamentoAvaliacoes}
-        />
+        <>
+            <PainelProduto 
+                produto={produto} 
+                informacoesProduto={informacoesProduto}
+                avaliacoes={avaliacoes}
+                mediaDasNotas={mediaDasNotas}
+                totalDeAvaliacoes={totalDeAvaliacoes}
+                usuarioPodeAvaliar={idPedidoElegivel !== null}
+                mensagemCarregamentoAvaliacoes={mensagemCarregamentoAvaliacoes}
+            />
+            <ProdutosRelacionados produtos={produtosRelacionados} />
+        </>
     )
 };
 

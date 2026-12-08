@@ -25,6 +25,7 @@ import {
     buscarProdutos,
     buscarProdutosEmDestaque,
     buscarProdutosParaAdministracao,
+    buscarProdutosRelacionados,
 } from "../produto";
 
 describe("consultas de produto", () => {
@@ -130,5 +131,66 @@ describe("consultas de produto", () => {
 
         expect(mocks.prisma.produto.findMany).toHaveBeenCalledTimes(1);
         expect(resultado).toEqual(oitoPromocoes);
+    });
+
+    it("busca relacionados priorizando a mesma categoria e completando até 4 com outros produtos da loja", async () => {
+        const mesmaCategoria = [
+            { id: 2, nome: "Aquário 40L" },
+            { id: 3, nome: "Filtro Interno" },
+        ];
+        const complementares = [
+            { id: 4, nome: "Ração Cães" },
+            { id: 5, nome: "Coleira" },
+        ];
+
+        mocks.prisma.produto.findMany
+            .mockResolvedValueOnce(mesmaCategoria)
+            .mockResolvedValueOnce(complementares);
+
+        const resultado = await buscarProdutosRelacionados(7, 1);
+
+        expect(mocks.prisma.produto.findMany).toHaveBeenNthCalledWith(1, {
+            where: {
+                ativo: true,
+                estoque: { gt: 0 },
+                categoria_id: 7,
+                id: { not: 1 },
+            },
+            orderBy: [
+                { desconto_percentual: "desc" },
+                { estoque: "desc" },
+                { criado_em: "desc" },
+            ],
+            take: 4,
+        });
+        expect(mocks.prisma.produto.findMany).toHaveBeenNthCalledWith(2, {
+            where: {
+                ativo: true,
+                estoque: { gt: 0 },
+                id: { notIn: [1, 2, 3] },
+            },
+            orderBy: [
+                { desconto_percentual: "desc" },
+                { estoque: "desc" },
+                { criado_em: "desc" },
+            ],
+            take: 2,
+        });
+        expect(resultado).toEqual([...mesmaCategoria, ...complementares]);
+    });
+
+    it("não consulta complemento quando a própria categoria já retorna 4 relacionados", async () => {
+        const quatroDaCategoria = [
+            { id: 2 },
+            { id: 3 },
+            { id: 4 },
+            { id: 5 },
+        ];
+        mocks.prisma.produto.findMany.mockResolvedValueOnce(quatroDaCategoria);
+
+        const resultado = await buscarProdutosRelacionados(7, 1);
+
+        expect(mocks.prisma.produto.findMany).toHaveBeenCalledTimes(1);
+        expect(resultado).toEqual(quatroDaCategoria);
     });
 });

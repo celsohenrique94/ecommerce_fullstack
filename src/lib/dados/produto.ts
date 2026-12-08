@@ -76,3 +76,59 @@ export async function buscarProdutosEmDestaque(limite = LIMITE_PRODUTOS_EM_DESTA
 
     return [...produtosEmPromocao, ...produtosComplementares];
 }
+
+const LIMITE_PRODUTOS_RELACIONADOS = 4;
+
+// Prioriza produtos ativos em estoque da mesma categoria e completa até o limite
+// com outros produtos disponíveis da loja (sempre excluindo o produto atual).
+export async function buscarProdutosRelacionados(
+    categoriaId: number,
+    produtoAtualId: number,
+    limite = LIMITE_PRODUTOS_RELACIONADOS
+) {
+    'use cache';
+    cacheLife('hours');
+    cacheTag('produtos');
+
+    const produtosMesmaCategoria = await prisma.produto.findMany({
+        where: {
+            ativo: true,
+            estoque: { gt: 0 },
+            categoria_id: categoriaId,
+            id: { not: produtoAtualId },
+        },
+        orderBy: [
+            { desconto_percentual: 'desc' },
+            { estoque: 'desc' },
+            { criado_em: 'desc' },
+        ],
+        take: limite,
+    });
+
+    const quantidadeFaltante = limite - produtosMesmaCategoria.length;
+
+    if (quantidadeFaltante <= 0) {
+        return produtosMesmaCategoria;
+    }
+
+    const idsJaIncluidos = [
+        produtoAtualId,
+        ...produtosMesmaCategoria.map((produto) => produto.id),
+    ];
+
+    const produtosComplementares = await prisma.produto.findMany({
+        where: {
+            ativo: true,
+            estoque: { gt: 0 },
+            id: { notIn: idsJaIncluidos },
+        },
+        orderBy: [
+            { desconto_percentual: 'desc' },
+            { estoque: 'desc' },
+            { criado_em: 'desc' },
+        ],
+        take: quantidadeFaltante,
+    });
+
+    return [...produtosMesmaCategoria, ...produtosComplementares];
+}

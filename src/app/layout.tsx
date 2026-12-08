@@ -21,9 +21,31 @@ const fonteTitulos = Fredoka({
   variable: "--font-titulos-google",
 });
 
+function obterMetadataBase(): URL | undefined {
+  const urlPublica = process.env.NEXT_PUBLIC_URL?.trim();
+  if (!urlPublica) return undefined;
+
+  try {
+    return new URL(urlPublica);
+  } catch {
+    return undefined;
+  }
+}
+
 export const metadata: Metadata = {
-  title: "PetShop Store",
+  metadataBase: obterMetadataBase(),
+  title: {
+    default: "PetShop Store",
+    template: "%s | PetShop Store",
+  },
   description: "Tudo para o seu pet, em um só lugar!",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "PetShop Store",
+    title: "PetShop Store",
+    description: "Tudo para o seu pet, em um só lugar!",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

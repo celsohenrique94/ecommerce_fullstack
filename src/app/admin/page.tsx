@@ -7,6 +7,8 @@ const opcoesPainelAdmin = [
     { texto: "Editar produto", rota: "/admin/editar-produto" },
     { texto: "Adicionar categoria", rota: "/admin/adicionar-categoria" },
     { texto: "Editar categoria", rota: "/admin/editar-categoria" },
+    { texto: "Adicionar cupom", rota: "/admin/adicionar-cupom" },
+    { texto: "Editar cupom", rota: "/admin/editar-cupom" },
 ];
 
 export default function UsuarioAdmin() {

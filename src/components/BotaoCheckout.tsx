@@ -12,6 +12,7 @@ export interface BotaoCheckoutProps {
     // Se não vier, finaliza o carrinho inteiro.
     itens?: { id: number; quantidade: number }[];
     cep?: string;
+    codigoCupom?: string;
     textoPadrao?: string;
 }
 
@@ -19,6 +20,7 @@ export function BotaoCheckout({
     className = "",
     itens,
     cep = "",
+    codigoCupom = "",
     textoPadrao = "Finalizar Pedido",
 }: BotaoCheckoutProps) {
     const itensDoCarrinho = usarCarrinho((estado) => estado.itens);
@@ -33,7 +35,7 @@ export function BotaoCheckout({
     const itensDaCompra = compraDireta ? itens : itensDoCarrinho;
     const semItens = itensDaCompra.length === 0;
     const cepNaoInformado = cep.trim() === "";
-    const contextoAtual = `${cep.trim()}|${semItens}`;
+    const contextoAtual = `${cep.trim()}|${codigoCupom.trim()}|${semItens}`;
     const mensagemDeErro =
         erroCheckout?.contexto === contextoAtual ? erroCheckout.mensagem : null;
 
@@ -54,7 +56,10 @@ export function BotaoCheckout({
                 ? itens
                 : usarCarrinho.getState().itens;
 
-            const resultado = await criarPedido(itensParaComprar, cep);
+            const cupomLimpo = codigoCupom.trim();
+            const resultado = cupomLimpo
+                ? await criarPedido(itensParaComprar, cep, cupomLimpo)
+                : await criarPedido(itensParaComprar, cep);
 
             if ("url" in resultado) {
                 // O pedido já foi criado e reservou os itens. Limpar aqui evita que
@@ -79,6 +84,10 @@ export function BotaoCheckout({
                 CEP_NAO_ENCONTRADO: "CEP não encontrado. Verifique os números digitados.",
                 FRETE_INDISPONIVEL:
                     "Não foi possível calcular o frete agora. Tente novamente em instantes.",
+                CUPOM_INVALIDO: "Cupom inválido ou inativo.",
+                CUPOM_EXPIRADO: "Este cupom já expirou.",
+                CUPOM_VALOR_MINIMO: "O valor do carrinho não atinge o mínimo deste cupom.",
+                CUPOM_JA_UTILIZADO: "Você já utilizou este cupom em outro pedido.",
                 GENERICO: "Não foi possível iniciar o pagamento. Tente novamente.",
             };
             setErroCheckout({

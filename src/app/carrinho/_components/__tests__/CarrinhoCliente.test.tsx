@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
     buscarProdutosPorId: vi.fn(),
     consultarFretePorCep: vi.fn(),
+    validarCupomParaCarrinho: vi.fn(),
     refresh: vi.fn(),
     removerItemCarrinho: vi.fn(),
     estadoCarrinho: {
@@ -21,6 +22,10 @@ vi.mock("@/lib/acoes/produtos", () => ({
 
 vi.mock("@/lib/acoes/frete", () => ({
     consultarFretePorCep: mocks.consultarFretePorCep,
+}));
+
+vi.mock("@/lib/acoes/cupom", () => ({
+    validarCupomParaCarrinho: mocks.validarCupomParaCarrinho,
 }));
 
 vi.mock("@/lib/acoes/pedidos", () => ({
@@ -52,6 +57,7 @@ describe("CarrinhoCliente", () => {
     beforeEach(() => {
         mocks.buscarProdutosPorId.mockReset();
         mocks.consultarFretePorCep.mockReset();
+        mocks.validarCupomParaCarrinho.mockReset();
         mocks.refresh.mockReset();
         mocks.removerItemCarrinho.mockReset();
         mocks.estadoCarrinho.itens = [{ id: 1, quantidade: 1 }];
@@ -214,5 +220,53 @@ describe("CarrinhoCliente", () => {
         expect(screen.queryByText(/R\$\s*10,00/)).not.toBeInTheDocument();
         expect(screen.queryByText(/R\$\s*60,00/)).not.toBeInTheDocument();
         expect(screen.getAllByText(/R\$\s*0,00/)).toHaveLength(2);
+    });
+
+    it("aplica cupom no carrinho e recalcula frete grátis sobre o subtotal após cupom", async () => {
+        const usuario = userEvent.setup();
+        // 4 x R$ 50,00 = R$ 200,00 (frete grátis). Com cupom 10% -> R$ 180,00 -> perde frete grátis (+ R$ 10,00 = R$ 190,00)
+        mocks.estadoCarrinho.itens = [{ id: 1, quantidade: 4 }];
+        mocks.buscarProdutosPorId.mockResolvedValue([produtoDoCarrinho]);
+        mocks.consultarFretePorCep.mockResolvedValue({
+            sucesso: true,
+            dados: {
+                cep: "83005000",
+                cidade: "São José dos Pinhais",
+                uf: "PR",
+                regiao: "Sul",
+                prazoTexto: "2 a 3 dias úteis",
+                freteBaseCentavos: 1000,
+            },
+        });
+        mocks.validarCupomParaCarrinho.mockResolvedValue({
+            sucesso: true,
+            dados: {
+                id: 5,
+                codigo: "PET10",
+                descontoPercentual: 10,
+                valorMinimoCentavos: 0,
+            },
+        });
+
+        render(<CarrinhoCliente />);
+
+        expect(await screen.findByText("Você ganhou frete grátis neste pedido!")).toBeInTheDocument();
+
+        await usuario.type(screen.getByLabelText("Calcular frete"), "83005000");
+        await usuario.click(screen.getByRole("button", { name: "Calcular" }));
+        expect(await screen.findByText("Grátis")).toBeInTheDocument();
+
+        await usuario.type(screen.getByLabelText("Cupom de desconto"), "pet10");
+        await usuario.click(screen.getByRole("button", { name: "Aplicar" }));
+
+        expect(await screen.findByText("Cupom (PET10)")).toBeInTheDocument();
+        expect(screen.getByText(/-R\$\s*20,00/)).toBeInTheDocument();
+        expect(screen.getByText(/Faltam R\$\s*20,00 para frete grátis/)).toBeInTheDocument();
+        expect(screen.getByText(/R\$\s*10,00/)).toBeInTheDocument();
+        expect(screen.getByText(/R\$\s*190,00/)).toBeInTheDocument();
+
+        await usuario.click(screen.getByRole("button", { name: "Remover" }));
+        expect(screen.queryByText("Cupom (PET10)")).not.toBeInTheDocument();
+        expect(screen.getByText("Grátis")).toBeInTheDocument();
     });
 });

@@ -26,6 +26,8 @@ function criarPedidoDoBanco(
     id: number,
     sobrescreve: {
         frete_centavos?: number;
+        desconto_cupom_centavos?: number;
+        codigo_cupom?: string | null;
         cidade_entrega?: string | null;
         uf_entrega?: string | null;
     } = {}
@@ -35,6 +37,8 @@ function criarPedidoDoBanco(
         status: "PAGO",
         total_centavos: 5000,
         frete_centavos: 0,
+        desconto_cupom_centavos: 0,
+        codigo_cupom: null,
         cidade_entrega: null,
         uf_entrega: null,
         criado_em: new Date("2026-01-01T12:00:00.000Z"),
@@ -343,6 +347,8 @@ describe("ferramentas do agente", () => {
             mocks.prisma.pedido.findMany.mockResolvedValue([
                 criarPedidoDoBanco(10, {
                     frete_centavos: 1500,
+                    desconto_cupom_centavos: 500,
+                    codigo_cupom: "PET10",
                     cidade_entrega: "Ilha Comprida",
                     uf_entrega: "SP",
                 }),
@@ -364,13 +370,20 @@ describe("ferramentas do agente", () => {
                     id: number;
                     entrega?: string;
                     frete_formatado?: string;
+                    cupom?: string;
+                    desconto_cupom_formatado?: string;
                 }>;
             };
 
             expect(resultado.pedidos[0].entrega).toBe("Ilha Comprida - SP");
             expect(normalizarEspacos(resultado.pedidos[0].frete_formatado ?? "")).toBe("R$ 15,00");
+            expect(resultado.pedidos[0].cupom).toBe("PET10");
+            expect(normalizarEspacos(resultado.pedidos[0].desconto_cupom_formatado ?? "")).toBe(
+                "-R$ 5,00"
+            );
             expect(resultado.pedidos[1].entrega).toBe("São José dos Pinhais - PR");
             expect(resultado.pedidos[1].frete_formatado).toBe("Grátis");
+            expect(resultado.pedidos[1]).not.toHaveProperty("cupom");
             expect(resultado.pedidos[2]).not.toHaveProperty("entrega");
             expect(resultado.pedidos[2]).not.toHaveProperty("frete_formatado");
         });

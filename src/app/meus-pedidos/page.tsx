@@ -149,6 +149,12 @@ async function ListaDePedidos() {
                                                 : formatarValor(pedido.frete_centavos / 100)}
                                         </div>
                                     )}
+                                    {pedido.codigo_cupom && pedido.desconto_cupom_centavos > 0 && (
+                                        <div className="mt-0.5 text-[0.8rem] font-semibold text-[#166534]">
+                                            Cupom {pedido.codigo_cupom}: -
+                                            {formatarValor(pedido.desconto_cupom_centavos / 100)}
+                                        </div>
+                                    )}
                                     <div className="font-bold text-texto-item">
                                         Total: {formatarValor(pedido.total_centavos / 100)}
                                     </div>

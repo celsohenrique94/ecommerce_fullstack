@@ -138,4 +138,22 @@ describe("BotaoCheckout", () => {
         rerender(<BotaoCheckout cep="01001000" />);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
+
+    it("envia o código do cupom para criarPedido quando informado", async () => {
+        const user = userEvent.setup();
+        estadoCarrinho.itens = [{ id: 5, quantidade: 1 }];
+        criarPedidoMock.mockResolvedValue({ url: "https://stripe.test/checkout" });
+
+        render(<BotaoCheckout cep="83005000" codigoCupom="PET10" />);
+
+        await user.click(screen.getByRole("button", { name: /Finalizar Pedido/i }));
+
+        await waitFor(() => {
+            expect(criarPedidoMock).toHaveBeenCalledWith(
+                estadoCarrinho.itens,
+                "83005000",
+                "PET10"
+            );
+        });
+    });
 });

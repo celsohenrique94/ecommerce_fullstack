@@ -90,6 +90,8 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
                     status: true,
                     total_centavos: true,
                     frete_centavos: true,
+                    desconto_cupom_centavos: true,
+                    codigo_cupom: true,
                     cidade_entrega: true,
                     uf_entrega: true,
                     criado_em: true,
@@ -121,6 +123,14 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
                           pedido.frete_centavos === 0
                               ? "Grátis"
                               : formatarValor(pedido.frete_centavos / 100),
+                  }
+                : {}),
+            ...(pedido.codigo_cupom && pedido.desconto_cupom_centavos > 0
+                ? {
+                      cupom: pedido.codigo_cupom,
+                      desconto_cupom_formatado: `-${formatarValor(
+                          pedido.desconto_cupom_centavos / 100
+                      )}`,
                   }
                 : {}),
             data_do_pedido: formatarData(pedido.criado_em),

@@ -6,15 +6,19 @@ const mocks = vi.hoisted(() => ({
     prisma: {
         usuario: { findUnique: vi.fn() },
         produto: { findMany: vi.fn() },
+        cupom: { findUnique: vi.fn() },
         pedido: {
             findMany: vi.fn(),
             findFirst: vi.fn(),
+            findUnique: vi.fn(),
             updateMany: vi.fn(),
         },
         $transaction: vi.fn(),
     },
     criarSessaoCheckout: vi.fn(),
     recuperarSessaoCheckout: vi.fn(),
+    expirarSessaoCheckout: vi.fn(),
+    criarCupomStripe: vi.fn(),
     consultarFretePorCep: vi.fn(),
 }));
 
@@ -32,10 +36,14 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@/lib/stripe", () => ({
     stripe: {
+        coupons: {
+            create: mocks.criarCupomStripe,
+        },
         checkout: {
             sessions: {
                 create: mocks.criarSessaoCheckout,
                 retrieve: mocks.recuperarSessaoCheckout,
+                expire: mocks.expirarSessaoCheckout,
             },
         },
     },
@@ -99,7 +107,10 @@ describe("criarPedido", () => {
         mocks.consultarFretePorCep.mockResolvedValue(freteSul);
         mocks.prisma.pedido.findMany.mockResolvedValue([]);
         mocks.prisma.pedido.findFirst.mockResolvedValue(null);
+        mocks.prisma.pedido.findUnique.mockResolvedValue(null);
         mocks.prisma.pedido.updateMany.mockResolvedValue({ count: 1 });
+        mocks.criarCupomStripe.mockResolvedValue({ id: "cpn_stripe_123" });
+        mocks.expirarSessaoCheckout.mockResolvedValue({});
         mocks.prisma.$transaction.mockImplementation(
             async (callback: (transacao: typeof transacaoFalsa) => Promise<unknown>) =>
                 callback(transacaoFalsa)
@@ -317,5 +328,89 @@ describe("criarPedido", () => {
         expect(resultado).toEqual({ erro: "GENERICO" });
         expect(mocks.prisma.produto.findMany).not.toHaveBeenCalled();
         expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("aplica cupom válido no Stripe e recalcula frete grátis após o desconto do cupom", async () => {
+        // Subtotal R$ 210,00 com cupom 10% = R$ 189,00 (< R$ 200,00) -> cobra frete Sul R$ 10,00 -> Total R$ 199,00
+        mocks.prisma.produto.findMany.mockResolvedValue([
+            { ...produtoDoBanco, preco_centavos: 21000 },
+        ]);
+        mocks.prisma.cupom.findUnique.mockResolvedValue({
+            id: 5,
+            codigo: "PET10",
+            desconto_percentual: 10,
+            valor_minimo_centavos: 10000,
+            valido_ate: null,
+            ativo: true,
+        });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, "pet10");
+
+        expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+        expect(mocks.criarCupomStripe).toHaveBeenCalledWith(
+            expect.objectContaining({
+                amount_off: 2100,
+                currency: "brl",
+                duration: "once",
+            }),
+            expect.objectContaining({ idempotencyKey: expect.stringMatching(/^cupom-/) })
+        );
+        expect(mocks.criarSessaoCheckout).toHaveBeenCalledWith(
+            expect.objectContaining({
+                discounts: [{ coupon: "cpn_stripe_123" }],
+                shipping_options: [
+                    expect.objectContaining({
+                        shipping_rate_data: expect.objectContaining({
+                            fixed_amount: { amount: 1000, currency: "brl" },
+                        }),
+                    }),
+                ],
+            }),
+            expect.any(Object)
+        );
+        expect(transacaoFalsa.pedido.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                total_centavos: 19900,
+                frete_centavos: 1000,
+                desconto_cupom_centavos: 2100,
+                cupom_id: 5,
+                codigo_cupom: "PET10",
+            }),
+        });
+    });
+
+    it("recusa cupom já utilizado anteriormente pelo mesmo cliente", async () => {
+        mocks.prisma.cupom.findUnique.mockResolvedValue({
+            id: 5,
+            codigo: "PET10",
+            desconto_percentual: 10,
+            valor_minimo_centavos: 0,
+            valido_ate: null,
+            ativo: true,
+        });
+        mocks.prisma.pedido.findFirst.mockResolvedValueOnce({ id: 99 });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, "PET10");
+
+        expect(resultado).toEqual({ erro: "CUPOM_JA_UTILIZADO" });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("expira a sessão e retorna CUPOM_JA_UTILIZADO em caso de colisão concorrente P2002", async () => {
+        mocks.prisma.cupom.findUnique.mockResolvedValue({
+            id: 5,
+            codigo: "PET10",
+            desconto_percentual: 10,
+            valor_minimo_centavos: 0,
+            valido_ate: null,
+            ativo: true,
+        });
+        transacaoFalsa.pedido.create.mockRejectedValue({ code: "P2002" });
+        mocks.prisma.pedido.findUnique.mockResolvedValue(null);
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, "PET10");
+
+        expect(resultado).toEqual({ erro: "CUPOM_JA_UTILIZADO" });
+        expect(mocks.expirarSessaoCheckout).toHaveBeenCalledWith("cs_test_123");
     });
 });

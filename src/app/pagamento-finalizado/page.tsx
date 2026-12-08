@@ -158,6 +158,14 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
                             </div>
                         </>
                     )}
+                    {pedido.codigo_cupom && pedido.desconto_cupom_centavos > 0 && (
+                        <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
+                            <span>Cupom ({pedido.codigo_cupom})</span>
+                            <strong className="text-[#166534]">
+                                -{formatarValor(pedido.desconto_cupom_centavos / 100)}
+                            </strong>
+                        </div>
+                    )}
                     <div className="flex justify-between gap-3 px-[18px] py-3.5 text-[0.85rem] text-texto-suave [border-bottom:var(--bordaPadrao)] last:border-b-0">
                         <span>Total</span>
                         <strong className="text-texto-item">{formatarValor(pedido.total_centavos / 100)}</strong>

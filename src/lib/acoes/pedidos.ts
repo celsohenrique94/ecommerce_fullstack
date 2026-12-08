@@ -8,6 +8,12 @@ import { updateTag } from "next/cache";
 import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
+import {
+    calcularDescontoCupomEmCentavos,
+    codigoCupomEhValido,
+    cupomEstaExpirado,
+    normalizarCodigoCupom,
+} from "@/lib/utils/cupom";
 import { calcularFreteEmCentavos } from "@/lib/utils/frete";
 import { calcularPrecoComDesconto } from "@/lib/utils/preco";
 
@@ -29,6 +35,10 @@ type ResultadoDoPedido =
               | "CEP_INVALIDO"
               | "CEP_NAO_ENCONTRADO"
               | "FRETE_INDISPONIVEL"
+              | "CUPOM_INVALIDO"
+              | "CUPOM_EXPIRADO"
+              | "CUPOM_VALOR_MINIMO"
+              | "CUPOM_JA_UTILIZADO"
               | "GENERICO";
           produto?: string;
       };
@@ -42,7 +52,8 @@ class SemEstoqueError extends Error {
 
 export async function criarPedido(
     itensDoCarrinho: ItemDoCarrinho[],
-    cepInformado: string
+    cepInformado: string,
+    codigoCupomInformado?: string
 ): Promise<ResultadoDoPedido> {
     
     const { userId: idDoUsuarioNoClerk } = await auth();
@@ -122,11 +133,63 @@ export async function criarPedido(
         return somaAcumulada + obterPrecoEfetivoEmCentavos(produto) * itemDoCarrinho.quantidade;
     }, 0);
 
+    let cupomAplicado: {
+        id: number;
+        codigo: string;
+        desconto_percentual: number;
+    } | null = null;
+    let descontoCupomEmCentavos = 0;
+
+    if (codigoCupomInformado !== undefined && codigoCupomInformado !== "") {
+        if (
+            typeof codigoCupomInformado !== "string" ||
+            !codigoCupomEhValido(codigoCupomInformado)
+        ) {
+            return { erro: "CUPOM_INVALIDO" };
+        }
+
+        const codigoCupomLimpo = normalizarCodigoCupom(codigoCupomInformado);
+        const cupomDoBanco = await prisma.cupom.findUnique({
+            where: { codigo: codigoCupomLimpo },
+            select: {
+                id: true,
+                codigo: true,
+                desconto_percentual: true,
+                valor_minimo_centavos: true,
+                valido_ate: true,
+                ativo: true,
+            },
+        });
+
+        if (!cupomDoBanco || !cupomDoBanco.ativo) {
+            return { erro: "CUPOM_INVALIDO" };
+        }
+
+        if (cupomEstaExpirado(cupomDoBanco.valido_ate)) {
+            return { erro: "CUPOM_EXPIRADO" };
+        }
+
+        if (subtotalEmCentavos < cupomDoBanco.valor_minimo_centavos) {
+            return { erro: "CUPOM_VALOR_MINIMO" };
+        }
+
+        cupomAplicado = {
+            id: cupomDoBanco.id,
+            codigo: cupomDoBanco.codigo,
+            desconto_percentual: cupomDoBanco.desconto_percentual,
+        };
+        descontoCupomEmCentavos = calcularDescontoCupomEmCentavos(
+            subtotalEmCentavos,
+            cupomDoBanco.desconto_percentual
+        );
+    }
+
+    const subtotalComCupomEmCentavos = subtotalEmCentavos - descontoCupomEmCentavos;
     const freteEmCentavos = calcularFreteEmCentavos(
-        subtotalEmCentavos,
+        subtotalComCupomEmCentavos,
         dadosFrete.freteBaseCentavos
     );
-    const totalEmCentavos = subtotalEmCentavos + freteEmCentavos;
+    const totalEmCentavos = subtotalComCupomEmCentavos + freteEmCentavos;
 
     // Reaproveita pedido pendente idêntico, se a sessão do Stripe ainda estiver aberta
     const assinaturaDoCarrinho = itensOrdenadosPorId
@@ -139,6 +202,8 @@ export async function criarPedido(
             status: "PENDENTE",
             total_centavos: totalEmCentavos,
             frete_centavos: freteEmCentavos,
+            desconto_cupom_centavos: descontoCupomEmCentavos,
+            cupom_id: cupomAplicado?.id ?? null,
             cep_entrega: dadosFrete.cep,
         },
         include: { itens_pedido: true },
@@ -184,6 +249,22 @@ export async function criarPedido(
         }
     }
 
+    // Garante 1 uso por cliente (após já ter expirado eventuais pendentes idênticos)
+    if (cupomAplicado) {
+        const pedidoComMesmoCupom = await prisma.pedido.findFirst({
+            where: {
+                usuario_id: usuarioDoBanco.id,
+                cupom_id: cupomAplicado.id,
+                status: { in: ["PAGO", "PENDENTE"] },
+            },
+            select: { id: true },
+        });
+
+        if (pedidoComMesmoCupom) {
+            return { erro: "CUPOM_JA_UTILIZADO" };
+        }
+    }
+
     // Chave de idempotência: evita criar duas sessões para o mesmo clique duplicado
     const ultimoPedidoDoUsuario = await prisma.pedido.findFirst({
         where: { usuario_id: usuarioDoBanco.id },
@@ -198,11 +279,27 @@ export async function criarPedido(
                 ultimoPedidoDoUsuario?.id ?? 0,
                 totalEmCentavos,
                 freteEmCentavos,
+                descontoCupomEmCentavos,
+                cupomAplicado?.codigo ?? "",
                 dadosFrete.cep,
                 assinaturaDoCarrinho,
             ].join("|")
         )
         .digest("hex");
+
+    let descontosStripe: { coupon: string }[] | undefined;
+    if (cupomAplicado && descontoCupomEmCentavos > 0) {
+        const cupomStripe = await stripe.coupons.create(
+            {
+                amount_off: descontoCupomEmCentavos,
+                currency: "brl",
+                duration: "once",
+                name: `Cupom ${cupomAplicado.codigo} (${cupomAplicado.desconto_percentual}%)`,
+            },
+            { idempotencyKey: `cupom-${chaveDeIdempotencia}` }
+        );
+        descontosStripe = [{ coupon: cupomStripe.id }];
+    }
 
     const descricaoFreteStripe =
         freteEmCentavos === 0
@@ -216,6 +313,7 @@ export async function criarPedido(
             // Somente cartão: não existe tratamento para pagamentos assíncronos (Pix, boleto).
             allowed_payment_method_types: ["card"],
             expires_at: Math.floor(Date.now() / 1000) + MINUTOS_PARA_EXPIRAR_SESSAO * 60,
+            ...(descontosStripe ? { discounts: descontosStripe } : {}),
             shipping_address_collection: {
                 allowed_countries: ["BR"],
             },
@@ -273,6 +371,9 @@ export async function criarPedido(
                     usuario_id: usuarioDoBanco.id,
                     total_centavos: totalEmCentavos,
                     frete_centavos: freteEmCentavos,
+                    desconto_cupom_centavos: descontoCupomEmCentavos,
+                    cupom_id: cupomAplicado?.id ?? null,
+                    codigo_cupom: cupomAplicado?.codigo ?? null,
                     cep_entrega: dadosFrete.cep,
                     cidade_entrega: dadosFrete.cidade,
                     uf_entrega: dadosFrete.uf,
@@ -292,13 +393,7 @@ export async function criarPedido(
     } catch (erroAoReservarEstoque) {
         const codigoDoErroPrisma = (erroAoReservarEstoque as { code?: string }).code;
 
-        // P2002: outro clique já gravou o pedido desta sessão (a transação foi desfeita,
-        // então o estoque não foi baixado duas vezes)
-        if (codigoDoErroPrisma === "P2002") {
-            return { url: urlDePagamento };
-        }
-
-        // Se existe pedido para esta sessão, ela é legítima e não pode ser expirada
+        // Se existe pedido para esta sessão, ela é legítima (ex.: clique duplo) e não pode ser expirada
         const pedidoDessaSessao = await prisma.pedido.findUnique({
             where: { stripe_sessao_id: sessaoDeCheckout.id },
             select: { id: true },
@@ -308,6 +403,10 @@ export async function criarPedido(
         }
 
         await stripe.checkout.sessions.expire(sessaoDeCheckout.id);
+
+        if (codigoDoErroPrisma === "P2002" && cupomAplicado) {
+            return { erro: "CUPOM_JA_UTILIZADO" };
+        }
 
         if (erroAoReservarEstoque instanceof SemEstoqueError) {
             return { erro: "ESTOQUE", produto: erroAoReservarEstoque.nomeDoProduto };

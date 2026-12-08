@@ -30,20 +30,38 @@ model itens_pedido {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cupom {
+  id                    Int       @id @default(autoincrement())
+  codigo                String    @unique(map: "uq_cupom_codigo") @db.VarChar(30)
+  desconto_percentual   Int       @db.SmallInt
+  valor_minimo_centavos Int       @default(0)
+  valido_ate            DateTime? @db.Timestamptz(6)
+  ativo                 Boolean   @default(true)
+  criado_em             DateTime  @default(now()) @db.Timestamptz(6)
+  pedido                pedido[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model pedido {
-  id               Int            @id @default(autoincrement())
-  status           status_pedido  @default(PENDENTE)
-  total_centavos   Int
-  frete_centavos   Int            @default(0)
-  cep_entrega      String?        @db.VarChar(8)
-  cidade_entrega   String?        @db.VarChar(100)
-  uf_entrega       String?        @db.Char(2)
-  stripe_sessao_id String         @unique(map: "uq_pedido_stripe_sessao_id")
-  usuario_id       Int
-  criado_em        DateTime       @default(now()) @db.Timestamptz(6)
-  itens_pedido     itens_pedido[]
-  avaliacoes       avaliacao[]
-  usuario          usuario        @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pedido_usuario")
+  id                      Int            @id @default(autoincrement())
+  status                  status_pedido  @default(PENDENTE)
+  total_centavos          Int
+  frete_centavos          Int            @default(0)
+  desconto_cupom_centavos Int            @default(0)
+  cupom_id                Int?
+  codigo_cupom            String?        @db.VarChar(30)
+  cep_entrega             String?        @db.VarChar(8)
+  cidade_entrega          String?        @db.VarChar(100)
+  uf_entrega              String?        @db.Char(2)
+  stripe_sessao_id        String         @unique(map: "uq_pedido_stripe_sessao_id")
+  usuario_id              Int
+  criado_em               DateTime       @default(now()) @db.Timestamptz(6)
+  itens_pedido            itens_pedido[]
+  avaliacoes              avaliacao[]
+  cupom                   cupom?         @relation(fields: [cupom_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_pedido_cupom")
+  usuario                 usuario        @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pedido_usuario")
+
+  @@index([cupom_id], map: "idx_pedido_cupom_id")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.

@@ -7,8 +7,8 @@ export function SkeletonProduto() {
     return (
         <PaginaConteudo aria-busy="true" aria-label="Carregando produto">
             <PainelCartao>
-                <div className="grid grid-cols-1 gap-[30px] mb-6 min-[900px]:grid-cols-2">
-                    <div className="relative mt-1.5 border border-[#eae1d6] rounded-[10px] bg-white overflow-hidden">
+                <div className="grid grid-cols-1 gap-[30px] mb-6 md:grid-cols-2">
+                    <div className="relative mt-1.5 w-full max-w-[520px] mx-auto md:max-w-none border border-borda rounded-[10px] bg-white overflow-hidden">
                         <div className="aspect-[3/2] w-full rounded-none bg-transparent" />
                     </div>
 

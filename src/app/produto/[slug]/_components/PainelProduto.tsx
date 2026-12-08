@@ -56,15 +56,15 @@ export const PainelProduto = ({
     return (
         <PaginaConteudo>
             <PainelCartao>
-                <div className="grid grid-cols-1 gap-[30px] mb-6 min-[900px]:grid-cols-2">
-                    <div className="relative mt-1.5 border border-borda rounded-[10px] bg-white overflow-hidden">
+                <div className="grid grid-cols-1 gap-[30px] mb-6 md:grid-cols-2">
+                    <div className="relative mt-1.5 w-full max-w-[520px] mx-auto md:max-w-none border border-borda rounded-[10px] bg-white overflow-hidden">
                         <Image
                             src={produto.url_imagem}
                             alt={produto.nome}
                             width={0}
                             height={0}
-                            sizes="100vw"
-                            className="block w-auto h-auto max-w-full"
+                            sizes="(min-width: 768px) 50vw, 100vw"
+                            className="block w-full h-auto aspect-[3/2] object-cover"
                             />
                     </div>
                     <section className="flex flex-col gap-5">

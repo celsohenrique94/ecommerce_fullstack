@@ -26,4 +26,44 @@ test.describe("Proteção de rotas e página 404", () => {
         await page.getByRole("link", { name: "Ir para a página inicial" }).click();
         await expect(page).toHaveURL(/\/$/);
     });
+
+    test("bloqueia APIs protegidas, webhooks sem assinatura válida e payload inválido no chat", async ({
+        request,
+    }) => {
+        // Upload administrativo exige sessão de administrador (middleware oculta com 404)
+        const respostaUpload = await request.post("/api/admin/upload-imagem");
+        expect(respostaUpload.status()).toBe(404);
+        await expect(respostaUpload.json()).resolves.toMatchObject({
+            erro: "Não encontrado",
+        });
+
+        // Webhook do Stripe rejeita requisições sem assinatura ou com assinatura forjada
+        const stripeSemAssinatura = await request.post("/api/webhook/stripe", {
+            data: "{}",
+        });
+        expect(stripeSemAssinatura.status()).toBe(400);
+
+        const stripeAssinaturaInvalida = await request.post("/api/webhook/stripe", {
+            headers: {
+                "stripe-signature": "t=1700000000,v1=assinatura_invalida_e2e",
+            },
+            data: "{}",
+        });
+        expect(stripeAssinaturaInvalida.status()).toBe(400);
+
+        // Webhook do Clerk rejeita payloads sem headers de assinatura Svix válidos
+        const clerkSemAssinatura = await request.post("/api/webhook/clerk", {
+            data: "{}",
+        });
+        expect(clerkSemAssinatura.status()).toBe(400);
+
+        // Chat valida entrada antes de acionar a IA externa
+        const chatInvalido = await request.post("/api/chat", {
+            data: { messages: [] },
+        });
+        expect(chatInvalido.status()).toBe(400);
+        await expect(chatInvalido.json()).resolves.toMatchObject({
+            erro: "Mensagens inválidas.",
+        });
+    });
 });

@@ -43,4 +43,21 @@ test.describe("Busca inteligente e filtros do catálogo", () => {
         await page.getByRole("button", { name: "Botão da categoria Ofertas" }).click();
         await expect(page).toHaveURL(/\/produto\?categoria=ofertas/);
     });
+
+    test("navega por categoria a partir da página inicial mantendo o filtro na URL", async ({
+        page,
+    }) => {
+        await page.goto("/");
+
+        const linkCategoria = page.locator('main a[href^="/produto?categoria="]').first();
+        await expect(linkCategoria).toBeVisible();
+
+        const hrefEsperado = await linkCategoria.getAttribute("href");
+        expect(hrefEsperado).toMatch(/^\/produto\?categoria=[^&]+$/);
+
+        await linkCategoria.click();
+        await expect(page).toHaveURL(new RegExp(`${hrefEsperado!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
+        await expect(page.getByRole("searchbox", { name: "Buscar produtos" })).toBeVisible();
+        await expect(page.getByRole("combobox", { name: "Ordenar produtos" })).toBeVisible();
+    });
 });

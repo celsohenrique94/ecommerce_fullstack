@@ -104,6 +104,18 @@ test.describe("Integridade da página de produto e responsividade", () => {
         await expect(
             page.getByRole("region", { name: "Banners promocionais" })
         ).toBeVisible();
+        // No celular, deve aparecer apenas a mini-logo acima dos botões (sem duplicação)
+        const logosVisiveisNoMobile = await page
+            .locator('header a[aria-label="PetShop Store - Página inicial"]')
+            .evaluateAll(
+                (links) =>
+                    links.filter((link) => {
+                        const estilo = window.getComputedStyle(link);
+                        const caixa = link.getBoundingClientRect();
+                        return estilo.display !== "none" && caixa.width > 0 && caixa.height > 0;
+                    }).length
+            );
+        expect(logosVisiveisNoMobile).toBe(1);
         await verificarSemOverflowHorizontal();
 
         await page.goto("/produto");

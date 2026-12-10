@@ -6,11 +6,16 @@ const estadoAuth = vi.hoisted(() => ({
         isLoaded: boolean;
         isSignedIn: boolean | undefined;
     },
+    pathname: "/",
 }));
 
 vi.mock("@clerk/nextjs", () => ({
     useAuth: () => estadoAuth.atual,
     UserButton: () => <button type="button">Conta do usuário</button>,
+}));
+
+vi.mock("next/navigation", () => ({
+    usePathname: () => estadoAuth.pathname,
 }));
 
 vi.mock("next/link", () => ({
@@ -36,6 +41,7 @@ import { Header } from "../Header";
 describe("Header", () => {
     beforeEach(() => {
         estadoAuth.atual = { isLoaded: true, isSignedIn: false };
+        estadoAuth.pathname = "/";
         usarCarrinho.setState({ itens: [] });
     });
 
@@ -103,7 +109,8 @@ describe("Header", () => {
         expect(screen.getByTestId("contador-carrinho")).toHaveTextContent("99+");
     });
 
-    it("mantém a barra fixa com a logo da loja e sem o banner antigo", () => {
+    it("mantém a barra fixa com a logo da loja e destaca a página ativa", () => {
+        estadoAuth.pathname = "/produto";
         render(<Header />);
 
         const cabecalho = screen.getByRole("banner");
@@ -111,6 +118,13 @@ describe("Header", () => {
         expect(
             screen.getAllByRole("link", { name: "PetShop Store - Página inicial" }).length
         ).toBeGreaterThanOrEqual(1);
+        expect(screen.getByRole("link", { name: "Produtos" })).toHaveAttribute(
+            "aria-current",
+            "page"
+        );
+        expect(screen.getByRole("link", { name: "Página Inicial" })).not.toHaveAttribute(
+            "aria-current"
+        );
         expect(screen.queryByAltText("Foto PetShop")).not.toBeInTheDocument();
     });
 });

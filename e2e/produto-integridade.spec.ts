@@ -116,6 +116,19 @@ test.describe("Integridade da página de produto e responsividade", () => {
                     }).length
             );
         expect(logosVisiveisNoMobile).toBe(1);
+
+        // No celular, o menu hambúrguer abre com os links principais e fecha ao navegar
+        const botaoMenuMobile = page.getByRole("button", { name: "Abrir menu" });
+        await expect(botaoMenuMobile).toBeVisible();
+        await botaoMenuMobile.click();
+
+        const menuMobile = page.getByRole("navigation", { name: "Menu mobile" });
+        await expect(menuMobile).toBeVisible();
+        await expect(menuMobile.getByRole("link", { name: "Página Inicial" })).toBeVisible();
+        await expect(menuMobile.getByRole("link", { name: "Produtos" })).toBeVisible();
+
+        await page.getByRole("button", { name: "Fechar menu" }).click();
+        await expect(menuMobile).toHaveCount(0);
         await verificarSemOverflowHorizontal();
 
         await page.goto("/produto");

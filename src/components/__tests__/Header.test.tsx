@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const estadoAuth = vi.hoisted(() => ({
@@ -126,5 +126,35 @@ describe("Header", () => {
             "aria-current"
         );
         expect(screen.queryByAltText("Foto PetShop")).not.toBeInTheDocument();
+    });
+
+    it("abre e fecha o menu hambúrguer mobile com os links de navegação", () => {
+        estadoAuth.atual = { isLoaded: true, isSignedIn: true };
+        render(<Header />);
+
+        expect(screen.queryByRole("navigation", { name: "Menu mobile" })).not.toBeInTheDocument();
+
+        const botaoAbrir = screen.getByRole("button", { name: "Abrir menu" });
+        expect(botaoAbrir).toHaveAttribute("aria-expanded", "false");
+
+        fireEvent.click(botaoAbrir);
+
+        const menuMobile = screen.getByRole("navigation", { name: "Menu mobile" });
+        expect(menuMobile).toBeInTheDocument();
+        expect(within(menuMobile).getByRole("link", { name: "Página Inicial" })).toHaveAttribute(
+            "href",
+            "/"
+        );
+        expect(within(menuMobile).getByRole("link", { name: "Produtos" })).toHaveAttribute(
+            "href",
+            "/produto"
+        );
+        expect(within(menuMobile).getByRole("link", { name: "Meus Pedidos" })).toHaveAttribute(
+            "href",
+            "/meus-pedidos"
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Fechar menu" }));
+        expect(screen.queryByRole("navigation", { name: "Menu mobile" })).not.toBeInTheDocument();
     });
 });

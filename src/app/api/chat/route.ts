@@ -124,7 +124,18 @@ export async function POST(requisicao: Request) {
     }
 
     try {
-        const corpoDaRequisicao = await requisicao.json();
+        let corpoBruto: unknown;
+        try {
+            corpoBruto = await requisicao.json();
+        } catch {
+            return NextResponse.json({ erro: "Corpo da requisição inválido." }, { status: 400 });
+        }
+
+        if (!corpoBruto || typeof corpoBruto !== "object" || Array.isArray(corpoBruto)) {
+            return NextResponse.json({ erro: "Corpo da requisição inválido." }, { status: 400 });
+        }
+
+        const corpoDaRequisicao = corpoBruto as { messages?: unknown; carrinho?: unknown };
         const mensagensRecebidas = corpoDaRequisicao.messages;
 
         const mensagensSaoValidas =
@@ -201,7 +212,13 @@ export async function POST(requisicao: Request) {
                 tools: definicoes,
             });
 
-            const mensagemDoAssistente = respostaDoGroq.choices[0].message;
+            const mensagemDoAssistente = respostaDoGroq.choices[0]?.message;
+            if (!mensagemDoAssistente) {
+                return NextResponse.json(
+                    { erro: "Não consegui gerar uma resposta agora." },
+                    { status: 502 }
+                );
+            }
             const pedidosDeFerramenta = mensagemDoAssistente.tool_calls ?? [];
 
             // Sem pedido de ferramenta = é a resposta final para o cliente

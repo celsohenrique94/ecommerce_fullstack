@@ -92,17 +92,21 @@ export async function buscarPedidoElegivelParaAvaliacao(
 export async function criarAvaliacao(
     dados: DadosCriarAvaliacao
 ): Promise<ResultadoCriarAvaliacao> {
-    const comentarioNormalizado = dados.comentario.trim();
-    const erroDeValidacao = validarDadosDaAvaliacao({
-        ...dados,
-        comentario: comentarioNormalizado,
-    });
-
-    if (erroDeValidacao) {
-        return { sucesso: false, erro: erroDeValidacao };
-    }
-
     try {
+        if (!dados || typeof dados.comentario !== "string") {
+            return { sucesso: false, erro: "Dados da avaliação inválidos." };
+        }
+
+        const comentarioNormalizado = dados.comentario.trim();
+        const erroDeValidacao = validarDadosDaAvaliacao({
+            ...dados,
+            comentario: comentarioNormalizado,
+        });
+
+        if (erroDeValidacao) {
+            return { sucesso: false, erro: erroDeValidacao };
+        }
+
         const { userId: idDoUsuarioNoClerk } = await auth();
         if (!idDoUsuarioNoClerk) {
             return {

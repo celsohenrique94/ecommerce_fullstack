@@ -423,4 +423,19 @@ describe("POST /api/chat", () => {
 
         expect(resposta.status).toBe(200);
     });
+
+    it("responde 400 para JSON malformado ou corpo não-objeto", async () => {
+        const requisicaoInvalida = new Request("http://localhost/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.9.1" },
+            body: "{json-quebrado",
+        });
+
+        const respostaJsonInvalido = await POST(requisicaoInvalida);
+        expect(respostaJsonInvalido.status).toBe(400);
+
+        const respostaNulo = await POST(criarRequisicao(null));
+        expect(respostaNulo.status).toBe(400);
+        expect(mocks.criarRespostaDoGroq).not.toHaveBeenCalled();
+    });
 });

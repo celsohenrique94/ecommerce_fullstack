@@ -59,4 +59,14 @@ describe("carrinho", () => {
 
         expect(usarCarrinho.getState().itens).toEqual([{ id: 10, quantidade: 2 }]);
     });
+
+    it("define diretamente a quantidade de um item existente garantindo mínimo de 1", () => {
+        usarCarrinho.getState().adicionarItem(10, 1);
+
+        usarCarrinho.getState().definirQuantidade(10, 4);
+        expect(usarCarrinho.getState().itens).toEqual([{ id: 10, quantidade: 4 }]);
+
+        usarCarrinho.getState().definirQuantidade(10, 0);
+        expect(usarCarrinho.getState().itens).toEqual([{ id: 10, quantidade: 1 }]);
+    });
 });

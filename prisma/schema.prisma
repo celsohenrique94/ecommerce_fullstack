@@ -63,6 +63,7 @@ model pedido {
   usuario                 usuario        @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pedido_usuario")
 
   @@index([cupom_id], map: "idx_pedido_cupom_id")
+  @@index([usuario_id], map: "idx_pedido_usuario_id")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -127,6 +128,7 @@ model avaliacao {
 
   @@unique([pedido_id, produto_id], map: "uq_avaliacao_pedido_produto")
   @@index([produto_id], map: "idx_avaliacao_produto_id")
+  @@index([usuario_id], map: "idx_avaliacao_usuario_id")
 }
 
 enum status_pedido {

@@ -21,7 +21,6 @@ async function buscarPedidoDoUsuarioLogado(idDoPedido: number) {
 
     const pedido = await prisma.pedido.findFirst({
         where: { id: idDoPedido, usuario: { clerk_id: idDoUsuarioNoClerk } },
-        include: { itens_pedido: true },
     });
 
     return { pedido };

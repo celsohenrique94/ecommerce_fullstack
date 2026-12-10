@@ -64,7 +64,7 @@ export const FormularioCadastro = () => {
         }
     }, [])
 
-    const handleRegister = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const aoCadastrar = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         
         evento.preventDefault()
         setErroConfirmarSenha('')
@@ -88,7 +88,7 @@ export const FormularioCadastro = () => {
         await signUp.verifications.sendEmailCode()
     }
 
-    const handleVerify = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const aoVerificarCodigo = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault()
 
         await signUp.verifications.verifyEmailCode({ code: codigo.trim() })
@@ -109,12 +109,12 @@ export const FormularioCadastro = () => {
 
     const erroGlobal = errors.global?.[0]
 
-    const waitingCode =
+    const aguardandoCodigo =
         signUp.status === 'missing_requirements' &&
         signUp.unverifiedFields.includes('email_address') &&
         signUp.missingFields.length === 0
 
-    if (waitingCode) {
+    if (aguardandoCodigo) {
         return (
             <div className="flex justify-center items-center my-5 px-5 min-h-[500px]">
                 <div className="p-5 w-full max-w-[450px] bg-white">
@@ -123,7 +123,7 @@ export const FormularioCadastro = () => {
                     </h1>
                     <p className={CLASSES_MENSAGEM_CODIGO}>Um código foi enviado para o seu email</p>
 
-                    <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleVerify}>
+                    <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={aoVerificarCodigo}>
                         <CampoInput
                             infoInput={{ label: 'Código', id: 'codigo', type: 'text', autoComplete: 'one-time-code', obrigatorio: false }}
                             classes={classesCadastro}
@@ -165,7 +165,7 @@ export const FormularioCadastro = () => {
     return (
     <>
         <h1 id="tituloCadastro" className={CLASSES_TITULO_FORMULARIO}>Cadastrar usuário</h1>
-        <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleRegister} noValidate>
+        <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={aoCadastrar} noValidate>
             <div className="grid grid-cols-2 gap-4 [@media(max-width:480px)]:grid-cols-1">
                 <CampoInput
                     infoInput={{ label: 'Nome', id: 'nome', type: 'text', autoComplete: 'given-name' }}

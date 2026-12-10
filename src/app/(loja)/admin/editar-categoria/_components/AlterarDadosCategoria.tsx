@@ -176,7 +176,8 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                     <BotaoSubmit
                         className={CLASSES_BOTAO_CADASTRO}
                         conteudo={estaEnviando ? "Salvando..." : "Editar categoria"}
-                        disabled={!houveAlteracao || estaEnviando} label={""}                    />
+                        disabled={!houveAlteracao || estaEnviando}
+                    />
                 )}
                 <Botao
                     className={CLASSES_BOTAO_CADASTRO}

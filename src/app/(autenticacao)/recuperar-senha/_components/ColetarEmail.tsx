@@ -28,7 +28,7 @@ export function ColetarEmail() {
 
     const classesRecuperarSenha = CLASSES_CAMPO_FORMULARIO
 
-    const sendCode = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const enviarCodigo = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault();
 
         const { error: createError } = await signIn.create({
@@ -43,7 +43,7 @@ export function ColetarEmail() {
         setCodigoEnviado(true)
     }
     
-    const verifyCode = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const verificarCodigo = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault()
 
         const { error } = await signIn.resetPasswordEmailCode.verifyCode({
@@ -53,7 +53,7 @@ export function ColetarEmail() {
         if (error) return
     }
 
-    const submitNewPassword = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const salvarNovaSenha = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault()
         setErroConfirmarSenha('')
 
@@ -91,7 +91,7 @@ export function ColetarEmail() {
     return (
         <>
             {!codigoEnviado && (
-                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={sendCode} noValidate>
+                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={enviarCodigo} noValidate>
                     <CampoInput
                         infoInput={{ label: 'Email', id: 'email', type: 'email', autoComplete: 'email' }}
                         classes={classesRecuperarSenha}
@@ -113,7 +113,7 @@ export function ColetarEmail() {
             )}
 
             {codigoEnviado && signIn.status !== 'needs_new_password' && (
-                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={verifyCode} noValidate>
+                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={verificarCodigo} noValidate>
                     <CampoInput
                         infoInput={{ label: 'Código', id: 'codigo', type: 'text', autoComplete: 'one-time-code' }}
                         classes={classesRecuperarSenha}
@@ -137,7 +137,7 @@ export function ColetarEmail() {
             )}
 
             {codigoEnviado && signIn.status === 'needs_new_password' && (
-                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={submitNewPassword} noValidate>
+                <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={salvarNovaSenha} noValidate>
                    <CampoInput
                         infoInput={{ label: 'Nova senha', id: 'senha', type: 'password', autoComplete: 'new-password' }}
                         classes={classesRecuperarSenha}

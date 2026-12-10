@@ -35,13 +35,13 @@ describe("EstruturaCampo", () => {
         expect(screen.getByRole("alert")).toHaveTextContent("Campo obrigatório");
     });
 
-    it("mantém o alerta vazio quando não há mensagem de erro", () => {
+    it("não renderiza alerta quando não há mensagem de erro", () => {
         render(
             <EstruturaCampo id="nome" label="Nome" classes={classes}>
                 <input id="nome" />
             </EstruturaCampo>,
         );
 
-        expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 });

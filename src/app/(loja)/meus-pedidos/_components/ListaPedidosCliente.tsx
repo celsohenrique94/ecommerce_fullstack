@@ -69,8 +69,14 @@ export function ListaPedidosCliente({ pedidos }: ListaPedidosClienteProps) {
             </TituloSecao>
 
             {pedidos.length === 0 && (
-                <p>
-                    Você ainda não fez nenhum pedido. <Link href="/">Ver produtos</Link>
+                <p className="text-[0.95rem] text-texto-suave">
+                    Você ainda não fez nenhum pedido.{" "}
+                    <Link
+                        href="/produto"
+                        className="font-semibold text-botao-destaque no-underline hover:underline"
+                    >
+                        Ver produtos
+                    </Link>
                 </p>
             )}
 

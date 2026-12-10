@@ -29,9 +29,9 @@ import { exibirMensagemErro } from "@/lib/utils/mensagem-erro";
 export function LoginUsuario() {
     const { signIn, errors, fetchStatus } = useSignIn()
 
-    const [emailAddress, setEmailAddress] = useState('');
-    const [password, setPassword] = useState('');
-    const [code, setCode] = useState('');
+    const [email, setEmail] = useState('');
+    const [senha, setSenha] = useState('');
+    const [codigo, setCodigo] = useState('');
 
     const classesLogin = {
         campo: CLASSES_CAMPO_FORMULARIO.campo,
@@ -47,21 +47,21 @@ export function LoginUsuario() {
 
     useLayoutEffect(() => {
         return () => {
-            setEmailAddress('')
-            setPassword('')
-            setCode('')
+            setEmail('')
+            setSenha('')
+            setCodigo('')
             signInAtual.current.reset()
         }
     }, [])
 
     const router = useRouter()
 
-    const handleSubmit = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const aoEnviarLogin = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault();
 
         const { error } = await signIn.password({
-            emailAddress: emailAddress.trim(),
-            password: password
+            emailAddress: email.trim(),
+            password: senha
         })
 
         if (error) return
@@ -87,11 +87,11 @@ export function LoginUsuario() {
         }
     }
 
-    const handleVerify = async (evento: React.SubmitEvent<HTMLFormElement>) => {
+    const aoVerificarCodigo = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault()
 
         const { error } = await signIn.mfa.verifyEmailCode({
-            code: code
+            code: codigo
         })
         if (error) return
 
@@ -116,15 +116,15 @@ export function LoginUsuario() {
             <div className="flex justify-center items-center my-10 w-full min-h-[500px] font-[inherit]">
                 <div className="w-full max-w-[450px] min-h-[400px] bg-white">
                     <div className="flex flex-col p-10">
-                        <h1 className={CLASSES_TITULO_FORMULARIO}>Verificar sua conta</h1>
+                        <h1 id="tituloLogin" className={CLASSES_TITULO_FORMULARIO}>Verificar sua conta</h1>
                         <p className={CLASSES_MENSAGEM_CODIGO}>Um código foi enviado para o seu email</p>
 
-                        <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleVerify}>
+                        <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={aoVerificarCodigo}>
                             <CampoInput
                                 infoInput={{ label: 'Código', id: 'code', type: 'text', autoComplete: 'one-time-code', obrigatorio: false }}
                                 classes={classesLogin}
-                                value={code}
-                                onChange={setCode}
+                                value={codigo}
+                                onChange={setCodigo}
                                 msgErro={errors.fields.code && errors.fields.code.message} />
                             {erroGlobal && (
                                 <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
@@ -147,9 +147,9 @@ export function LoginUsuario() {
                                 className={CLASSES_BOTAO_SECUNDARIO_ACAO}
                                 onClick={() => {
                                     signIn.reset()
-                                    setEmailAddress('')
-                                    setPassword('')
-                                    setCode('')
+                                    setEmail('')
+                                    setSenha('')
+                                    setCodigo('')
                                 }}
                                 conteudo={"Voltar"}/>
                         </div>
@@ -162,12 +162,12 @@ export function LoginUsuario() {
     return (
         <div className="flex flex-col p-10">
             <h1 id="tituloLogin" className={CLASSES_TITULO_FORMULARIO}>Faça seu Login</h1>
-            <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleSubmit} noValidate>
+            <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={aoEnviarLogin} noValidate>
                 <CampoInput
                     infoInput={{ label: 'Email', id: 'email', type: 'email', autoComplete: 'email', obrigatorio: false }}
                     classes={classesLogin}
-                    value={emailAddress}
-                    onChange={setEmailAddress}
+                    value={email}
+                    onChange={setEmail}
                     msgErro={errors.fields.identifier && exibirMensagemErro(errors.fields.identifier.code)}/>
 
                 <div className={CLASSES_CAMPO_FORMULARIO.campo}>
@@ -183,8 +183,8 @@ export function LoginUsuario() {
                         name="password"
                         type="password"
                         autoComplete="current-password"
-                        value={password}
-                        onChange={(estado) => setPassword(estado.target.value)}
+                        value={senha}
+                        onChange={(estado) => setSenha(estado.target.value)}
                     />
                     {errors.fields.password && (
                         <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">

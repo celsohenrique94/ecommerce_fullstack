@@ -50,13 +50,8 @@ export async function consultarFretePorCep(
         }
 
         const dadosRegiao = obterDadosFretePorUf(endereco.uf);
-
         if (!dadosRegiao) {
-            return {
-                sucesso: false,
-                codigo: "INDISPONIVEL",
-                erro: "Não foi possível calcular o frete para este CEP.",
-            };
+            throw new Error(`UF sem tabela de frete: ${endereco.uf}`);
         }
 
         return {

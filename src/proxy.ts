@@ -15,25 +15,25 @@ function caminhoCombinaComAlgumaRota(caminhoAcessado: string, rotas: string[]) {
 
 export default clerkMiddleware(async (auth, requisicao) => {
     const { userId } = await auth()
-    const isAuthenticated = Boolean(userId)
+    const usuarioAutenticado = Boolean(userId)
     const caminhoAcessado = requisicao.nextUrl.pathname
 
     // Logado não deve ver login/cadastro
-    if (isAuthenticated && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_NAO_AUTENTICADOS)) {
+    if (usuarioAutenticado && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_NAO_AUTENTICADOS)) {
         return NextResponse.redirect(new URL('/', requisicao.url))
     }
 
     // Visitante não acessa rotas privadas
-    if (!isAuthenticated && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_PRIVADAS)) {
+    if (!usuarioAutenticado && caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_PRIVADAS)) {
         return NextResponse.redirect(new URL('/login', requisicao.url))
     }
 
     // Rotas de admin
     if (caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_ADMIN)) {
-        const ehApi = caminhoAcessado.startsWith('/api/')
+        const rotaDeApi = caminhoAcessado.startsWith('/api/')
 
         const negarAcesso = () =>
-            ehApi
+            rotaDeApi
                 ? NextResponse.json({ erro: 'Não encontrado' }, { status: 404 })
                 : NextResponse.redirect(new URL('/', requisicao.url))
 

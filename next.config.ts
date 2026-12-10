@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: false,
-  allowedDevOrigins: ['192.168.100.5'],
   outputFileTracingIncludes: {
     "/api/chat": ["./src/lib/agente/AGENTE.md"],
   },

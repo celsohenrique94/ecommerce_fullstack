@@ -81,6 +81,17 @@ describe("avaliacao - regras de elegibilidade e criação", () => {
         expect(mocks.prisma.avaliacao.create).not.toHaveBeenCalled();
     });
 
+    it("retorna erro amigável sem lançar exceção quando comentario não é texto", async () => {
+        const resultado = await criarAvaliacao({
+            produtoId: 5,
+            nota: 5,
+            comentario: null as unknown as string,
+        });
+
+        expect(resultado).toEqual({ sucesso: false, erro: "Dados da avaliação inválidos." });
+        expect(mocks.prisma.avaliacao.create).not.toHaveBeenCalled();
+    });
+
     it("bloqueia quando não existe compra elegível (inclui fora de 7 dias/não paga/não avaliada)", async () => {
         mocks.prisma.pedido.findFirst.mockResolvedValue(null);
 

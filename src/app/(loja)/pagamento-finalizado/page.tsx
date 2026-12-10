@@ -96,17 +96,41 @@ async function ConteudoDoPagamentoFinalizado({ searchParams }: PropriedadesDaPag
     return (
         <PaginaConteudo elemento="div">
             <PainelCartao className="mx-auto max-w-[560px] text-center">
-                <div className="flex justify-center items-center mx-auto mt-2 mb-5 w-[76px] h-[76px] text-[1.8rem] text-[#16a34a] bg-white rounded-full">
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <path d="M4 12.5l5 5L20 6.5" />
-                    </svg>
+                <div
+                    className={`flex justify-center items-center mx-auto mt-2 mb-5 w-[76px] h-[76px] text-[1.8rem] rounded-full ${
+                        pagamentoAprovado
+                            ? 'text-[#16a34a] bg-[#dcfce7]'
+                            : 'text-[#b45309] bg-[#fef3c7]'
+                    }`}
+                >
+                    {pagamentoAprovado ? (
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-10 h-10"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 12.5l5 5L20 6.5" />
+                        </svg>
+                    ) : (
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-10 h-10"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 2" />
+                        </svg>
+                    )}
                 </div>
 
                 <h1 className="mb-2 text-[1.5rem] text-texto-item">

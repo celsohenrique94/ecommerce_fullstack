@@ -106,7 +106,10 @@ export function CarrinhoCliente() {
                 <PainelCartao>
                     <TituloSecao className="justify-between">
                         <span>{itensComDadosDoProduto.length === 0 ? 'Seu carrinho está vazio' : 'Meu carrinho'}</span>
-                        <span className="text-[0.8rem] font-normal text-texto-suave">{itensComDadosDoProduto.length} itens</span>
+                        <span className="text-[0.8rem] font-normal text-texto-suave">
+                            {itensComDadosDoProduto.length}{" "}
+                            {itensComDadosDoProduto.length === 1 ? "item" : "itens"}
+                        </span>
                     </TituloSecao>
                     <div className="flex flex-col">
                         {itensComDadosDoProduto.map((itemDetalhado) => (

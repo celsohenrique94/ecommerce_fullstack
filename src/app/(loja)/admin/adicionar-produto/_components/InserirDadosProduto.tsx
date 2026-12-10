@@ -49,7 +49,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
     const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState('');
 
     const [tentouEnviarFormulario, setTentouEnviarFormulario] = useState(false);
-    const [erroDoServidor, setErroDoServidor] = useState<{ campo?: string; mensagem: string } | null>(null);
+    const [erroDoServidor, setErroDoServidor] = useState<string | null>(null);
     const [estaEnviando, setEstaEnviando] = useState(false);
 
     const camposDoFormulario: CampoFormulario[] = [
@@ -167,18 +167,13 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
             const respostaServidor = await inserirProdutoNoBanco({ novoProduto });
 
             if (!respostaServidor.sucesso) {
-                setErroDoServidor({
-                    campo: respostaServidor.campo,
-                    mensagem: respostaServidor.erro || "Erro ao cadastrar produto."
-                });
+                setErroDoServidor(respostaServidor.erro || "Erro ao cadastrar produto.");
                 return;
             }
 
             router.push("/admin");
         } catch {
-            setErroDoServidor({
-                mensagem: "Não foi possível cadastrar o produto. Tente novamente.",
-            });
+            setErroDoServidor("Não foi possível cadastrar o produto. Tente novamente.");
         } finally {
             setEstaEnviando(false);
         }
@@ -246,7 +241,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
 
             {erroDoServidor && (
                 <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
-                    {erroDoServidor.mensagem}
+                    {erroDoServidor}
                 </p>
             )}
 

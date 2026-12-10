@@ -13,12 +13,18 @@ export async function POST(requisicao: Request) {
         return NextResponse.json({ erro: "Sem assinatura" }, { status: 400 });
     }
 
+    const segredoWebhook = process.env.STRIPE_WEBHOOK_SECRET;
+    if (!segredoWebhook) {
+        console.error("STRIPE_WEBHOOK_SECRET não está configurado no ambiente.");
+        return NextResponse.json({ erro: "Webhook não configurado" }, { status: 500 });
+    }
+
     let eventoDoStripe: Stripe.Event;
     try {
         eventoDoStripe = stripe.webhooks.constructEvent(
             corpoBrutoDaRequisicao,
             assinaturaDoStripe,
-            process.env.STRIPE_WEBHOOK_SECRET!
+            segredoWebhook
         );
     } catch {
         return NextResponse.json({ erro: "Assinatura inválida" }, { status: 400 });

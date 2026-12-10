@@ -20,7 +20,7 @@ export function InserirDadosCategoria() {
     const [urlBannerCategoria, setUrlBannerCategoria] = useState('');
 
     const [tentouEnviarFormulario, setTentouEnviarFormulario] = useState(false);
-    const [erroDoServidor, setErroDoServidor] = useState<{ campo?: string; mensagem: string } | null>(null);
+    const [erroDoServidor, setErroDoServidor] = useState<string | null>(null);
     const [estaEnviando, setEstaEnviando] = useState(false);
 
     const camposDoFormulario: CampoInputProps[] = [
@@ -66,18 +66,13 @@ export function InserirDadosCategoria() {
             const respostaServidor = await inserirCategoriaNoBanco({ novaCategoria });
 
             if (!respostaServidor.sucesso) {
-                setErroDoServidor({
-                    campo: respostaServidor.campo,
-                    mensagem: respostaServidor.erro || "Erro ao cadastrar categoria."
-                });
+                setErroDoServidor(respostaServidor.erro || "Erro ao cadastrar categoria.");
                 return;
             }
 
             router.push("/admin");
         } catch {
-            setErroDoServidor({
-                mensagem: "Não foi possível cadastrar a categoria. Tente novamente.",
-            });
+            setErroDoServidor("Não foi possível cadastrar a categoria. Tente novamente.");
         } finally {
             setEstaEnviando(false);
         }
@@ -108,7 +103,7 @@ export function InserirDadosCategoria() {
 
             {erroDoServidor && (
                 <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
-                    {erroDoServidor.mensagem}
+                    {erroDoServidor}
                 </p>
             )}
 

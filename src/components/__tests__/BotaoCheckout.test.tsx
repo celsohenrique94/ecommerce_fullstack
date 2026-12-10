@@ -41,16 +41,12 @@ describe("BotaoCheckout", () => {
         });
     });
 
-    it("fica desabilitado quando nao ha itens", () => {
+    it("fica desabilitado quando nao ha itens e usa type='button'", () => {
         render(<BotaoCheckout />);
 
-        expect(screen.getByRole("button", { name: /Carrinho vazio/i })).toBeDisabled();
-    });
-
-    it("mostra texto de compra direta indisponivel quando itens vazios", () => {
-        render(<BotaoCheckout itens={[]} textoPadrao="Comprar agora" />);
-
-        expect(screen.getByRole("button", { name: /Indisponível/i })).toBeDisabled();
+        const botao = screen.getByRole("button", { name: /Carrinho vazio/i });
+        expect(botao).toBeDisabled();
+        expect(botao).toHaveAttribute("type", "button");
     });
 
     it("fica desabilitado quando falta informar o CEP", () => {
@@ -60,31 +56,6 @@ describe("BotaoCheckout", () => {
         expect(
             screen.getByRole("button", { name: /Informe o CEP para finalizar/i })
         ).toBeDisabled();
-    });
-
-    it("envia itens da compra direta, redireciona e preserva o carrinho", async () => {
-        const user = userEvent.setup();
-        estadoCarrinho.itens = [{ id: 5, quantidade: 1 }];
-        criarPedidoMock.mockResolvedValue({ url: "https://stripe.test/checkout" });
-
-        render(
-            <BotaoCheckout
-                itens={[{ id: 1, quantidade: 2 }]}
-                cep="83005000"
-                textoPadrao="Comprar agora"
-            />
-        );
-
-        await user.click(screen.getByRole("button", { name: /Comprar agora/i }));
-
-        await waitFor(() => {
-            expect(criarPedidoMock).toHaveBeenCalledWith(
-                [{ id: 1, quantidade: 2 }],
-                "83005000"
-            );
-            expect(window.location.href).toBe("https://stripe.test/checkout");
-        });
-        expect(limparCarrinhoMock).not.toHaveBeenCalled();
     });
 
     it("limpa o carrinho quando o checkout do carrinho e iniciado", async () => {

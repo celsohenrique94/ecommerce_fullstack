@@ -22,9 +22,11 @@ export function EstruturaCampo({ id, label, classes, msgErro, children }: Estrut
                 {label}
             </label>
             {children}
-            <p className={classes.mensagemErro} role="alert">
-                {msgErro}
-            </p>
+            {msgErro && (
+                <p className={classes.mensagemErro} role="alert">
+                    {msgErro}
+                </p>
+            )}
         </div>
     );
 }

@@ -1,27 +1,23 @@
-'use client'
+"use client";
 
 import { useEffect, useState } from "react";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLock } from '@fortawesome/free-solid-svg-icons';
-import { usarCarrinho } from "@/lib/carrinho/carrinho";
-import { criarPedido } from "@/lib/acoes/pedidos";
 
-export interface BotaoCheckoutProps {
+import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import { criarPedido } from "@/lib/acoes/pedidos";
+import { usarCarrinho } from "@/lib/carrinho/carrinho";
+
+interface BotaoCheckoutProps {
     className?: string;
-    // Se vier, compra só estes itens (produto individual).
-    // Se não vier, finaliza o carrinho inteiro.
-    itens?: { id: number; quantidade: number }[];
     cep?: string;
     codigoCupom?: string;
-    textoPadrao?: string;
 }
 
 export function BotaoCheckout({
     className = "",
-    itens,
     cep = "",
     codigoCupom = "",
-    textoPadrao = "Finalizar Pedido",
 }: BotaoCheckoutProps) {
     const itensDoCarrinho = usarCarrinho((estado) => estado.itens);
     const [carregando, setCarregando] = useState(false);
@@ -30,10 +26,7 @@ export function BotaoCheckout({
         contexto: string;
     } | null>(null);
 
-    // Itens que serão comprados: os recebidos por props ou o carrinho
-    const compraDireta = itens !== undefined;
-    const itensDaCompra = compraDireta ? itens : itensDoCarrinho;
-    const semItens = itensDaCompra.length === 0;
+    const semItens = itensDoCarrinho.length === 0;
     const cepNaoInformado = cep.trim() === "";
     const contextoAtual = `${cep.trim()}|${codigoCupom.trim()}|${semItens}`;
     const mensagemDeErro =
@@ -52,9 +45,7 @@ export function BotaoCheckout({
         setErroCheckout(null);
         try {
             // Lê os itens no momento do clique (evita valor desatualizado)
-            const itensParaComprar = compraDireta
-                ? itens
-                : usarCarrinho.getState().itens;
+            const itensParaComprar = usarCarrinho.getState().itens;
 
             const cupomLimpo = codigoCupom.trim();
             const resultado = cupomLimpo
@@ -64,9 +55,7 @@ export function BotaoCheckout({
             if ("url" in resultado) {
                 // O pedido já foi criado e reservou os itens. Limpar aqui evita que
                 // reabrir a página de sucesso apague itens de outra compra.
-                if (!compraDireta) {
-                    usarCarrinho.setState({ itens: [] });
-                }
+                usarCarrinho.setState({ itens: [] });
 
                 window.location.href = resultado.url;
                 return;
@@ -107,6 +96,7 @@ export function BotaoCheckout({
     return (
         <>
             <button
+                type="button"
                 className={className}
                 onClick={aoClicarCheckout}
                 disabled={semItens || cepNaoInformado || carregando}
@@ -115,10 +105,10 @@ export function BotaoCheckout({
                 {carregando
                     ? "Aguarde..."
                     : semItens
-                    ? compraDireta ? "Produto indisponível" : "Carrinho vazio"
-                    : cepNaoInformado
-                    ? "Informe o CEP para finalizar"
-                    : textoPadrao}
+                      ? "Carrinho vazio"
+                      : cepNaoInformado
+                        ? "Informe o CEP para finalizar"
+                        : "Finalizar Pedido"}
             </button>
             {mensagemDeErro && (
                 <p role="alert" className="mt-2 text-[0.8rem] text-[#b91c1c] text-center">

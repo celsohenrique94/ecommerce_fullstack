@@ -47,7 +47,7 @@ describe("ListaPedidosCliente", () => {
         render(<ListaPedidosCliente pedidos={[]} />);
 
         expect(screen.getByText(/Você ainda não fez nenhum pedido/)).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Ver produtos" })).toHaveAttribute("href", "/");
+        expect(screen.getByRole("link", { name: "Ver produtos" })).toHaveAttribute("href", "/produto");
         expect(screen.queryByRole("button", { name: "Carregar mais" })).not.toBeInTheDocument();
     });
 

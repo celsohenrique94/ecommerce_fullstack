@@ -2,17 +2,12 @@ import { createHash } from "node:crypto";
 
 import { urlDeImagemPertenceAoCloudinary } from "./url-de-imagem-cloudinary";
 
-export {
-    ACCEPT_ARQUIVO_IMAGEM,
-    TAMANHO_MAXIMO_IMAGEM_BYTES,
-    TIPOS_IMAGEM_PERMITIDOS,
-    validarArquivoImagem,
-} from "./validacao-arquivo-imagem";
+export { validarArquivoImagem } from "./validacao-arquivo-imagem";
 
 const TIMEOUT_UPLOAD_CLOUDINARY_MS = 15_000;
 
-export const PASTAS_UPLOAD_PERMITIDAS = ["categorias"] as const;
-export type PastaUploadCloudinary = (typeof PASTAS_UPLOAD_PERMITIDAS)[number];
+const PASTAS_UPLOAD_PERMITIDAS = ["categorias"] as const;
+type PastaUploadCloudinary = (typeof PASTAS_UPLOAD_PERMITIDAS)[number];
 
 export function validarPastaUpload(valor: unknown): PastaUploadCloudinary | null | undefined {
     if (valor === null || valor === undefined || valor === "") {
@@ -44,7 +39,7 @@ export function gerarAssinaturaCloudinary(
         .digest("hex");
 }
 
-export type ResultadoUploadCloudinary =
+type ResultadoUploadCloudinary =
     | { sucesso: true; url: string }
     | { sucesso: false; status: number; erro: string };
 

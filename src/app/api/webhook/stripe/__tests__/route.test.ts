@@ -43,6 +43,7 @@ describe("webhook do Stripe", () => {
 
     beforeEach(() => {
         vi.resetAllMocks();
+        process.env.STRIPE_WEBHOOK_SECRET = "whsec_teste";
 
         mocks.prisma.pedido.updateMany.mockResolvedValue({ count: 1 });
         mocks.prisma.$transaction.mockImplementation(
@@ -170,6 +171,18 @@ describe("webhook do Stripe", () => {
         const resposta = await POST(requisicaoComAssinatura());
 
         expect(resposta.status).toBe(500);
+        expect(consoleError).toHaveBeenCalled();
+        consoleError.mockRestore();
+    });
+
+    it("retorna status 500 e registra erro quando STRIPE_WEBHOOK_SECRET não está configurado", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        delete process.env.STRIPE_WEBHOOK_SECRET;
+
+        const resposta = await POST(requisicaoComAssinatura());
+
+        expect(resposta.status).toBe(500);
+        expect(mocks.construirEvento).not.toHaveBeenCalled();
         expect(consoleError).toHaveBeenCalled();
         consoleError.mockRestore();
     });

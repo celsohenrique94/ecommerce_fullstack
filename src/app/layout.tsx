@@ -56,8 +56,11 @@ export const metadata: Metadata = {
     description: "Tudo para o seu pet, em um só lugar!",
     images: [
       {
-        url: "/banners/banner-novo.png",
+        url: "/banners/og-petshop.jpg",
         alt: "PetShop Store",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
       },
     ],
   },
@@ -65,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PetShop Store",
     description: "Tudo para o seu pet, em um só lugar!",
-    images: ["/banners/banner-novo.png"],
+    images: ["/banners/og-petshop.jpg"],
   },
 };
 

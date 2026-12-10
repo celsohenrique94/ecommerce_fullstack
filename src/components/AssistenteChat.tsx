@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { faCommentDots, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
     usarConversaDoAssistente,
     type MensagemDaConversa,
@@ -44,11 +47,19 @@ export function AssistenteChat() {
 
     const [textoDigitado, setTextoDigitado] = useState("");
     const [estaAguardandoResposta, setEstaAguardandoResposta] = useState(false);
+    const [balaoAjudaDispensado, setBalaoAjudaDispensado] = useState(false);
     const fimDasMensagensRef = useRef<HTMLDivElement>(null);
+
+    const exibirBalaoAjuda = !chatEstaAberto && !balaoAjudaDispensado;
 
     useEffect(() => {
         fimDasMensagensRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [mensagensDaConversa, estaAguardandoResposta]);
+
+    function aoAlternarChat() {
+        setBalaoAjudaDispensado(true);
+        alternarChat();
+    }
 
     async function enviarMensagem() {
         const textoLimpo = textoDigitado.trim();
@@ -59,16 +70,17 @@ export function AssistenteChat() {
             ...usarConversaDoAssistente.getState().mensagens,
             mensagemDoCliente,
         ];
-        const itensDoCarrinho = usarCarrinho.getState().itens.map((itemDoCarrinho) => ({
-            produtoId: itemDoCarrinho.id,
-            quantidade: itemDoCarrinho.quantidade,
-        }));
 
         adicionarMensagem(mensagemDoCliente);
         setTextoDigitado("");
         setEstaAguardandoResposta(true);
 
         try {
+            const itensDoCarrinho = usarCarrinho.getState().itens.map((item) => ({
+                produtoId: item.id,
+                quantidade: item.quantidade,
+            }));
+
             const respostaDoServidor = await fetch("/api/chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -152,9 +164,10 @@ export function AssistenteChat() {
                             className="flex-1 min-w-0 min-h-11 px-3 py-2 text-[14px] text-item-menu border border-borda rounded-lg outline-none focus:border-botao-destaque"
                         />
                         <button
+                            type="button"
                             onClick={enviarMensagem}
                             disabled={estaAguardandoResposta}
-                            className="px-3 py-2 min-h-11 text-[14px] text-white bg-botao-destaque border-none rounded-lg cursor-pointer [transition:background-color_0.2s] hover:bg-destaque-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-3 py-2 min-h-11 text-[14px] text-white bg-botao-destaque border-0 rounded-lg cursor-pointer [transition:background-color_0.2s] hover:bg-destaque-hover disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Enviar
                         </button>
@@ -162,13 +175,50 @@ export function AssistenteChat() {
                 </div>
             )}
 
-            <button
-                onClick={alternarChat}
-                className="flex items-center justify-center w-14 h-14 text-[24px] text-white bg-acento border-none rounded-[50%] shadow-[0_4px_12px_rgba(59,35,20,0.25)] cursor-pointer [transition:background-color_0.2s] hover:bg-botao-destaque"
-                aria-label="Abrir chat"
-            >
-                {chatEstaAberto ? "✕" : "💬"}
-            </button>
+            <div className="flex items-center gap-2.5">
+                {exibirBalaoAjuda && (
+                    <div
+                        role="status"
+                        className="flex items-center gap-1.5 pl-3.5 pr-2 py-2 bg-white rounded-full shadow-[0_6px_20px_rgba(59,35,20,0.16)] [animation:flutuar-suave_2.8s_ease-in-out_infinite]"
+                    >
+                        <button
+                            type="button"
+                            onClick={aoAlternarChat}
+                            className="border-0 bg-transparent p-0 text-[13px] font-semibold font-[inherit] text-item-menu cursor-pointer whitespace-nowrap hover:text-botao-destaque"
+                        >
+                            Precisa de ajuda?
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Dispensar aviso do assistente"
+                            onClick={() => setBalaoAjudaDispensado(true)}
+                            className="inline-flex items-center justify-center w-5 h-5 rounded-full border-0 bg-superficie-quente text-texto-suave text-[11px] cursor-pointer hover:bg-navegacao hover:text-item-menu"
+                        >
+                            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
+
+                <div className="relative flex items-center justify-center">
+                    {!chatEstaAberto && (
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-full bg-acento [animation:onda-assistente_2.2s_cubic-bezier(0,0,0.2,1)_infinite]"
+                        />
+                    )}
+                    <button
+                        type="button"
+                        onClick={aoAlternarChat}
+                        className="relative flex items-center justify-center w-14 h-14 text-[22px] text-white bg-botao-destaque border-0 rounded-full shadow-[0_6px_18px_rgba(194,65,12,0.38)] cursor-pointer [transition:background-color_0.2s,transform_0.2s] hover:bg-destaque-hover hover:scale-105"
+                        aria-label={chatEstaAberto ? "Fechar chat" : "Abrir chat"}
+                    >
+                        <FontAwesomeIcon
+                            icon={chatEstaAberto ? faXmark : faCommentDots}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
+            </div>
         </div>
     );
 }

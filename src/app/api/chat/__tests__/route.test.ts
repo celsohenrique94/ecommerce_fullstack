@@ -406,4 +406,21 @@ describe("POST /api/chat", () => {
         expect(resposta.status).toBe(500);
         espiaoDeErro.mockRestore();
     });
+
+    it("aceita no histórico uma resposta assinada do assistente maior que 4000 caracteres", async () => {
+        const respostaLonga = "a".repeat(4500);
+        const assinatura = assinarMensagemDoAssistente(respostaLonga);
+        mocks.criarRespostaDoGroq.mockResolvedValue(respostaFinal("Continuando!"));
+
+        const resposta = await POST(
+            criarRequisicao({
+                messages: [
+                    { role: "assistant", content: respostaLonga, assinatura },
+                    { role: "user", content: "pode resumir?" },
+                ],
+            })
+        );
+
+        expect(resposta.status).toBe(200);
+    });
 });

@@ -62,10 +62,22 @@ export async function inserirCategoriaNoBanco({ novaCategoria }: InserirCategori
 
     } catch (erro) {
         if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2002") {
+            const detalhesMeta = JSON.stringify(erro.meta ?? {}).toLowerCase();
+            const conflitoNoNome =
+                detalhesMeta.includes("nome") && !detalhesMeta.includes("slug");
+
+            if (conflitoNoNome) {
+                return {
+                    sucesso: false,
+                    campo: "nome",
+                    erro: "Já existe uma categoria cadastrada com esse nome. Escolha outro.",
+                };
+            }
+
             return {
                 sucesso: false,
                 campo: "slug",
-                erro: "Já existe uma categoria cadastrada com esse slug. Escolha outro."
+                erro: "Já existe uma categoria cadastrada com esse slug. Escolha outro.",
             };
         }
 

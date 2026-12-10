@@ -126,7 +126,6 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                 classes={CLASSES_CAMPO_PADRAO}
                 value={categoriaSelecionadaId}
                 onChange={aoSelecionarCategoria}
-                msgErro="Selecione uma categoria"
             />
 
             {categoriaSelecionada && (

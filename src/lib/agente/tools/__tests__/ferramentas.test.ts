@@ -63,7 +63,6 @@ describe("ferramentas do agente", () => {
 
     describe("buscar_produtos", () => {
         it("busca somente produtos ativos, com ordenação determinística", async () => {
-            mocks.prisma.produto.count.mockResolvedValue(0);
             mocks.prisma.produto.findMany.mockResolvedValue([]);
 
             const { executores } = criarFerramentas([]);
@@ -73,8 +72,6 @@ describe("ferramentas do agente", () => {
                 expect.objectContaining({
                     where: expect.objectContaining({ ativo: true }),
                     orderBy: [{ estoque: "desc" }, { nome: "asc" }],
-                    skip: 0,
-                    take: 6,
                 })
             );
         });
@@ -116,12 +113,18 @@ describe("ferramentas do agente", () => {
         });
 
         it("pagina os resultados e sinaliza quando há mais produtos", async () => {
-            mocks.prisma.produto.count.mockResolvedValue(7);
-            mocks.prisma.produto.findMany.mockResolvedValue([
-                { id: 1, nome: "Ração A", preco_centavos: 1000, desconto_percentual: 0, estoque: 5, descricao: "", detalhes: null, categoria: { nome: "Cães" } },
-                { id: 2, nome: "Ração B", preco_centavos: 1000, desconto_percentual: 0, estoque: 5, descricao: "", detalhes: null, categoria: { nome: "Cães" } },
-                { id: 3, nome: "Ração C", preco_centavos: 1000, desconto_percentual: 0, estoque: 5, descricao: "", detalhes: null, categoria: { nome: "Cães" } },
-            ]);
+            mocks.prisma.produto.findMany.mockResolvedValue(
+                Array.from({ length: 7 }, (_, indice) => ({
+                    id: indice + 1,
+                    nome: `Ração ${indice + 1}`,
+                    preco_centavos: 1000,
+                    desconto_percentual: 0,
+                    estoque: 5,
+                    descricao: "",
+                    detalhes: null,
+                    categoria: { nome: "Cães" },
+                }))
+            );
 
             const { executores } = criarFerramentas([]);
             const resultado = (await executores.buscar_produtos({
@@ -129,13 +132,16 @@ describe("ferramentas do agente", () => {
                 limite: 3,
                 pagina: 1,
             })) as {
+                produtos: Array<{ nome: string }>;
                 totalEncontrado: number;
                 temMais: boolean;
             };
 
-            expect(mocks.prisma.produto.findMany).toHaveBeenCalledWith(
-                expect.objectContaining({ skip: 3, take: 3 })
-            );
+            expect(resultado.produtos.map((produto) => produto.nome)).toEqual([
+                "Ração 4",
+                "Ração 5",
+                "Ração 6",
+            ]);
             expect(resultado.totalEncontrado).toBe(7);
             expect(resultado.temMais).toBe(true);
         });
@@ -212,36 +218,43 @@ describe("ferramentas do agente", () => {
             expect(resultado.produtos[0].desconto_percentual).toBe(19);
         });
 
-        it("encontra produto acentuado mesmo quando o cliente busca sem acento", async () => {
-            mocks.prisma.produto.count.mockResolvedValue(0);
-            mocks.prisma.produto.findMany
-                .mockResolvedValueOnce([])
-                .mockResolvedValueOnce([
-                    {
-                        id: 5,
-                        nome: "Aquário 40L",
-                        preco_centavos: 25000,
-                        desconto_percentual: 19,
-                        estoque: 4,
-                        descricao: "Aquário de vidro",
-                        detalhes: null,
-                        categoria: { nome: "Peixes" },
-                    },
-                    {
-                        id: 6,
-                        nome: "Ração Premium",
-                        preco_centavos: 5000,
-                        desconto_percentual: 10,
-                        estoque: 8,
-                        descricao: "Ração para cães",
-                        detalhes: null,
-                        categoria: { nome: "Cães" },
-                    },
-                ]);
+        it("encontra produtos acentuados e não acentuados na mesma busca sem acento", async () => {
+            mocks.prisma.produto.findMany.mockResolvedValue([
+                {
+                    id: 5,
+                    nome: "Aquário 40L",
+                    preco_centavos: 25000,
+                    desconto_percentual: 19,
+                    estoque: 4,
+                    descricao: "Aquário de vidro",
+                    detalhes: null,
+                    categoria: { nome: "Peixes" },
+                },
+                {
+                    id: 6,
+                    nome: "Ração Premium",
+                    preco_centavos: 5000,
+                    desconto_percentual: 10,
+                    estoque: 8,
+                    descricao: "Ração para cães",
+                    detalhes: null,
+                    categoria: { nome: "Cães" },
+                },
+                {
+                    id: 7,
+                    nome: "Racao Economica",
+                    preco_centavos: 3000,
+                    desconto_percentual: 10,
+                    estoque: 6,
+                    descricao: "Alimento seco",
+                    detalhes: null,
+                    categoria: { nome: "Cães" },
+                },
+            ]);
 
             const { executores } = criarFerramentas([]);
             const resultado = (await executores.buscar_produtos({
-                termoDeBusca: "aquario",
+                termoDeBusca: "racao",
                 apenasPromocoes: true,
             })) as {
                 produtos: Array<{ nome: string; desconto_percentual?: number }>;
@@ -249,11 +262,12 @@ describe("ferramentas do agente", () => {
                 temMais: boolean;
             };
 
-            expect(resultado.totalEncontrado).toBe(1);
+            expect(resultado.totalEncontrado).toBe(2);
             expect(resultado.temMais).toBe(false);
-            expect(resultado.produtos).toHaveLength(1);
-            expect(resultado.produtos[0].nome).toBe("Aquário 40L");
-            expect(resultado.produtos[0].desconto_percentual).toBe(19);
+            expect(resultado.produtos.map((produto) => produto.nome)).toEqual([
+                "Ração Premium",
+                "Racao Economica",
+            ]);
         });
 
         it("recusa busca sem termoDeBusca e sem apenasPromocoes", async () => {
@@ -673,6 +687,44 @@ describe("ferramentas do agente", () => {
                     where: { id: { in: [1, 2] }, ativo: true },
                 })
             );
+        });
+
+        it("mantém o snapshot do carrinho atualizado entre ferramentas no mesmo turno", async () => {
+            mocks.prisma.produto.findUnique.mockResolvedValue({
+                id: 10,
+                nome: "Bolinha",
+                estoque: 5,
+            });
+            mocks.prisma.produto.findMany.mockResolvedValue([
+                { id: 10, nome: "Bolinha", preco_centavos: 1500, desconto_percentual: 0 },
+            ]);
+
+            const { executores } = criarFerramentas([]);
+
+            const resultadoAdicao = (await executores.adicionar_ao_carrinho({
+                produtoId: 10,
+                quantidade: 2,
+            })) as { ok: boolean };
+            expect(resultadoAdicao.ok).toBe(true);
+
+            const resultadoCarrinho = (await executores.ver_carrinho({})) as {
+                itens: Array<{ produtoId: number; quantidade: number }>;
+                total_formatado: string;
+            };
+            expect(resultadoCarrinho.itens).toEqual([
+                expect.objectContaining({ produtoId: 10, quantidade: 2 }),
+            ]);
+            expect(normalizarEspacos(resultadoCarrinho.total_formatado)).toBe("R$ 30,00");
+
+            const resultadoRemocao = (await executores.remover_do_carrinho({
+                produtoId: 10,
+            })) as { ok: boolean };
+            expect(resultadoRemocao.ok).toBe(true);
+
+            const carrinhoAposRemocao = (await executores.ver_carrinho({})) as {
+                carrinho_vazio?: boolean;
+            };
+            expect(carrinhoAposRemocao.carrinho_vazio).toBe(true);
         });
     });
 });

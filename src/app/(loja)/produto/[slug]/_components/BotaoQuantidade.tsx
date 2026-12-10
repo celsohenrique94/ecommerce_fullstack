@@ -57,10 +57,13 @@ export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
     }
 
     const comprarAgora = () => {
-        const jaNoCarrinho = usarCarrinho.getState().itens.some((item) => item.id === id);
+        const estadoCarrinho = usarCarrinho.getState();
+        const jaNoCarrinho = estadoCarrinho.itens.some((item) => item.id === id);
 
-        if (!jaNoCarrinho) {
-            usarCarrinho.getState().adicionarItem(id, quantidade);
+        if (jaNoCarrinho) {
+            estadoCarrinho.definirQuantidade(id, quantidade);
+        } else {
+            estadoCarrinho.adicionarItem(id, quantidade);
         }
 
         router.push("/carrinho");
@@ -71,14 +74,14 @@ export function BotaoQuantidade({id, estoque} : BotaoQuantidadeProps) {
             <div className="flex items-center gap-4">
                 <div className="mt-[5px]">
                     <Botao
-                        className={"rounded-[4px] p-[5px]"}
-                        label={"Diminuir quantidade"}
+                        className="rounded-[4px] p-[5px] border-0 bg-navegacao text-item-menu cursor-pointer [transition:background-color_0.15s] hover:bg-mel"
+                        label="Diminuir quantidade"
                         onClick={diminuir}
                         conteudo={<FontAwesomeIcon icon={faMinus}/>}/>
                     <span className="p-2.5">{quantidade}</span>
                     <Botao
-                        className={"rounded-[4px] p-[5px]"}
-                        label={"Aumentar quantidade"}
+                        className="rounded-[4px] p-[5px] border-0 bg-navegacao text-item-menu cursor-pointer [transition:background-color_0.15s] hover:bg-mel"
+                        label="Aumentar quantidade"
                         onClick={aumentar}
                         conteudo={<FontAwesomeIcon icon={faPlus}/>}/>
                 </div>

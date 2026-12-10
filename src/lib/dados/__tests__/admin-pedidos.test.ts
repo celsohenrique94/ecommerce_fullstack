@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+    usuarioLogadoEhAdministrador: vi.fn(),
     prisma: {
         pedido: {
             aggregate: vi.fn(),
@@ -11,6 +12,10 @@ const mocks = vi.hoisted(() => ({
             findMany: vi.fn(),
         },
     },
+}));
+
+vi.mock("@/lib/acoes/verificar-admin", () => ({
+    usuarioLogadoEhAdministrador: mocks.usuarioLogadoEhAdministrador,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -25,6 +30,7 @@ import {
 describe("dados administrativos de pedidos", () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        mocks.usuarioLogadoEhAdministrador.mockResolvedValue(true);
     });
 
     it("consolida faturamento total, últimos 30 dias, entregas pendentes e estoque baixo", async () => {
@@ -117,5 +123,14 @@ describe("dados administrativos de pedidos", () => {
                 ],
             },
         ]);
+    });
+
+    it("bloqueia acesso aos dados administrativos quando o usuário não é administrador", async () => {
+        mocks.usuarioLogadoEhAdministrador.mockResolvedValue(false);
+
+        await expect(buscarResumoAdministracao()).rejects.toThrow("Acesso negado.");
+        await expect(buscarPedidosParaAdministracao()).rejects.toThrow("Acesso negado.");
+        expect(mocks.prisma.pedido.aggregate).not.toHaveBeenCalled();
+        expect(mocks.prisma.pedido.findMany).not.toHaveBeenCalled();
     });
 });

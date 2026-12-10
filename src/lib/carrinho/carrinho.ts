@@ -9,6 +9,7 @@ interface ItemDoCarrinho {
 interface EstadoDoCarrinho {
     itens: ItemDoCarrinho[];
     adicionarItem: (id: number, quantidade?: number) => void;
+    definirQuantidade: (id: number, quantidade: number) => void;
     aumentarQuantidade: (id: number) => void;
     diminuirQuantidade: (id: number) => void;
     removerItemCarrinho: (id: number) => void;
@@ -29,6 +30,18 @@ export const usarCarrinho = create<EstadoDoCarrinho>()(
 
                     return {
                         itens: [...estadoAtualDoCarrinho.itens, { id, quantidade }],
+                    };
+                }),
+
+            definirQuantidade: (id, quantidade) =>
+                set((estadoAtualDoCarrinho) => {
+                    const quantidadeValida = Math.max(1, Math.floor(quantidade));
+                    return {
+                        itens: estadoAtualDoCarrinho.itens.map((itemDoCarrinho) =>
+                            itemDoCarrinho.id === id
+                                ? { ...itemDoCarrinho, quantidade: quantidadeValida }
+                                : itemDoCarrinho
+                        ),
                     };
                 }),
 

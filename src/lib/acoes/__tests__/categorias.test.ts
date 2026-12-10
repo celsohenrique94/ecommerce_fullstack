@@ -30,10 +30,19 @@ vi.mock("next/cache", () => ({
 
 vi.mock("@/generated/prisma/client", () => ({
     Prisma: {
-        PrismaClientKnownRequestError: class extends Error {},
+        PrismaClientKnownRequestError: class extends Error {
+            code: string;
+            meta?: Record<string, unknown>;
+            constructor(message: string, opcoes?: { code?: string; meta?: Record<string, unknown> }) {
+                super(message);
+                this.code = opcoes?.code ?? "";
+                this.meta = opcoes?.meta;
+            }
+        },
     },
 }));
 
+import { Prisma } from "@/generated/prisma/client";
 import { inserirCategoriaNoBanco } from "../adicionar-categoria";
 import { EditarRegistroCategoria } from "../editar-categoria";
 
@@ -111,5 +120,30 @@ describe("validação de slug reservado nas actions de categoria", () => {
             data: { slug: "aquarios" },
         });
         expect(resultado.sucesso).toBe(true);
+    });
+
+    it("aponta o campo 'nome' quando o banco retorna P2002 por nome duplicado", async () => {
+        const erroDuplicadoNome = new (Prisma.PrismaClientKnownRequestError as unknown as new (
+            mensagem: string,
+            opcoes: { code: string; meta: Record<string, unknown> }
+        ) => Error)("duplicado", {
+            code: "P2002",
+            meta: { target: ["nome"] },
+        });
+        mocks.categoriaCreate.mockRejectedValue(erroDuplicadoNome);
+
+        const resultado = await inserirCategoriaNoBanco({
+            novaCategoria: {
+                nome: "Rações",
+                slug: "racoes-novo",
+                url_banner: URL_DO_CLOUDINARY,
+            },
+        });
+
+        expect(resultado).toEqual({
+            sucesso: false,
+            campo: "nome",
+            erro: "Já existe uma categoria cadastrada com esse nome. Escolha outro.",
+        });
     });
 });

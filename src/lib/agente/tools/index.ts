@@ -6,12 +6,14 @@ import type { FerramentaDoAgente, ItemDoCarrinhoDoCliente } from "./tipos";
 import { criarFerramentaVerCarrinho } from "./ver-carrinho";
 
 export function criarFerramentas(itensDoCarrinho: ItemDoCarrinhoDoCliente[]) {
+    const carrinhoDaRequisicao = itensDoCarrinho.map((item) => ({ ...item }));
+
     const todasAsFerramentas: FerramentaDoAgente[] = [
         ferramentaBuscarProdutos,
         ferramentaConsultarPedidos,
-        criarFerramentaAdicionarAoCarrinho(itensDoCarrinho),
-        criarFerramentaRemoverDoCarrinho(itensDoCarrinho),
-        criarFerramentaVerCarrinho(itensDoCarrinho),
+        criarFerramentaAdicionarAoCarrinho(carrinhoDaRequisicao),
+        criarFerramentaRemoverDoCarrinho(carrinhoDaRequisicao),
+        criarFerramentaVerCarrinho(carrinhoDaRequisicao),
     ];
 
     return {

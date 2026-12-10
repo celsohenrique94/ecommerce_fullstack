@@ -1,5 +1,25 @@
 import { prisma } from "@/lib/prisma";
 
+export interface EnderecoEntregaConfirmado {
+    cep?: string | null;
+    cidade?: string | null;
+    uf?: string | null;
+}
+
+function montarAtualizacaoEnderecoEntrega(endereco?: EnderecoEntregaConfirmado) {
+    if (!endereco) return {};
+
+    const cepLimpo = endereco.cep?.replace(/\D/g, "") ?? "";
+    const cidadeLimpa = endereco.cidade?.trim().slice(0, 100) ?? "";
+    const ufLimpa = endereco.uf?.trim().toUpperCase().slice(0, 2) ?? "";
+
+    return {
+        ...(cepLimpo.length === 8 ? { cep_entrega: cepLimpo } : {}),
+        ...(cidadeLimpa.length > 0 ? { cidade_entrega: cidadeLimpa } : {}),
+        ...(ufLimpa.length === 2 ? { uf_entrega: ufLimpa } : {}),
+    };
+}
+
 /**
  * Confirma o pagamento de um pedido pendente a partir do id da sessão do Stripe.
  *
@@ -8,10 +28,16 @@ import { prisma } from "@/lib/prisma";
  *
  * @returns `true` apenas quando esta chamada mudou o pedido para `PAGO`.
  */
-export async function confirmarPagamentoDoPedido(stripeSessaoId: string): Promise<boolean> {
+export async function confirmarPagamentoDoPedido(
+    stripeSessaoId: string,
+    enderecoEntrega?: EnderecoEntregaConfirmado
+): Promise<boolean> {
     const resultadoDaConfirmacao = await prisma.pedido.updateMany({
         where: { stripe_sessao_id: stripeSessaoId, status: "PENDENTE" },
-        data: { status: "PAGO" },
+        data: {
+            status: "PAGO",
+            ...montarAtualizacaoEnderecoEntrega(enderecoEntrega),
+        },
     });
 
     return resultadoDaConfirmacao.count > 0;

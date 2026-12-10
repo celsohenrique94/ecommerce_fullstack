@@ -26,12 +26,12 @@ export function SincronizadorFavoritos() {
             return;
         }
 
-        ultimoUsuarioSincronizado.current = userId;
         let ativo = true;
 
         buscarIdsFavoritosDoUsuario()
             .then((resultado) => {
                 if (ativo && resultado.sucesso) {
+                    ultimoUsuarioSincronizado.current = userId;
                     usarFavoritos.getState().definirIds(resultado.ids);
                 }
             })

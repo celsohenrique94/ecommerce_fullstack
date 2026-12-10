@@ -109,6 +109,8 @@ export function LoginUsuario() {
         }
     }   
 
+    const erroGlobal = errors.global?.[0];
+
     if (signIn.status === 'needs_client_trust') {
         return (
             <div className="flex justify-center items-center my-10 w-full min-h-[500px] font-[inherit]">
@@ -124,6 +126,11 @@ export function LoginUsuario() {
                                 value={code}
                                 onChange={setCode}
                                 msgErro={errors.fields.code && errors.fields.code.message} />
+                            {erroGlobal && (
+                                <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                                    {exibirMensagemErro(erroGlobal.code)}
+                                </p>
+                            )}
                             <BotaoSubmit
                                 className={CLASSES_BOTAO_PRINCIPAL}
                                 label={"Botão de confirmação do código recebido pelo email"}
@@ -186,7 +193,17 @@ export function LoginUsuario() {
                     )}
                 </div>
 
-                <button className={CLASSES_BOTAO_PRINCIPAL} type="submit">
+                {erroGlobal && (
+                    <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                        {exibirMensagemErro(erroGlobal.code)}
+                    </p>
+                )}
+
+                <button
+                    className={CLASSES_BOTAO_PRINCIPAL}
+                    type="submit"
+                    disabled={fetchStatus === 'fetching'}
+                >
                     Acessar
                 </button>
             </form>

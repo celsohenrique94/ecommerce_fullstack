@@ -100,11 +100,23 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
 
     } catch (erro) {
         if (erro instanceof Prisma.PrismaClientKnownRequestError) {
-            // P2002 = slug duplicado; P2025 = registro removido.
-            const slugJaExiste = erro.code === "P2002";
+            // P2002 = nome ou slug duplicado; P2025 = registro removido.
+            const registroDuplicado = erro.code === "P2002";
             const categoriaNaoExiste = erro.code === "P2025";
 
-            if (slugJaExiste) {
+            if (registroDuplicado) {
+                const detalhesMeta = JSON.stringify(erro.meta ?? {}).toLowerCase();
+                const conflitoNoNome =
+                    detalhesMeta.includes("nome") && !detalhesMeta.includes("slug");
+
+                if (conflitoNoNome) {
+                    return {
+                        sucesso: false,
+                        campo: "nome",
+                        erro: "Já existe uma categoria cadastrada com esse nome. Escolha outro.",
+                    };
+                }
+
                 return {
                     sucesso: false,
                     campo: "slug",

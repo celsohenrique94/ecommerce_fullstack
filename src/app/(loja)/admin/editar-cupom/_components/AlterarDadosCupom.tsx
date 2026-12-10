@@ -174,7 +174,6 @@ export function AlterarDadosCupom({ cupons }: AlterarDadosCupomProps) {
                 classes={CLASSES_CAMPO_PADRAO}
                 value={cupomSelecionadoId}
                 onChange={aoSelecionarCupom}
-                msgErro="Selecione um cupom"
             />
 
             {cupomSelecionado && (

@@ -436,4 +436,47 @@ describe("criarPedido", () => {
         expect(resultado).toEqual({ erro: "GENERICO" });
         consoleError.mockRestore();
     });
+
+    it("reaproveita pedido pendente aberto mesmo quando o estoque atual no banco está zerado", async () => {
+        mocks.prisma.produto.findMany.mockResolvedValue([{ ...produtoDoBanco, estoque: 0 }]);
+        mocks.prisma.pedido.findMany.mockResolvedValue([pedidoPendenteComMesmoCarrinho]);
+        mocks.recuperarSessaoCheckout.mockResolvedValue({
+            status: "open",
+            url: "https://checkout.stripe.com/c/pay/cs_antiga",
+        });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ url: "https://checkout.stripe.com/c/pay/cs_antiga" });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("libera cupom preso em pedido pendente expirado de outro carrinho antes de criar o novo pedido", async () => {
+        mocks.prisma.cupom.findUnique.mockResolvedValue({
+            id: 5,
+            codigo: "PET10",
+            desconto_percentual: 10,
+            valor_minimo_centavos: 0,
+            valido_ate: null,
+            ativo: true,
+        });
+        mocks.prisma.pedido.findFirst
+            .mockResolvedValueOnce({
+                id: 88,
+                status: "PENDENTE",
+                stripe_sessao_id: "cs_cupom_expirado",
+            })
+            .mockResolvedValueOnce({ id: 88 });
+        mocks.recuperarSessaoCheckout.mockResolvedValue({ status: "expired" });
+        transacaoFalsa.pedido.findUnique.mockResolvedValue({
+            id: 88,
+            itens_pedido: [{ produto_id: 1, quantidade: 1 }],
+        });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, "PET10");
+
+        expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+        expect(mocks.recuperarSessaoCheckout).toHaveBeenCalledWith("cs_cupom_expirado");
+        expect(mocks.criarSessaoCheckout).toHaveBeenCalledTimes(1);
+    });
 });

@@ -238,7 +238,6 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                 classes={CLASSES_CAMPO_PADRAO}
                 value={produtoSelecionadoId}
                 onChange={aoSelecionarProduto}
-                msgErro="Selecione um produto"
             />
 
             {produtoSelecionado && (

@@ -30,7 +30,20 @@ export async function POST(requisicao: Request) {
 
             // Somente cartão: quando a sessão conclui, o pagamento já está confirmado.
             if (sessaoDeCheckoutConcluida.payment_status === "paid") {
-                await confirmarPagamentoDoPedido(sessaoDeCheckoutConcluida.id);
+                const enderecoStripe =
+                    sessaoDeCheckoutConcluida.collected_information?.shipping_details?.address ??
+                    sessaoDeCheckoutConcluida.customer_details?.address;
+
+                await confirmarPagamentoDoPedido(
+                    sessaoDeCheckoutConcluida.id,
+                    enderecoStripe
+                        ? {
+                              cep: enderecoStripe.postal_code,
+                              cidade: enderecoStripe.city,
+                              uf: enderecoStripe.state,
+                          }
+                        : undefined
+                );
             }
         }
 

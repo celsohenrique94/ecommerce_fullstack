@@ -73,6 +73,40 @@ describe("webhook do Stripe", () => {
         });
     });
 
+    it("atualiza o endereço de entrega do pedido com os dados preenchidos no Stripe", async () => {
+        mocks.construirEvento.mockReturnValue({
+            type: "checkout.session.completed",
+            data: {
+                object: {
+                    id: "cs_test_456",
+                    payment_status: "paid",
+                    collected_information: {
+                        shipping_details: {
+                            address: {
+                                postal_code: "01001-000",
+                                city: "São Paulo",
+                                state: "sp",
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        const resposta = await POST(requisicaoComAssinatura());
+
+        expect(resposta.status).toBe(200);
+        expect(mocks.prisma.pedido.updateMany).toHaveBeenCalledWith({
+            where: { stripe_sessao_id: "cs_test_456", status: "PENDENTE" },
+            data: {
+                status: "PAGO",
+                cep_entrega: "01001000",
+                cidade_entrega: "São Paulo",
+                uf_entrega: "SP",
+            },
+        });
+    });
+
     it("não confirma um pedido quando a sessão concluiu sem pagamento", async () => {
         mocks.construirEvento.mockReturnValue({
             type: "checkout.session.completed",

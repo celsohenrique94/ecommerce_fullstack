@@ -124,7 +124,7 @@ export function AssistenteChat() {
     return (
         <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
             {chatEstaAberto && (
-                <div className="flex flex-col mb-3 w-[calc(100vw_-_2rem)] max-w-[320px] h-[480px] max-h-[calc(100dvh_-_2rem)] bg-white border border-borda rounded-xl shadow-[0_10px_25px_rgba(59,35,20,0.2)]">
+                <div className="flex flex-col mb-3 w-[calc(100vw_-_2rem)] max-w-[320px] h-[480px] max-h-[calc(100dvh_-_6.5rem)] bg-white border border-borda rounded-xl shadow-[0_10px_25px_rgba(59,35,20,0.2)]">
                     <div className="px-4 py-3 font-semibold text-white bg-botao-destaque rounded-t-xl">
                         Assistente da loja
                     </div>

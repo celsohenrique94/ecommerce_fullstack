@@ -20,6 +20,7 @@ import {
     CLASSES_FORMULARIO_PADRAO,
     CLASSES_LINK_DESTAQUE,
     CLASSES_MENSAGEM_CODIGO,
+    CLASSES_MENSAGEM_ERRO_FORMULARIO,
     CLASSES_RODAPE_FORMULARIO,
     CLASSES_TITULO_FORMULARIO,
 } from '@/components/classes-formulario';
@@ -106,6 +107,8 @@ export const FormularioCadastro = () => {
         }
     }
 
+    const erroGlobal = errors.global?.[0]
+
     const waitingCode =
         signUp.status === 'missing_requirements' &&
         signUp.unverifiedFields.includes('email_address') &&
@@ -127,6 +130,12 @@ export const FormularioCadastro = () => {
                             value={codigo}
                             onChange={setCodigo}
                             msgErro={errors.fields.code && errors.fields.code.message} />
+
+                        {erroGlobal && (
+                            <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                                {exibirMensagemErro(erroGlobal.code)}
+                            </p>
+                        )}
 
                         <BotaoSubmit
                             className={CLASSES_BOTAO_PRINCIPAL}
@@ -155,7 +164,7 @@ export const FormularioCadastro = () => {
     }
     return (
     <>
-        <h1 className={CLASSES_TITULO_FORMULARIO}>Cadastrar usuário</h1>
+        <h1 id="tituloCadastro" className={CLASSES_TITULO_FORMULARIO}>Cadastrar usuário</h1>
         <form className={CLASSES_FORMULARIO_PADRAO} onSubmit={handleRegister} noValidate>
             <div className="grid grid-cols-2 gap-4 [@media(max-width:480px)]:grid-cols-1">
                 <CampoInput
@@ -193,6 +202,12 @@ export const FormularioCadastro = () => {
                 value={confirmarSenha}
                 onChange={(valor) => { setConfirmarSenha(valor); setErroConfirmarSenha('') }}
                 msgErro={erroConfirmarSenha} />
+
+            {erroGlobal && (
+                <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                    {exibirMensagemErro(erroGlobal.code)}
+                </p>
+            )}
 
             <BotaoSubmit
                 className={CLASSES_BOTAO_PRINCIPAL}

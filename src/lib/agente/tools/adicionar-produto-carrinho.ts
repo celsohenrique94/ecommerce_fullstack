@@ -73,6 +73,9 @@ export function criarFerramentaAdicionarAoCarrinho(
                 };
             }
 
+            // Mantém o snapshot local em sincronia para eventuais próximas voltas de ferramentas neste turno.
+            itensDoCarrinho.push({ produtoId: produto.id, quantidade });
+
             return {
                 ok: true,
                 produto: produto.nome,

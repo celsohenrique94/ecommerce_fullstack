@@ -181,4 +181,36 @@ describe("webhook do Clerk", () => {
 
         expect(resposta.status).toBe(500);
     });
+
+    it("normaliza o e-mail para minúsculas e ignora e-mail acima de 100 caracteres com status 200", async () => {
+        mocks.verifyWebhook.mockResolvedValueOnce({
+            type: "user.created",
+            data: criarUsuarioDoClerk({
+                email_addresses: [{ id: "email_1", email_address: "  Ana.Silva@Exemplo.COM  " }],
+            }),
+        });
+
+        const respostaNormalizada = await POST(criarRequisicaoDeWebhook());
+        expect(respostaNormalizada.status).toBe(200);
+        expect(mocks.prisma.usuario.upsert).toHaveBeenCalledWith(
+            expect.objectContaining({
+                create: expect.objectContaining({ email: "ana.silva@exemplo.com" }),
+            })
+        );
+
+        mocks.prisma.usuario.upsert.mockClear();
+        const espiaoErro = vi.spyOn(console, "error").mockImplementation(() => {});
+        const emailLongo = `${"a".repeat(95)}@exemplo.com`;
+        mocks.verifyWebhook.mockResolvedValueOnce({
+            type: "user.created",
+            data: criarUsuarioDoClerk({
+                email_addresses: [{ id: "email_1", email_address: emailLongo }],
+            }),
+        });
+
+        const respostaIgnorada = await POST(criarRequisicaoDeWebhook());
+        expect(respostaIgnorada.status).toBe(200);
+        expect(mocks.prisma.usuario.upsert).not.toHaveBeenCalled();
+        espiaoErro.mockRestore();
+    });
 });

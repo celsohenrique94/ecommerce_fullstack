@@ -103,7 +103,7 @@ export async function criarPedido(
         (itemA, itemB) => itemA.id - itemB.id
     );
 
-    const produtosDoBanco = await prisma.produto.findMany({
+    let produtosDoBanco = await prisma.produto.findMany({
         where: {
             id: { in: itensOrdenadosPorId.map((itemDoCarrinho) => itemDoCarrinho.id) },
             ativo: true,
@@ -117,13 +117,6 @@ export async function criarPedido(
 
     const buscarProdutoDoItem = (itemDoCarrinho: ItemDoCarrinho) =>
         produtosDoBanco.find((produto) => produto.id === itemDoCarrinho.id)!;
-
-    for (const itemDoCarrinho of itensOrdenadosPorId) {
-        const produto = buscarProdutoDoItem(itemDoCarrinho);
-        if (produto.estoque < itemDoCarrinho.quantidade) {
-            return { erro: "ESTOQUE", produto: produto.nome };
-        }
-    }
 
     const obterPrecoEfetivoEmCentavos = (produto: (typeof produtosDoBanco)[number]) =>
         calcularPrecoComDesconto(produto.preco_centavos, produto.desconto_percentual);
@@ -211,6 +204,8 @@ export async function criarPedido(
         take: 5,
     });
 
+    let algumaReservaExpiradaFoiLiberada = false;
+
     for (const pedidoPendente of pedidosPendentesDoUsuario) {
         const assinaturaDoPedidoPendente = [...pedidoPendente.itens_pedido]
             .sort((itemA, itemB) => itemA.produto_id - itemB.produto_id)
@@ -243,13 +238,14 @@ export async function criarPedido(
             );
 
             if (estoqueFoiDevolvido) {
+                algumaReservaExpiradaFoiLiberada = true;
                 updateTag("produtos");
                 updateTag("produto");
             }
         }
     }
 
-    // Garante 1 uso por cliente (após já ter expirado eventuais pendentes idênticos)
+    // Garante 1 uso por cliente; se o cupom estiver preso em pendente expirado de outro carrinho, libera antes.
     if (cupomAplicado) {
         const pedidoComMesmoCupom = await prisma.pedido.findFirst({
             where: {
@@ -257,26 +253,91 @@ export async function criarPedido(
                 cupom_id: cupomAplicado.id,
                 status: { in: ["PAGO", "PENDENTE"] },
             },
-            select: { id: true },
+            select: { id: true, status: true, stripe_sessao_id: true },
         });
 
         if (pedidoComMesmoCupom) {
-            return { erro: "CUPOM_JA_UTILIZADO" };
+            let cupomFoiLiberado = false;
+
+            if (
+                pedidoComMesmoCupom.status === "PENDENTE" &&
+                pedidoComMesmoCupom.stripe_sessao_id
+            ) {
+                const sessaoDoCupom = await stripe.checkout.sessions.retrieve(
+                    pedidoComMesmoCupom.stripe_sessao_id
+                );
+
+                if (sessaoDoCupom.status === "expired") {
+                    const estoqueFoiDevolvido = await cancelarReservaDoPedido(
+                        pedidoComMesmoCupom.stripe_sessao_id
+                    );
+
+                    if (estoqueFoiDevolvido) {
+                        algumaReservaExpiradaFoiLiberada = true;
+                        updateTag("produtos");
+                        updateTag("produto");
+                    }
+                    cupomFoiLiberado = true;
+                } else if (
+                    sessaoDoCupom.status === "complete" &&
+                    sessaoDoCupom.payment_status === "paid"
+                ) {
+                    await confirmarPagamentoDoPedido(pedidoComMesmoCupom.stripe_sessao_id);
+                }
+            }
+
+            if (!cupomFoiLiberado) {
+                return { erro: "CUPOM_JA_UTILIZADO" };
+            }
         }
     }
 
-    // Chave de idempotência: evita criar duas sessões para o mesmo clique duplicado
+    // Se alguma reserva expirada acabou de devolver estoque, recarrega antes de validar disponibilidade
+    if (algumaReservaExpiradaFoiLiberada) {
+        produtosDoBanco = await prisma.produto.findMany({
+            where: {
+                id: { in: itensOrdenadosPorId.map((itemDoCarrinho) => itemDoCarrinho.id) },
+                ativo: true,
+            },
+            select: { id: true, nome: true, preco_centavos: true, desconto_percentual: true, estoque: true },
+        });
+
+        if (produtosDoBanco.length !== itensOrdenadosPorId.length) {
+            return { erro: "PRODUTO_INDISPONIVEL" };
+        }
+    }
+
+    for (const itemDoCarrinho of itensOrdenadosPorId) {
+        const produto = buscarProdutoDoItem(itemDoCarrinho);
+        if (produto.estoque < itemDoCarrinho.quantidade) {
+            return { erro: "ESTOQUE", produto: produto.nome };
+        }
+    }
+
+    // Chave de idempotência + expires_at alinhados numa janela curta (10s):
+    // cliques duplos na mesma janela reutilizam a sessão sem conflito de parâmetros,
+    // e novas tentativas após rollback não ficam travadas por 24h no Stripe.
     const ultimoPedidoDoUsuario = await prisma.pedido.findFirst({
         where: { usuario_id: usuarioDoBanco.id },
         orderBy: { id: "desc" },
         select: { id: true },
     });
 
+    const JANELA_IDEMPOTENCIA_EM_SEGUNDOS = 10;
+    const MINUTOS_PARA_EXPIRAR_SESSAO = 32; // O Stripe exige no mínimo 30
+    const janelaDeIdempotencia = Math.floor(
+        Date.now() / (JANELA_IDEMPOTENCIA_EM_SEGUNDOS * 1000)
+    );
+    const expiraEm =
+        janelaDeIdempotencia * JANELA_IDEMPOTENCIA_EM_SEGUNDOS +
+        MINUTOS_PARA_EXPIRAR_SESSAO * 60;
+
     const chaveDeIdempotencia = createHash("sha256")
         .update(
             [
                 usuarioDoBanco.id,
                 ultimoPedidoDoUsuario?.id ?? 0,
+                janelaDeIdempotencia,
                 totalEmCentavos,
                 freteEmCentavos,
                 descontoCupomEmCentavos,
@@ -306,13 +367,12 @@ export async function criarPedido(
             ? `Frete grátis (${dadosFrete.cidade} - ${dadosFrete.uf})`
             : `Frete ${dadosFrete.regiao} (${dadosFrete.cidade} - ${dadosFrete.uf}) — ${dadosFrete.prazoTexto}`;
 
-    const MINUTOS_PARA_EXPIRAR_SESSAO = 31; // O Stripe exige no mínimo 30
     const sessaoDeCheckout = await stripe.checkout.sessions.create(
         {
             mode: "payment",
             // Somente cartão: não existe tratamento para pagamentos assíncronos (Pix, boleto).
             allowed_payment_method_types: ["card"],
-            expires_at: Math.floor(Date.now() / 1000) + MINUTOS_PARA_EXPIRAR_SESSAO * 60,
+            expires_at: expiraEm,
             ...(descontosStripe ? { discounts: descontosStripe } : {}),
             shipping_address_collection: {
                 allowed_countries: ["BR"],

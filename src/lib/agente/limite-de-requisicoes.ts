@@ -1,5 +1,6 @@
 const JANELA_EM_MILISSEGUNDOS = 60_000;
 const MAXIMO_DE_REQUISICOES_POR_JANELA = 20;
+const MAXIMO_DE_REGISTROS_EM_MEMORIA = 1000;
 
 interface RegistroDeRequisicoes {
     quantidade: number;
@@ -13,8 +14,19 @@ export function requisicaoEstaPermitida(ip: string): boolean {
     const registroAtual = registrosPorIp.get(ip);
 
     if (!registroAtual || agora - registroAtual.inicioDaJanela >= JANELA_EM_MILISSEGUNDOS) {
+        if (!registroAtual && registrosPorIp.size >= MAXIMO_DE_REGISTROS_EM_MEMORIA) {
+            removerRegistrosExpirados(agora);
+
+            if (registrosPorIp.size >= MAXIMO_DE_REGISTROS_EM_MEMORIA) {
+                const ipMaisAntigo = registrosPorIp.keys().next().value;
+                if (ipMaisAntigo !== undefined) {
+                    registrosPorIp.delete(ipMaisAntigo);
+                }
+            }
+        }
+
+        registrosPorIp.delete(ip);
         registrosPorIp.set(ip, { quantidade: 1, inicioDaJanela: agora });
-        removerRegistrosExpirados(agora);
 
         return true;
     }

@@ -47,6 +47,14 @@ export function criarFerramentaRemoverDoCarrinho(
                 select: { nome: true },
             });
 
+            // Mantém o snapshot local em sincronia para eventuais próximas voltas de ferramentas neste turno.
+            const indiceNoCarrinho = itensDoCarrinho.findIndex(
+                (itemDoCarrinho) => itemDoCarrinho.produtoId === produtoId
+            );
+            if (indiceNoCarrinho !== -1) {
+                itensDoCarrinho.splice(indiceNoCarrinho, 1);
+            }
+
             return {
                 ok: true,
                 produto: produto?.nome ?? null,

@@ -9,7 +9,11 @@ import { exibirMensagemErro } from "@/lib/utils/mensagem-erro";
 import { BotaoSubmit } from "@/components/BotaoSubmit";
 import { CampoInput } from "@/components/CampoInput";
 import { CLASSES_BOTAO_PRINCIPAL } from "@/components/classes-botoes";
-import { CLASSES_CAMPO_FORMULARIO, CLASSES_FORMULARIO_PADRAO } from "@/components/classes-formulario";
+import {
+    CLASSES_CAMPO_FORMULARIO,
+    CLASSES_FORMULARIO_PADRAO,
+    CLASSES_MENSAGEM_ERRO_FORMULARIO,
+} from "@/components/classes-formulario";
 
 export function ColetarEmail() {
     const { signIn, errors, fetchStatus} = useSignIn();
@@ -51,6 +55,7 @@ export function ColetarEmail() {
 
     const submitNewPassword = async (evento: React.SubmitEvent<HTMLFormElement>) => {
         evento.preventDefault()
+        setErroConfirmarSenha('')
 
         if (senha !== confirmarSenha) {
             setErroConfirmarSenha(exibirMensagemErro('senhas_diferentes'))
@@ -81,6 +86,8 @@ export function ColetarEmail() {
         }
     }
 
+    const erroGlobal = errors.global?.[0];
+
     return (
         <>
             {!codigoEnviado && (
@@ -91,6 +98,11 @@ export function ColetarEmail() {
                         value={email}
                         onChange={setEmail}
                         msgErro={errors.fields.identifier && exibirMensagemErro(errors.fields.identifier.code)} />
+                    {erroGlobal && (
+                        <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                            {exibirMensagemErro(erroGlobal.code)}
+                        </p>
+                    )}
                     <BotaoSubmit
                         className={CLASSES_BOTAO_PRINCIPAL}
                         disabled={fetchStatus === 'fetching'}
@@ -109,6 +121,12 @@ export function ColetarEmail() {
                         onChange={setCodigo}
                         msgErro={errors.fields.code && exibirMensagemErro(errors.fields.code.code)} />
 
+                    {erroGlobal && (
+                        <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                            {exibirMensagemErro(erroGlobal.code)}
+                        </p>
+                    )}
+
                     <BotaoSubmit
                         className={CLASSES_BOTAO_PRINCIPAL}
                         disabled={fetchStatus === 'fetching'}
@@ -124,7 +142,7 @@ export function ColetarEmail() {
                         infoInput={{ label: 'Nova senha', id: 'senha', type: 'password', autoComplete: 'new-password' }}
                         classes={classesRecuperarSenha}
                         value={senha}
-                        onChange={setSenha}
+                        onChange={(valor) => {setSenha(valor); setErroConfirmarSenha('')}}
                         msgErro={errors.fields.password && exibirMensagemErro(errors.fields.password.code)} />
 
                     <CampoInput
@@ -133,6 +151,12 @@ export function ColetarEmail() {
                         value={confirmarSenha}
                         onChange={(valor) => {setConfirmarSenha(valor); setErroConfirmarSenha('')}}
                         msgErro={erroConfirmarSenha} />
+
+                    {erroGlobal && (
+                        <p className={CLASSES_MENSAGEM_ERRO_FORMULARIO} role="alert">
+                            {exibirMensagemErro(erroGlobal.code)}
+                        </p>
+                    )}
 
                     <BotaoSubmit
                         className={CLASSES_BOTAO_PRINCIPAL}

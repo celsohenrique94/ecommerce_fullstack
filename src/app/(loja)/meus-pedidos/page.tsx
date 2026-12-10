@@ -39,7 +39,7 @@ async function ListaDePedidos() {
     await connection();
 
     const { userId: idUsuarioClerk } = await auth();
-    if (!idUsuarioClerk) redirect("/sign-in");
+    if (!idUsuarioClerk) redirect("/login");
 
     const dataLimitePedidosPendentes = obterDataLimitePedidosPendentes();
 

@@ -16,6 +16,7 @@ const MENSAGENS: Record<string, string> = {
     // Código de verificação
     form_code_incorrect: 'Código incorreto.',
     verification_expired: 'O código expirou. Solicite um novo.',
+    too_many_requests: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.',
     muitas_tentativas: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.'
 }
 

@@ -16,7 +16,7 @@ const argumentosDaBusca = z
         termoDeBusca: z.string().trim().min(1).max(100).optional(),
         apenasPromocoes: z.boolean().optional(),
         limite: z.number().int().min(1).max(LIMITE_MAXIMO_DE_PRODUTOS_POR_PAGINA).optional(),
-        pagina: z.number().int().min(0).optional(),
+        pagina: z.number().int().min(0).max(100).optional(),
     })
     .refine((dados) => Boolean(dados.termoDeBusca) || dados.apenasPromocoes === true, {
         message: "Informe termoDeBusca ou apenasPromocoes: true.",
@@ -52,36 +52,19 @@ async function buscarProdutosNoBanco(
             ...(apenasPromocoes ? { desconto_percentual: { gt: 0 } } : {}),
         };
 
-        const filtro: Prisma.produtoWhereInput = termoDeBusca
-            ? {
-                  ...filtroBase,
-                  OR: [
-                      { nome: { contains: termoDeBusca, mode: "insensitive" } },
-                      { descricao: { contains: termoDeBusca, mode: "insensitive" } },
-                      { categoria: { nome: { contains: termoDeBusca, mode: "insensitive" } } },
-                  ],
-              }
-            : filtroBase;
-
         // Em promoções prioriza maior desconto; na busca normal prioriza disponibilidade.
         const ordenacao: Prisma.produtoOrderByWithRelationInput[] = apenasPromocoes
             ? [{ desconto_percentual: "desc" }, { estoque: "desc" }, { nome: "asc" }]
             : [{ estoque: "desc" }, { nome: "asc" }];
 
-        let [totalEncontrado, produtosEncontrados] = await Promise.all([
-            prisma.produto.count({ where: filtro }),
-            prisma.produto.findMany({
-                where: filtro,
-                orderBy: ordenacao,
-                skip: pagina * limite,
-                take: limite,
-                select: CAMPOS_PRODUTO_BUSCA,
-            }),
-        ]);
+        let totalEncontrado: number;
+        let produtosEncontrados: Array<
+            Prisma.produtoGetPayload<{ select: typeof CAMPOS_PRODUTO_BUSCA }>
+        >;
 
-        // O contains do Postgres diferencia acentos (ex.: "aquario" vs "Aquário").
-        // Se a busca direta não achar nada, faz um fallback insensível a acentos.
-        if (termoDeBusca && totalEncontrado === 0) {
+        if (termoDeBusca) {
+            // O contains do Postgres diferencia acentos (ex.: "racao" vs "Ração").
+            // Com termo de busca, filtramos sem acentos para não esconder resultados acentuados.
             const termoNormalizado = normalizarTextoParaBusca(termoDeBusca);
             const candidatos = await prisma.produto.findMany({
                 where: filtroBase,
@@ -101,6 +84,17 @@ async function buscarProdutosNoBanco(
                 pagina * limite,
                 (pagina + 1) * limite
             );
+        } else {
+            [totalEncontrado, produtosEncontrados] = await Promise.all([
+                prisma.produto.count({ where: filtroBase }),
+                prisma.produto.findMany({
+                    where: filtroBase,
+                    orderBy: ordenacao,
+                    skip: pagina * limite,
+                    take: limite,
+                    select: CAMPOS_PRODUTO_BUSCA,
+                }),
+            ]);
         }
 
         const produtosFormatados = produtosEncontrados.map((produto) => {

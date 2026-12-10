@@ -5,6 +5,7 @@ import type { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 const TAMANHO_MAXIMO_DO_NOME = 100
+const TAMANHO_MAXIMO_DO_EMAIL = 100
 
 function obterEmailPrincipal(dadosUsuarioClerk: UserJSON): string | null {
     const { email_addresses: emailsDoClerk, primary_email_address_id: idDoEmailPrincipal } =
@@ -17,7 +18,7 @@ function obterEmailPrincipal(dadosUsuarioClerk: UserJSON): string | null {
     // O e-mail pode não estar marcado como principal em cadastros antigos.
     const emailEscolhido = emailPrincipal ?? emailsDoClerk[0]
 
-    return emailEscolhido?.email_address.trim() || null
+    return emailEscolhido?.email_address.trim().toLowerCase() || null
 }
 
 function obterNomeInformadoPeloUsuario(dadosUsuarioClerk: UserJSON): string | null {
@@ -74,6 +75,13 @@ export async function POST(requisicao: NextRequest) {
                     `Usuário ${eventoWebhook.data.id} sem e-mail, não foi salvo`
                 )
                 return new Response('Ignorado: e-mail ausente', { status: 200 })
+            }
+
+            if (dadosUsuario.email.length > TAMANHO_MAXIMO_DO_EMAIL) {
+                console.error(
+                    `Usuário ${eventoWebhook.data.id} com e-mail acima do limite de ${TAMANHO_MAXIMO_DO_EMAIL} caracteres, não foi salvo`
+                )
+                return new Response('Ignorado: e-mail excede limite', { status: 200 })
             }
 
             const { deveAtualizarNome, ...dadosPersistidos } = dadosUsuario

@@ -166,7 +166,9 @@ export async function POST(requisicao: Request) {
         }
 
         const algumaMensagemExcedeOTamanho = historicoDaConversa.some(
-            (mensagem) => mensagem.content.length > MAXIMO_DE_CARACTERES_POR_MENSAGEM
+            (mensagem) =>
+                mensagem.role === "user" &&
+                mensagem.content.length > MAXIMO_DE_CARACTERES_POR_MENSAGEM
         );
 
         if (algumaMensagemExcedeOTamanho) {

@@ -1,3 +1,4 @@
+import { usuarioLogadoEhAdministrador } from "@/lib/acoes/verificar-admin";
 import { prisma } from "@/lib/prisma";
 import { LIMITE_ESTOQUE_BAIXO, type StatusEntrega } from "@/lib/utils/entrega";
 
@@ -44,6 +45,10 @@ export interface PedidoAdminSerializado {
 }
 
 export async function buscarResumoAdministracao(): Promise<ResumoAdministracao> {
+    if (!(await usuarioLogadoEhAdministrador())) {
+        throw new Error("Acesso negado.");
+    }
+
     const dataLimite30Dias = new Date(Date.now() - DIAS_FATURAMENTO_RECENTE * MS_POR_DIA);
 
     const [
@@ -96,6 +101,10 @@ export async function buscarResumoAdministracao(): Promise<ResumoAdministracao> 
 }
 
 export async function buscarPedidosParaAdministracao(): Promise<PedidoAdminSerializado[]> {
+    if (!(await usuarioLogadoEhAdministrador())) {
+        throw new Error("Acesso negado.");
+    }
+
     const pedidos = await prisma.pedido.findMany({
         orderBy: { id: "desc" },
         include: {

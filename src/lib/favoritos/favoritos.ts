@@ -22,7 +22,9 @@ export const usarFavoritos = create<EstadoFavoritos>()((set) => ({
         set((estado) => ({
             usuarioAutenticadoId: usuarioId,
             authCarregado,
-            ...(usuarioId === null ? { ids: [], emAndamento: {} } : { ids: estado.ids }),
+            ...(usuarioId === null || estado.usuarioAutenticadoId !== usuarioId
+                ? { ids: [], emAndamento: {} }
+                : { ids: estado.ids }),
         })),
 
     definirIds: (ids) => set({ ids }),

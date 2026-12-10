@@ -5,11 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
     push: vi.fn(),
     adicionarItem: vi.fn(),
+    definirQuantidade: vi.fn(),
     estadoCarrinho: {
         itens: [] as { id: number; quantidade: number }[],
         adicionarItem: (id: number, quantidade?: number) => {
             mocks.adicionarItem(id, quantidade);
             mocks.estadoCarrinho.itens.push({ id, quantidade: quantidade ?? 1 });
+        },
+        definirQuantidade: (id: number, quantidade: number) => {
+            mocks.definirQuantidade(id, quantidade);
+            mocks.estadoCarrinho.itens = mocks.estadoCarrinho.itens.map((item) =>
+                item.id === id ? { ...item, quantidade } : item
+            );
         },
     },
 }));
@@ -31,6 +38,7 @@ describe("BotaoQuantidade", () => {
     beforeEach(() => {
         mocks.push.mockReset();
         mocks.adicionarItem.mockReset();
+        mocks.definirQuantidade.mockReset();
         mocks.estadoCarrinho.itens = [];
     });
 
@@ -49,14 +57,17 @@ describe("BotaoQuantidade", () => {
         expect(mocks.push).toHaveBeenCalledWith("/carrinho");
     });
 
-    it("apenas redireciona para o carrinho quando o produto já está lá", async () => {
+    it("atualiza a quantidade no carrinho e redireciona quando o produto já está lá", async () => {
         const user = userEvent.setup();
         mocks.estadoCarrinho.itens = [{ id: 7, quantidade: 1 }];
         render(<BotaoQuantidade id={7} estoque={5} />);
 
+        await user.click(screen.getByRole("button", { name: "Aumentar quantidade" }));
+        await user.click(screen.getByRole("button", { name: "Aumentar quantidade" }));
         await user.click(screen.getByRole("button", { name: /Comprar agora/i }));
 
         expect(mocks.adicionarItem).not.toHaveBeenCalled();
+        expect(mocks.definirQuantidade).toHaveBeenCalledWith(7, 3);
         expect(mocks.push).toHaveBeenCalledWith("/carrinho");
     });
 });

@@ -13,17 +13,19 @@ vi.mock("@clerk/nextjs", () => ({
     UserButton: () => <button type="button">Conta do usuário</button>,
 }));
 
-vi.mock("next/image", () => ({
-    default: (props: Record<string, unknown>) => {
-        const { src, alt } = props;
-        // eslint-disable-next-line @next/next/no-img-element
-        return <img src={String(src)} alt={String(alt)} />;
-    },
-}));
-
 vi.mock("next/link", () => ({
-    default: ({ href, children }: { href: string; children: React.ReactNode }) => (
-        <a href={href}>{children}</a>
+    default: ({
+        href,
+        children,
+        ...props
+    }: {
+        href: string;
+        children: React.ReactNode;
+        [chave: string]: unknown;
+    }) => (
+        <a href={href} {...props}>
+            {children}
+        </a>
     ),
 }));
 
@@ -99,5 +101,16 @@ describe("Header", () => {
         render(<Header />);
 
         expect(screen.getByTestId("contador-carrinho")).toHaveTextContent("99+");
+    });
+
+    it("mantém a barra fixa com a logo da loja e sem o banner antigo", () => {
+        render(<Header />);
+
+        const cabecalho = screen.getByRole("banner");
+        expect(cabecalho).toHaveClass("sticky", "top-0");
+        expect(
+            screen.getAllByRole("link", { name: "PetShop Store - Página inicial" }).length
+        ).toBeGreaterThanOrEqual(1);
+        expect(screen.queryByAltText("Foto PetShop")).not.toBeInTheDocument();
     });
 });

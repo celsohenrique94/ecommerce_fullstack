@@ -3,9 +3,6 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 import type { Metadata } from "next";
 import { Fredoka, Plus_Jakarta_Sans } from "next/font/google";
 
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 
@@ -79,11 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 lang="pt-br"
                 className={`${fonteCorpo.variable} ${fonteTitulos.variable}`}
             >
-                <body>
-                    <Header/>
-                    <div className="flex-1">{children}</div>
-                    <Footer/>
-                </body>
+                <body>{children}</body>
             </html>
         </ClerkProvider>
     );

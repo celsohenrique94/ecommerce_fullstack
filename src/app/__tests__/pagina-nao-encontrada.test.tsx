@@ -7,6 +7,10 @@ vi.mock("next/link", () => ({
     ),
 }));
 
+vi.mock("@/components/EstruturaLoja", () => ({
+    EstruturaLoja: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 import PaginaNaoEncontrada from "../not-found";
 
 describe("PaginaNaoEncontrada", () => {

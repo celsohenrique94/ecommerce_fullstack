@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useSearchParams } from 'next/navigation'
 
 import { Botao } from '@/components/Botao'
+import { BotaoCarregarMais } from '@/components/BotaoCarregarMais'
 import {
     filtrarEOrdenarProdutos,
     type OrdenacaoCatalogo,
@@ -16,6 +17,7 @@ import { temDesconto } from '@/lib/utils/preco'
 import { CardProduto } from './CardProduto'
 
 const SLUG_OFERTAS = 'ofertas';
+const PRODUTOS_POR_PAGINA = 12;
 
 interface Produto {
     id: number;
@@ -51,6 +53,10 @@ export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) 
     });
     const termoBusca = estadoBusca.origemUrl === termoUrl ? estadoBusca.valor : termoUrl;
     const [ordenacao, setOrdenacao] = useState<OrdenacaoCatalogo>('padrao');
+    const [paginacao, setPaginacao] = useState({
+        chave: '',
+        quantidade: PRODUTOS_POR_PAGINA,
+    });
 
     const ofertasSelecionada = slugDaCategoria === SLUG_OFERTAS;
     const categoriaSelecionada = ofertasSelecionada
@@ -134,6 +140,10 @@ export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) 
     }
 
     const possuiBuscaAtiva = termoBusca.trim().length > 0;
+    const chavePaginacao = `${slugAtivoAtual ?? ''}|${termoBusca.trim()}|${ordenacao}`;
+    const quantidadeVisivel =
+        paginacao.chave === chavePaginacao ? paginacao.quantidade : PRODUTOS_POR_PAGINA;
+    const produtosVisiveis = produtosExibidos.slice(0, quantidadeVisivel);
     const classesItemMenuAtivo = 'block px-2.5 py-1.5 w-full text-[15px] leading-normal font-[inherit] text-left no-underline text-white bg-botao-destaque rounded-lg border-none cursor-pointer [transition:background_0.2s,color_0.2s]';
     const classesItemMenuInativo = 'block px-2.5 py-1.5 w-full text-[15px] leading-normal font-[inherit] text-left no-underline text-item-menu bg-transparent rounded-lg border-none cursor-pointer [transition:background_0.2s,color_0.2s] hover:text-white hover:bg-item-menu';
 
@@ -282,13 +292,27 @@ export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) 
                         </button>
                     </section>
                 ) : (
-                    <section className="grid grid-cols-1 min-[360px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] auto-rows-auto min-[900px]:auto-rows-[340px] grow gap-2.5 p-2.5 min-[600px]:gap-5 min-[600px]:p-5 min-w-0">
-                        {produtosExibidos.map((produto) => (
-                            <CardProduto
-                                key={produto.id}
-                                produto={produto}/>
-                        ))}
-                    </section>
+                    <>
+                        <section className="grid grid-cols-1 min-[360px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] auto-rows-auto min-[900px]:auto-rows-[340px] grow gap-2.5 p-2.5 min-[600px]:gap-5 min-[600px]:p-5 min-w-0">
+                            {produtosVisiveis.map((produto) => (
+                                <CardProduto
+                                    key={produto.id}
+                                    produto={produto}/>
+                            ))}
+                        </section>
+                        <BotaoCarregarMais
+                            exibidos={produtosVisiveis.length}
+                            total={produtosExibidos.length}
+                            rotuloSingular="produto"
+                            rotuloPlural="produtos"
+                            aoCarregarMais={() =>
+                                setPaginacao({
+                                    chave: chavePaginacao,
+                                    quantidade: quantidadeVisivel + PRODUTOS_POR_PAGINA,
+                                })
+                            }
+                        />
+                    </>
                 )}
             </div>
         </div>

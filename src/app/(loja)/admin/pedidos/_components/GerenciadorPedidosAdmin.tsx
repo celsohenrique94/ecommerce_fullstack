@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 
 import { CLASSES_BOTAO_CADASTRO } from "@/app/(loja)/admin/_components/classes-admin";
 import { Botao } from "@/components/Botao";
+import { BotaoCarregarMais } from "@/components/BotaoCarregarMais";
 import { atualizarStatusEntregaPedido } from "@/lib/acoes/admin-pedidos";
 import type { PedidoAdminSerializado } from "@/lib/dados/admin-pedidos";
 import { normalizarTextoBusca } from "@/lib/utils/busca-produtos";
@@ -25,6 +26,8 @@ interface GerenciadorPedidosAdminProps {
 
 type FiltroStatusPagamento = "TODOS" | "PAGO" | "PENDENTE" | "CANCELADO";
 type FiltroStatusEntrega = "TODOS" | StatusEntrega;
+
+const PEDIDOS_POR_PAGINA = 10;
 
 const STATUS_PAGAMENTO_BADGE: Record<
     PedidoAdminSerializado["status"],
@@ -46,6 +49,10 @@ export function GerenciadorPedidosAdmin({ pedidos }: GerenciadorPedidosAdminProp
     const [filtroPagamento, setFiltroPagamento] = useState<FiltroStatusPagamento>("TODOS");
     const [filtroEntrega, setFiltroEntrega] = useState<FiltroStatusEntrega>("TODOS");
     const [termoBusca, setTermoBusca] = useState("");
+    const [paginacao, setPaginacao] = useState({
+        chave: "",
+        quantidade: PEDIDOS_POR_PAGINA,
+    });
     const [entregasLocais, setEntregasLocais] = useState<Record<number, StatusEntrega>>({});
     const [entregasSalvas, setEntregasSalvas] = useState<Record<number, StatusEntrega>>({});
     const [salvandoPorPedido, setSalvandoPorPedido] = useState<Record<number, boolean>>({});
@@ -115,6 +122,11 @@ export function GerenciadorPedidosAdmin({ pedidos }: GerenciadorPedidosAdminProp
             return textoPesquisavel.includes(termoNormalizado);
         });
     }, [pedidosComEntregaAtualizada, filtroPagamento, filtroEntrega, termoBusca]);
+
+    const chavePaginacao = `${termoBusca.trim()}|${filtroPagamento}|${filtroEntrega}`;
+    const quantidadeVisivel =
+        paginacao.chave === chavePaginacao ? paginacao.quantidade : PEDIDOS_POR_PAGINA;
+    const pedidosVisiveis = pedidosFiltrados.slice(0, quantidadeVisivel);
 
     async function salvarEntrega(pedido: PedidoAdminSerializado) {
         const novoStatus = entregasLocais[pedido.id] ?? pedido.statusEntrega;
@@ -257,8 +269,9 @@ export function GerenciadorPedidosAdmin({ pedidos }: GerenciadorPedidosAdminProp
                     Nenhum pedido encontrado com os filtros selecionados.
                 </div>
             ) : (
-                <div className="flex flex-col gap-3">
-                    {pedidosFiltrados.map((pedido) => {
+                <>
+                    <div className="flex flex-col gap-3">
+                        {pedidosVisiveis.map((pedido) => {
                         const badgePagamento = STATUS_PAGAMENTO_BADGE[pedido.status];
                         const infoEntrega = INFORMACOES_STATUS_ENTREGA[pedido.statusEntrega];
                         const statusSelecionado =
@@ -412,7 +425,20 @@ export function GerenciadorPedidosAdmin({ pedidos }: GerenciadorPedidosAdminProp
                             </article>
                         );
                     })}
-                </div>
+                    </div>
+                    <BotaoCarregarMais
+                        exibidos={pedidosVisiveis.length}
+                        total={pedidosFiltrados.length}
+                        rotuloSingular="pedido"
+                        rotuloPlural="pedidos"
+                        aoCarregarMais={() =>
+                            setPaginacao({
+                                chave: chavePaginacao,
+                                quantidade: quantidadeVisivel + PEDIDOS_POR_PAGINA,
+                            })
+                        }
+                    />
+                </>
             )}
 
             <Botao

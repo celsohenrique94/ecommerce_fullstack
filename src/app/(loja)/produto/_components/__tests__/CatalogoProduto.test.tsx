@@ -286,4 +286,40 @@ describe("CatalogoProduto", () => {
             screen.getAllByText(/Ração de Cães|Bifinho/).map((el) => el.textContent)
         ).toEqual(["Bifinho", "Ração de Cães"]);
     });
+
+    it("pagina produtos de 12 em 12 com botão Carregar mais e reinicia ao alterar ordenação", () => {
+        const muitosProdutos = Array.from({ length: 15 }, (_, indice) => {
+            const numero = String(indice + 1).padStart(2, "0");
+            return {
+                id: indice + 1,
+                nome: `Produto ${numero}`,
+                url_imagem: `https://exemplo.com/produto-${numero}.png`,
+                preco_centavos: (indice + 1) * 1000,
+                desconto_percentual: 0,
+                categoria_id: 1,
+                slug: `produto-${numero}`,
+                estoque: 5,
+            };
+        });
+
+        render(<CatalogoProduto produtos={muitosProdutos} categorias={categorias} />);
+
+        expect(screen.getByText("Produto 01")).toBeInTheDocument();
+        expect(screen.getByText("Produto 12")).toBeInTheDocument();
+        expect(screen.queryByText("Produto 13")).not.toBeInTheDocument();
+        expect(screen.getByText("Mostrando 12 de 15 produtos")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Carregar mais" }));
+
+        expect(screen.getByText("Produto 15")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Carregar mais" })).not.toBeInTheDocument();
+
+        fireEvent.change(screen.getByRole("combobox", { name: "Ordenar produtos" }), {
+            target: { value: "maior-preco" },
+        });
+
+        expect(screen.getByText("Mostrando 12 de 15 produtos")).toBeInTheDocument();
+        expect(screen.getByText("Produto 15")).toBeInTheDocument();
+        expect(screen.queryByText("Produto 01")).not.toBeInTheDocument();
+    });
 });

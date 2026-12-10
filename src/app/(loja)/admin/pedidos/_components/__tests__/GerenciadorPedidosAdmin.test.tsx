@@ -157,4 +157,37 @@ describe("GerenciadorPedidosAdmin", () => {
 
         consoleError.mockRestore();
     });
+
+    it("pagina pedidos de 10 em 10, carrega mais ao clicar e reinicia ao mudar filtro", async () => {
+        const user = userEvent.setup();
+        const muitosPedidos: PedidoAdminSerializado[] = Array.from({ length: 12 }, (_, indice) => {
+            const id = 12 - indice;
+            return {
+                ...pedidosDeTeste[0],
+                id,
+                clienteNome: `Cliente ${id}`,
+                clienteEmail: `cliente${id}@exemplo.com`,
+            };
+        });
+
+        render(<GerenciadorPedidosAdmin pedidos={muitosPedidos} />);
+
+        expect(screen.getByText("Pedido #12")).toBeInTheDocument();
+        expect(screen.getByText("Pedido #3")).toBeInTheDocument();
+        expect(screen.queryByText("Pedido #2")).not.toBeInTheDocument();
+        expect(screen.getByText("Mostrando 10 de 12 pedidos")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Carregar mais" }));
+
+        expect(screen.getByText("Pedido #1")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Carregar mais" })).not.toBeInTheDocument();
+
+        await user.selectOptions(
+            screen.getByRole("combobox", { name: "Filtrar por status de pagamento" }),
+            "PAGO"
+        );
+
+        expect(screen.getByText("Mostrando 10 de 12 pedidos")).toBeInTheDocument();
+        expect(screen.queryByText("Pedido #1")).not.toBeInTheDocument();
+    });
 });

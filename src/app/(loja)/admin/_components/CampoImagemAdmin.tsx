@@ -21,6 +21,7 @@ interface CampoImagemAdminProps {
     value: string;
     onChange: (novaUrl: string) => void;
     msgErro?: string;
+    pastaDestino?: "categorias";
 }
 
 export function CampoImagemAdmin({
@@ -30,6 +31,7 @@ export function CampoImagemAdmin({
     value,
     onChange,
     msgErro = "",
+    pastaDestino,
 }: CampoImagemAdminProps) {
     const inputArquivoRef = useRef<HTMLInputElement>(null);
     const [enviando, setEnviando] = useState(false);
@@ -55,6 +57,9 @@ export function CampoImagemAdmin({
         try {
             const corpo = new FormData();
             corpo.append("arquivo", arquivo);
+            if (pastaDestino) {
+                corpo.append("pasta", pastaDestino);
+            }
 
             const resposta = await fetch("/api/admin/upload-imagem", {
                 method: "POST",

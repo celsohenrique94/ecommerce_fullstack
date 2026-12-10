@@ -102,6 +102,7 @@ export function InserirDadosCategoria() {
                 classes={CLASSES_CAMPO_PADRAO}
                 value={urlBannerCategoria}
                 onChange={setUrlBannerCategoria}
+                pastaDestino="categorias"
                 msgErro={tentouEnviarFormulario && urlBannerCategoria.trim() === '' ? "Informe a URL do banner" : ''}
             />
 

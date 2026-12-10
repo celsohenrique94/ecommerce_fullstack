@@ -58,7 +58,7 @@ export const PainelProduto = ({
         <PaginaConteudo>
             <PainelCartao>
                 <div className="grid grid-cols-1 gap-[30px] mb-6 md:grid-cols-2">
-                    <div className="relative self-start mt-1.5 w-full max-w-[520px] mx-auto md:max-w-none border border-borda rounded-[10px] bg-white overflow-hidden">
+                    <div className="relative self-start mt-1.5 w-full max-w-[520px] mx-auto md:max-w-none rounded-xl bg-white overflow-hidden">
                         <Image
                             src={produto.url_imagem}
                             alt={produto.nome}

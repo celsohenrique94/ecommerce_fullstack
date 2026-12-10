@@ -117,7 +117,7 @@ async function ListaDePedidos() {
                             : null;
 
                     return (
-                        <article key={pedido.id} className="p-4 [border:var(--bordaPadrao)] rounded-[10px] [transition:box-shadow_0.2s] hover:[box-shadow:var(--sombraCartao)]">
+                        <article key={pedido.id} className="p-4 border border-item-menu/60 rounded-xl [transition:box-shadow_0.2s,border-color_0.2s] hover:border-item-menu hover:shadow-[0_6px_18px_rgba(59,35,20,0.08)]">
                             <header className="flex flex-wrap justify-between items-center gap-3 mb-3 pb-3 [border-bottom:var(--bordaPadrao)]">
                                 <div>
                                     <div className="font-bold text-texto-item">Pedido #{pedido.id}</div>

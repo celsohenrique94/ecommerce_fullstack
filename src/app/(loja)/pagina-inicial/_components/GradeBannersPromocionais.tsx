@@ -344,7 +344,7 @@ export function GradeBannersPromocionais({ cupons }: GradeBannersPromocionaisPro
                 onTouchStart={lidarInicioToque}
                 onTouchEnd={lidarFimToque}
             >
-                <div className="relative overflow-hidden rounded-2xl shadow-cartao">
+                <div className="relative overflow-hidden rounded-2xl shadow-[0_6px_24px_rgba(59,35,20,0.08)]">
                     <div
                         style={
                             {

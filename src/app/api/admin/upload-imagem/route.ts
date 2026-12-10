@@ -4,6 +4,7 @@ import { usuarioLogadoEhAdministrador } from "@/lib/acoes/verificar-admin";
 import {
     enviarImagemParaCloudinary,
     validarArquivoImagem,
+    validarPastaUpload,
 } from "@/lib/imagens/upload-cloudinary";
 
 export async function POST(requisicao: Request) {
@@ -35,7 +36,15 @@ export async function POST(requisicao: Request) {
         return NextResponse.json({ erro: erroValidacao }, { status: 400 });
     }
 
-    const resultado = await enviarImagemParaCloudinary(arquivo);
+    const pastaDestino = validarPastaUpload(formData.get("pasta"));
+    if (pastaDestino === null) {
+        return NextResponse.json(
+            { erro: "Pasta de destino inválida." },
+            { status: 400 }
+        );
+    }
+
+    const resultado = await enviarImagemParaCloudinary(arquivo, pastaDestino);
 
     if (!resultado.sucesso) {
         return NextResponse.json(

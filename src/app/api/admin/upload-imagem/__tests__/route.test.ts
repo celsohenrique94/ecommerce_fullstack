@@ -14,10 +14,13 @@ import { gerarAssinaturaCloudinary } from "@/lib/imagens/upload-cloudinary";
 
 import { POST } from "../route";
 
-function criarRequisicaoComArquivo(arquivo?: File) {
+function criarRequisicaoComArquivo(arquivo?: File, pasta?: string) {
     const formData = new FormData();
     if (arquivo) {
         formData.append("arquivo", arquivo);
+    }
+    if (pasta !== undefined) {
+        formData.append("pasta", pasta);
     }
 
     return new Request("http://localhost/api/admin/upload-imagem", {
@@ -115,9 +118,41 @@ describe("POST /api/admin/upload-imagem", () => {
         const chamada = mocks.fetch.mock.calls[0][1] as { body: FormData };
         const timestampEnviado = Number(chamada.body.get("timestamp"));
         expect(chamada.body.get("api_key")).toBe("chave_teste");
+        expect(chamada.body.get("folder")).toBeNull();
         expect(chamada.body.get("signature")).toBe(
             gerarAssinaturaCloudinary(timestampEnviado, "segredo_teste")
         );
+    });
+
+    it("envia a imagem para a pasta categorias com assinatura válida quando informada", async () => {
+        const urlRetornada =
+            "https://res.cloudinary.com/demo/image/upload/v1/categorias/racoes.jpg";
+        mocks.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ secure_url: urlRetornada }),
+        });
+
+        const arquivo = new File(["conteudo"], "racoes.jpg", { type: "image/jpeg" });
+        const resposta = await POST(criarRequisicaoComArquivo(arquivo, "categorias"));
+
+        expect(resposta.status).toBe(200);
+        expect(await resposta.json()).toEqual({ url: urlRetornada });
+
+        const chamada = mocks.fetch.mock.calls[0][1] as { body: FormData };
+        const timestampEnviado = Number(chamada.body.get("timestamp"));
+        expect(chamada.body.get("folder")).toBe("categorias");
+        expect(chamada.body.get("signature")).toBe(
+            gerarAssinaturaCloudinary(timestampEnviado, "segredo_teste", "categorias")
+        );
+    });
+
+    it("recusa pasta de destino fora da lista permitida", async () => {
+        const arquivo = new File(["conteudo"], "foto.png", { type: "image/png" });
+        const resposta = await POST(criarRequisicaoComArquivo(arquivo, "../outra-pasta"));
+
+        expect(resposta.status).toBe(400);
+        expect(await resposta.json()).toEqual({ erro: "Pasta de destino inválida." });
+        expect(mocks.fetch).not.toHaveBeenCalled();
     });
 
     it("retorna 502 amigável quando o Cloudinary falha", async () => {

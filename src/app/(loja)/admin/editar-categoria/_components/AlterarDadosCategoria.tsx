@@ -159,6 +159,7 @@ export function AlterarDadosCategoria({ categorias }: CategoriaProps) {
                         classes={CLASSES_CAMPO_PADRAO}
                         value={urlBannerCategoria}
                         onChange={setUrlBannerCategoria}
+                        pastaDestino="categorias"
                         msgErro={obterErroDoCampo('url_banner')}
                     />
                 </>

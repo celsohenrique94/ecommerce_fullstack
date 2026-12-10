@@ -11,9 +11,36 @@ export {
 
 const TIMEOUT_UPLOAD_CLOUDINARY_MS = 15_000;
 
-export function gerarAssinaturaCloudinary(timestamp: number, apiSecret: string): string {
+export const PASTAS_UPLOAD_PERMITIDAS = ["categorias"] as const;
+export type PastaUploadCloudinary = (typeof PASTAS_UPLOAD_PERMITIDAS)[number];
+
+export function validarPastaUpload(valor: unknown): PastaUploadCloudinary | null | undefined {
+    if (valor === null || valor === undefined || valor === "") {
+        return undefined;
+    }
+
+    if (
+        typeof valor === "string" &&
+        (PASTAS_UPLOAD_PERMITIDAS as readonly string[]).includes(valor)
+    ) {
+        return valor as PastaUploadCloudinary;
+    }
+
+    return null;
+}
+
+export function gerarAssinaturaCloudinary(
+    timestamp: number,
+    apiSecret: string,
+    pasta?: PastaUploadCloudinary
+): string {
+    // O Cloudinary exige os parâmetros assinados em ordem alfabética (folder antes de timestamp)
+    const parametrosAssinados = pasta
+        ? `folder=${pasta}&timestamp=${timestamp}`
+        : `timestamp=${timestamp}`;
+
     return createHash("sha1")
-        .update(`timestamp=${timestamp}${apiSecret}`)
+        .update(`${parametrosAssinados}${apiSecret}`)
         .digest("hex");
 }
 
@@ -22,7 +49,8 @@ export type ResultadoUploadCloudinary =
     | { sucesso: false; status: number; erro: string };
 
 export async function enviarImagemParaCloudinary(
-    arquivo: File
+    arquivo: File,
+    pasta?: PastaUploadCloudinary
 ): Promise<ResultadoUploadCloudinary> {
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
     const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
@@ -38,11 +66,14 @@ export async function enviarImagemParaCloudinary(
     }
 
     const timestamp = Math.floor(Date.now() / 1000);
-    const assinatura = gerarAssinaturaCloudinary(timestamp, apiSecret);
+    const assinatura = gerarAssinaturaCloudinary(timestamp, apiSecret, pasta);
 
     const dadosEnvio = new FormData();
     dadosEnvio.append("file", arquivo);
     dadosEnvio.append("api_key", apiKey);
+    if (pasta) {
+        dadosEnvio.append("folder", pasta);
+    }
     dadosEnvio.append("timestamp", String(timestamp));
     dadosEnvio.append("signature", assinatura);
 

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { LogoPetShop } from "@/components/LogoPetShop";
 
 export default function LayoutAutenticacao({
@@ -13,12 +11,6 @@ export default function LayoutAutenticacao({
                 <LogoPetShop tamanho="media" />
             </div>
             <div className="w-full max-w-[460px]">{children}</div>
-            <Link
-                href="/"
-                className="mt-6 text-[0.9rem] font-semibold text-texto-suave no-underline [transition:color_0.2s] hover:text-botao-destaque hover:underline"
-            >
-                ← Voltar para a loja
-            </Link>
         </div>
     );
 }

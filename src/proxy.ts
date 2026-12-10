@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 
 const ROTAS_APENAS_PARA_ADMIN = ['/admin', '/api/admin']
 const ROTAS_APENAS_PARA_NAO_AUTENTICADOS = ['/login', '/cadastro', '/recuperar-senha']
-const ROTAS_PRIVADAS = ['/meus-pedidos', '/pagamento-finalizado']
+const ROTAS_PRIVADAS = ['/meus-pedidos', '/pagamento-finalizado', '/favoritos']
 
 function caminhoCombinaComAlgumaRota(caminhoAcessado: string, rotas: string[]) {
     return rotas.some(

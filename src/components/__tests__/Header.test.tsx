@@ -69,6 +69,10 @@ describe("Header", () => {
             "href",
             "/meus-pedidos"
         );
+        expect(screen.getByRole("link", { name: "Favoritos" })).toHaveAttribute(
+            "href",
+            "/favoritos"
+        );
         expect(screen.queryByText("Login")).not.toBeInTheDocument();
         expect(screen.queryByTestId("conta-carregando")).not.toBeInTheDocument();
     });
@@ -79,6 +83,7 @@ describe("Header", () => {
         expect(screen.getByRole("link", { name: "Login" })).toHaveAttribute("href", "/login");
         expect(screen.queryByRole("button", { name: "Conta do usuário" })).not.toBeInTheDocument();
         expect(screen.queryByRole("link", { name: "Meus Pedidos" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Favoritos" })).not.toBeInTheDocument();
         expect(screen.queryByTestId("conta-carregando")).not.toBeInTheDocument();
         expect(screen.queryByTestId("contador-carrinho")).not.toBeInTheDocument();
     });
@@ -152,6 +157,10 @@ describe("Header", () => {
         expect(within(menuMobile).getByRole("link", { name: "Meus Pedidos" })).toHaveAttribute(
             "href",
             "/meus-pedidos"
+        );
+        expect(within(menuMobile).getByRole("link", { name: "Favoritos" })).toHaveAttribute(
+            "href",
+            "/favoritos"
         );
 
         fireEvent.click(screen.getByRole("button", { name: "Fechar menu" }));

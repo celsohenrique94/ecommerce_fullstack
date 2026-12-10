@@ -13,6 +13,9 @@ test.describe("Proteção de rotas e página 404", () => {
         await page.goto("/meus-pedidos");
         await expect(page).toHaveURL(/\/login/);
 
+        await page.goto("/favoritos");
+        await expect(page).toHaveURL(/\/login/);
+
         // Tela de login usa layout neutro (sem menu da loja nem rodapé, com logo clicável)
         await expect(page.locator("header")).toHaveCount(0);
         await expect(page.locator("footer")).toHaveCount(0);
@@ -22,6 +25,15 @@ test.describe("Proteção de rotas e página 404", () => {
         await expect(
             page.getByRole("link", { name: /Voltar para a loja/i })
         ).toHaveCount(0);
+
+        // Visitante sem login ao clicar no coração de um produto é redirecionado para /login
+        await page.goto("/produto");
+        const primeiroBotaoFavorito = page
+            .getByRole("button", { name: /Adicionar .* aos favoritos/i })
+            .first();
+        await expect(primeiroBotaoFavorito).toBeVisible();
+        await primeiroBotaoFavorito.click();
+        await expect(page).toHaveURL(/\/login/);
     });
 
     test("exibe a página 404 personalizada para rotas inexistentes", async ({ page }) => {

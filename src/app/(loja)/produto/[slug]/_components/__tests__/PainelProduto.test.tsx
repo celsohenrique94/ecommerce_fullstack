@@ -8,6 +8,14 @@ vi.mock("next/image", () => ({
     },
 }));
 
+vi.mock("@/components/BotaoFavorito", () => ({
+    BotaoFavorito: ({ produtoId }: { produtoId: number }) => (
+        <button type="button" data-testid={`botao-favorito-${produtoId}`}>
+            Favoritar
+        </button>
+    ),
+}));
+
 vi.mock("../BotaoQuantidade", () => ({
     BotaoQuantidade: () => <div data-testid="seletor-quantidade" />,
 }));

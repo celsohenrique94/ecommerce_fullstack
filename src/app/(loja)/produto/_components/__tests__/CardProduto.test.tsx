@@ -26,6 +26,14 @@ vi.mock("next/link", () => ({
     ),
 }));
 
+vi.mock("@/components/BotaoFavorito", () => ({
+    BotaoFavorito: ({ produtoId }: { produtoId: number }) => (
+        <button type="button" data-testid={`botao-favorito-${produtoId}`}>
+            Favoritar
+        </button>
+    ),
+}));
+
 vi.mock("@/lib/carrinho/carrinho", () => {
     const usarCarrinho = (selector: (estado: typeof mocks.estadoCarrinho) => unknown) =>
         selector(mocks.estadoCarrinho);

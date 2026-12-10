@@ -27,6 +27,10 @@ vi.mock("@/lib/acoes/avaliacao", () => ({
     buscarPedidoElegivelParaAvaliacao: mocks.buscarPedidoElegivelParaAvaliacao,
 }));
 
+vi.mock("@/components/BotaoFavorito", () => ({
+    BotaoFavorito: () => null,
+}));
+
 vi.mock("@/app/(loja)/produto/_components/CardProduto", () => ({
     CardProduto: ({ produto }: { produto: { nome: string } }) => (
         <div data-testid="card-relacionado">{produto.nome}</div>

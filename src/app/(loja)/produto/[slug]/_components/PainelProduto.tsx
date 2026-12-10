@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { BotaoFavorito } from "@/components/BotaoFavorito";
 import { PaginaConteudo } from "@/components/PaginaConteudo";
 import { PainelCartao } from "@/components/PainelCartao";
 import { TituloSecao } from "@/components/TituloSecao";
@@ -68,7 +69,14 @@ export const PainelProduto = ({
                             />
                     </div>
                     <section className="flex flex-col gap-5">
-                        <h1 className="text-texto-item font-bold text-[1.6rem]">{produto.nome}</h1>
+                        <div className="flex items-start justify-between gap-3">
+                            <h1 className="text-texto-item font-bold text-[1.6rem]">{produto.nome}</h1>
+                            <BotaoFavorito
+                                produtoId={produto.id}
+                                nomeProduto={produto.nome}
+                                variante="detalhe"
+                            />
+                        </div>
         
                         <div className="flex flex-col gap-1">
                             {produtoEmPromocao && (

@@ -82,6 +82,7 @@ model produto {
   categoria      categoria @relation(fields: [categoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_produto_categoria")
   itens_pedido itens_pedido[]
   avaliacoes     avaliacao[]
+  favoritos      favorito[]
   
   @@index([categoria_id], map: "idx_produto_categoria_id")
 }
@@ -96,6 +97,19 @@ model usuario {
   criado_em DateTime @default(now()) @db.Timestamptz(6)
   pedido    pedido[]
   avaliacoes avaliacao[]
+  favoritos  favorito[]
+}
+
+model favorito {
+  usuario_id Int
+  produto_id Int
+  criado_em  DateTime @default(now()) @db.Timestamptz(6)
+
+  usuario usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_favorito_usuario")
+  produto produto @relation(fields: [produto_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_favorito_produto")
+
+  @@id([usuario_id, produto_id], map: "pk_favorito")
+  @@index([produto_id], map: "idx_favorito_produto_id")
 }
 
 model avaliacao {

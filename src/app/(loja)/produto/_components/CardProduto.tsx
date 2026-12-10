@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { BotaoAdicionarCarrinho } from "@/components/BotaoAdicionarCarrinho";
+import { BotaoFavorito } from "@/components/BotaoFavorito";
 import { formatarValor } from "@/lib/utils/formatar";
 import { calcularPrecoComDesconto, temDesconto } from "@/lib/utils/preco";
 
@@ -17,9 +18,10 @@ interface Produto {
 
 interface CardProdutoProps {
     produto: Produto;
+    aoAlterarFavorito?: (favoritado: boolean) => void;
 }
 
-export const CardProduto = ({ produto }: CardProdutoProps) => {
+export const CardProduto = ({ produto, aoAlterarFavorito }: CardProdutoProps) => {
     const produtoIndisponivel = produto.estoque <= 0;
     const produtoEmPromocao = temDesconto(produto.desconto_percentual);
     const precoFinalCentavos = calcularPrecoComDesconto(
@@ -29,6 +31,14 @@ export const CardProduto = ({ produto }: CardProdutoProps) => {
 
     return (
         <div className="relative flex flex-col justify-between p-2.5 max-[600px]:p-2 bg-card-produto [border:var(--bordaPadrao)] rounded-lg shadow-menu hover:-translate-y-[6px] hover:shadow-[0_8px_20px_rgba(59,35,20,0.12)]">
+            <div className="absolute top-3.5 right-3.5 max-[600px]:top-3 max-[600px]:right-3 z-20">
+                <BotaoFavorito
+                    produtoId={produto.id}
+                    nomeProduto={produto.nome}
+                    variante="card"
+                    aoAlterar={aoAlterarFavorito}
+                />
+            </div>
             <Link
                 className="text-inherit no-underline after:absolute after:inset-0 after:content-['']"
                 href={`/produto/${produto.slug}`}

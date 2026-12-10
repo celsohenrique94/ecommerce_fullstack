@@ -70,7 +70,10 @@ function ConteudoHeader({ caminhoAtual }: { caminhoAtual: string | null }) {
     { id: 1, href: "/", texto: "Página Inicial" },
     { id: 2, href: "/produto", texto: "Produtos" },
     ...(isSignedIn
-      ? [{ id: 3, href: "/meus-pedidos", texto: "Meus Pedidos" }]
+      ? [
+          { id: 3, href: "/meus-pedidos", texto: "Meus Pedidos" },
+          { id: 4, href: "/favoritos", texto: "Favoritos" },
+        ]
       : []),
   ];
 

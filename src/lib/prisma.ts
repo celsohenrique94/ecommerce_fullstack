@@ -9,7 +9,12 @@ if (!urlDoBanco) {
 }
 
 function criarClientePrisma() {
-    const adaptador = new PrismaPg({ connectionString: urlDoBanco })
+    // Limita conexões simultâneas por instância para evitar estourar o pooler do Supabase.
+    const adaptador = new PrismaPg({
+        connectionString: urlDoBanco,
+        max: 3,
+        idleTimeoutMillis: 20_000,
+    })
     return new PrismaClient({ adapter: adaptador })
 }
 

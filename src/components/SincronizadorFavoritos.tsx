@@ -26,6 +26,7 @@ export function SincronizadorFavoritos() {
             return;
         }
 
+        // Marca sincronizado só após o sucesso para evitar que Strict Mode ou falha transitória travem novas tentativas.
         let ativo = true;
 
         buscarIdsFavoritosDoUsuario()

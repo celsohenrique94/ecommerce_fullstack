@@ -36,6 +36,7 @@ export default function MeusPedidos() {
 }
 
 async function ListaDePedidos() {
+    // connection() libera Date.now() no Next.js 16; pendentes com mais de 24h ficam ocultos pois a sessão do Stripe já expirou.
     await connection();
 
     const { userId: idUsuarioClerk } = await auth();

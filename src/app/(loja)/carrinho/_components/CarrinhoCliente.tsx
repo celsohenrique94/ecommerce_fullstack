@@ -23,6 +23,7 @@ export function CarrinhoCliente() {
     const [erroAoCarregarProdutos, setErroAoCarregarProdutos] = useState(false);
     const [tentativaDeCarregamento, setTentativaDeCarregamento] = useState(0);
 
+    // Depende só da lista de IDs para não refazer a consulta ao banco quando apenas quantidades mudam.
     const idsProdutosSeparadosPorVirgula = itensDoCarrinho.map((itemCarrinho) => itemCarrinho.id).join(',');
 
     useEffect(() => {
@@ -42,6 +43,7 @@ export function CarrinhoCliente() {
                 const produtosEncontrados = await buscarProdutosPorId(idsProdutos);
 
                 if (componenteMontado) {
+                    // Limpa do localStorage produtos que foram desativados ou removidos desde a última visita.
                     const idsAtivosEncontrados = new Set(
                         produtosEncontrados.map((produto) => produto.id)
                     );

@@ -62,6 +62,7 @@ export async function inserirCategoriaNoBanco({ novaCategoria }: InserirCategori
 
     } catch (erro) {
         if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2002") {
+            // No Prisma 7 com @prisma/adapter-pg, o nome da constraint pode vir aninhado em driverAdapterError em vez de meta.target.
             const detalhesMeta = JSON.stringify(erro.meta ?? {}).toLowerCase();
             const conflitoNoNome =
                 detalhesMeta.includes("nome") && !detalhesMeta.includes("slug");

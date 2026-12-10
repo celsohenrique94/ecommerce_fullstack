@@ -47,6 +47,7 @@ export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) 
     const slugDaCategoria = searchParams.get('categoria');
     const termoUrl = searchParams.get('busca') ?? '';
 
+    // Vincula busca e paginação a chaves derivadas para sincronizar com a URL e resetar filtros sem setState em useEffect.
     const [estadoBusca, setEstadoBusca] = useState({
         origemUrl: termoUrl,
         valor: termoUrl,
@@ -93,6 +94,7 @@ export function CatalogoProduto({ produtos, categorias }: CatalogoProdutoProps) 
         [produtosPorCategoria, termoBusca, ordenacao, ofertasSelecionada, categoriasPorId]
     );
 
+    // Usa replaceState em vez de router.replace para atualizar a URL no cliente sem disparar nova renderização no servidor.
     function atualizarUrl(slug: string | null, termo: string) {
         const parametros = new URLSearchParams();
         if (slug) parametros.set('categoria', slug);

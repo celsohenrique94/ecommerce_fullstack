@@ -99,6 +99,7 @@ export async function criarPedido(
 
     const dadosFrete = resultadoFrete.dados;
 
+    // Ordena por id para adquirir locks na mesma ordem na transação (evita deadlock entre checkouts concorrentes) e padronizar a assinatura do carrinho.
     const itensOrdenadosPorId = [...itensDoCarrinho].sort(
         (itemA, itemB) => itemA.id - itemB.id
     );
@@ -470,6 +471,7 @@ export async function criarPedido(
                 console.error("Erro ao expirar sessão órfã no Stripe:", erroExpirar);
             });
 
+        // Descartada duplicidade de stripe_sessao_id acima, P2002 vem do índice único parcial uq_pedido_usuario_cupom_ativo em corridas simultâneas.
         if (codigoDoErroPrisma === "P2002" && cupomAplicado) {
             return { erro: "CUPOM_JA_UTILIZADO" };
         }

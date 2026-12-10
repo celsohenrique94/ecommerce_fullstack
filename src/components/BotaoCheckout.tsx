@@ -32,6 +32,7 @@ export function BotaoCheckout({
     const mensagemDeErro =
         erroCheckout?.contexto === contextoAtual ? erroCheckout.mensagem : null;
 
+    // Destrava o botão se o cliente voltar do Stripe pelo botão Voltar e o navegador restaurar a página do bfcache.
     useEffect(() => {
         const aoRestaurarPagina = (evento: PageTransitionEvent) => {
             if (evento.persisted) setCarregando(false);

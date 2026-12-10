@@ -27,6 +27,7 @@ function ConteudoHeader({ caminhoAtual }: { caminhoAtual: string | null }) {
   const cabecalhoRef = useRef<HTMLElement>(null);
   const [caminhoMenuAberto, setCaminhoMenuAberto] = useState<string | null>(null);
 
+  // Detecta hidratação sem setState em useEffect (React 19) para evitar divergência SSR com o localStorage do carrinho.
   const hidratado = useSyncExternalStore(
     inscreverSemEventos,
     retornarVerdadeiro,
@@ -231,6 +232,7 @@ function HeaderComRotaAtiva() {
   return <ConteudoHeader caminhoAtual={caminhoAtual} />;
 }
 
+// Isola usePathname() em Suspense para cumprir o cacheComponents/PPR do Next.js 16 no layout compartilhado.
 export const Header = () => {
   return (
     <Suspense fallback={<ConteudoHeader caminhoAtual={null} />}>

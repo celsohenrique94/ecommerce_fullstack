@@ -67,6 +67,7 @@ export function formatarDataParaInputDate(data: Date | string | null): string {
         return "";
     }
 
+    // Locale "en-CA" formata nativamente em AAAA-MM-DD (formato exigido por <input type="date">) no fuso de São Paulo.
     return instanciaData.toLocaleDateString("en-CA", {
         timeZone: "America/Sao_Paulo",
     });

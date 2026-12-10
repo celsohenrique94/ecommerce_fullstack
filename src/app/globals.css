@@ -53,6 +53,7 @@ h3 {
   font-family: var(--fonteTitulos);
 }
 
+/* Mantido fora de @layer e após o reset universal (*) para que utilitários como p-* e m-* vençam na cascata. */
 @tailwind utilities;
 
 @theme {

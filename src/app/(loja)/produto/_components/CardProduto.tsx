@@ -31,6 +31,7 @@ export const CardProduto = ({ produto, aoAlterarFavorito }: CardProdutoProps) =>
 
     return (
         <div className="relative flex flex-col justify-between p-2.5 max-[600px]:p-2 bg-card-produto rounded-xl shadow-[0_2px_12px_rgba(59,35,20,0.06)] [transition:transform_0.2s,box-shadow_0.2s] hover:-translate-y-[5px] hover:shadow-[0_12px_26px_rgba(59,35,20,0.12)]">
+            {/* Link estendido (after:inset-0) torna o card clicável sem aninhar botões em <a>; z-10/z-20 mantêm os botões clicáveis acima. */}
             <div className="absolute top-3.5 right-3.5 max-[600px]:top-3 max-[600px]:right-3 z-20">
                 <BotaoFavorito
                     produtoId={produto.id}

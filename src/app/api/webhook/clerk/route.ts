@@ -70,6 +70,7 @@ export async function POST(requisicao: NextRequest) {
         ) {
             const dadosUsuario = montarDadosDoUsuario(eventoWebhook.data)
 
+            // Retorna 200 em erros permanentes de dados; 4xx/5xx fariam o Clerk/Svix reenviar este evento indefinidamente.
             if (!dadosUsuario) {
                 console.error(
                     `Usuário ${eventoWebhook.data.id} sem e-mail, não foi salvo`

@@ -32,6 +32,7 @@ export default clerkMiddleware(async (auth, requisicao) => {
     if (caminhoCombinaComAlgumaRota(caminhoAcessado, ROTAS_APENAS_PARA_ADMIN)) {
         const rotaDeApi = caminhoAcessado.startsWith('/api/')
 
+        // Responde 404 na API (em vez de 401/403) e redireciona páginas para não expor a existência de rotas administrativas.
         const negarAcesso = () =>
             rotaDeApi
                 ? NextResponse.json({ erro: 'Não encontrado' }, { status: 404 })

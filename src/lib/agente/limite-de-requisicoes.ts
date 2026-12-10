@@ -14,6 +14,7 @@ export function requisicaoEstaPermitida(ip: string): boolean {
     const registroAtual = registrosPorIp.get(ip);
 
     if (!registroAtual || agora - registroAtual.inicioDaJanela >= JANELA_EM_MILISSEGUNDOS) {
+        // Limita uso de memória contra enxurrada de IPs; deletar antes de reinserir move o IP ao fim do Map para a remoção FIFO descartar o mais antigo.
         if (!registroAtual && registrosPorIp.size >= MAXIMO_DE_REGISTROS_EM_MEMORIA) {
             removerRegistrosExpirados(agora);
 

@@ -54,6 +54,7 @@ export async function buscarPedidoElegivelParaAvaliacao(
             return null;
         }
 
+        // Com cacheComponents ativo no Next.js 16, connection() marca a execução como dinâmica antes de ler new Date().
         await connection();
         const dataLimiteParaAvaliacao = calcularDataLimiteParaAvaliacao(new Date());
 

@@ -90,6 +90,7 @@ export async function alternarFavorito(
             select: { produto_id: true },
         });
 
+        // Usa deleteMany e upsert idempotentes em vez de delete/create para evitar P2025/P2002 em cliques duplos ou abas simultâneas.
         if (favoritoExistente) {
             await prisma.favorito.deleteMany({
                 where: {

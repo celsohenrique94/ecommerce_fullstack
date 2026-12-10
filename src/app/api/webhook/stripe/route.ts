@@ -60,6 +60,7 @@ export async function POST(requisicao: Request) {
             );
 
             if (estoqueFoiDevolvido) {
+                // Route Handlers não suportam updateTag; expire: 0 força invalidação imediata do estoque devolvido.
                 revalidateTag("produtos", { expire: 0 });
                 revalidateTag("produto", { expire: 0 });
             }

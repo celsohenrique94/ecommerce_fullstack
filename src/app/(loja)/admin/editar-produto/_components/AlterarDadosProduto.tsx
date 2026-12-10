@@ -321,6 +321,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                         msgErro={obterErroDoCampo('ativo')}
                     />
 
+                    {/* A key força remontagem ao trocar de produto para reinicializar o estado interno sem useEffect. */}
                     <CampoDetalhes
                         key={produtoSelecionado.id}
                         classes={CLASSES_CAMPO_PADRAO}

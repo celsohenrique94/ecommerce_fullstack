@@ -40,6 +40,7 @@ export function BotaoFavorito({
             return;
         }
 
+        // Atualização otimista no store local com rollback para estadoAnterior em caso de erro ou sessão expirada.
         const estadoAnterior = favoritado;
         const proximoEstado = !estadoAnterior;
 

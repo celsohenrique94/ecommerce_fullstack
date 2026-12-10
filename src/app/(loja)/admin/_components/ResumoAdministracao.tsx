@@ -67,7 +67,7 @@ export async function ResumoAdministracao() {
                         href="/admin/pedidos"
                         className="mt-2 inline-block text-[0.8rem] font-semibold text-botao-destaque no-underline hover:underline"
                     >
-                        Gerenciar pedidos →
+                        Gerenciar pedidos
                     </Link>
                 </div>
 
@@ -77,20 +77,18 @@ export async function ResumoAdministracao() {
                             Alertas de estoque (≤ {LIMITE_ESTOQUE_BAIXO} un.)
                         </p>
                         <p
-                            className={`mt-1 text-[1.45rem] font-bold ${
-                                resumo.produtosEstoqueBaixo.length > 0
+                            className={`mt-1 text-[1.45rem] font-bold ${resumo.produtosEstoqueBaixo.length > 0
                                     ? "text-[#b91c1c]"
                                     : "text-[#166534]"
-                            }`}
+                                }`}
                         >
                             {resumo.produtosEstoqueBaixo.length}
                         </p>
                         <p className="mt-1 text-[0.78rem] text-texto-suave">
                             {resumo.produtosEstoqueBaixo.length === 0
                                 ? "Todos os produtos ativos com estoque ok"
-                                : `${totalEsgotados} esgotado(s) · ${
-                                      resumo.produtosEstoqueBaixo.length - totalEsgotados
-                                  } com estoque baixo`}
+                                : `${totalEsgotados} esgotado(s) · ${resumo.produtosEstoqueBaixo.length - totalEsgotados
+                                } com estoque baixo`}
                         </p>
                     </div>
                     {resumo.produtosEstoqueBaixo.length > 0 && (
@@ -129,17 +127,15 @@ export async function ResumoAdministracao() {
                                         {produto.nome}
                                     </span>
                                     <span
-                                        className={`shrink-0 px-2.5 py-0.5 text-[0.75rem] font-bold rounded-full ${
-                                            esgotado
+                                        className={`shrink-0 px-2.5 py-0.5 text-[0.75rem] font-bold rounded-full ${esgotado
                                                 ? "text-[#991b1b] bg-[#fee2e2]"
                                                 : "text-[#854d0e] bg-[#fef9c3]"
-                                        }`}
+                                            }`}
                                     >
                                         {esgotado
                                             ? "Esgotado"
-                                            : `${produto.estoque} ${
-                                                  produto.estoque === 1 ? "un." : "uns."
-                                              }`}
+                                            : `${produto.estoque} ${produto.estoque === 1 ? "un." : "uns."
+                                            }`}
                                     </span>
                                 </li>
                             );

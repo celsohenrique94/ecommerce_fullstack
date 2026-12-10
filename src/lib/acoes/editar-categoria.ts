@@ -105,6 +105,7 @@ export async function EditarRegistroCategoria({ categoriaSelecionada }: Parametr
             const categoriaNaoExiste = erro.code === "P2025";
 
             if (registroDuplicado) {
+                // No Prisma 7 com @prisma/adapter-pg, o nome da constraint pode vir aninhado em driverAdapterError em vez de meta.target.
                 const detalhesMeta = JSON.stringify(erro.meta ?? {}).toLowerCase();
                 const conflitoNoNome =
                     detalhesMeta.includes("nome") && !detalhesMeta.includes("slug");

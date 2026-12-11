@@ -186,7 +186,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
                     const campoInvalido =
                         campoFormulario.infoInput.id === "desconto"
                             ? campoFormulario.value.trim() === '' ||
-                              !descontoPercentualEhValido(Number(campoFormulario.value))
+                            !descontoPercentualEhValido(Number(campoFormulario.value))
                             : campoFormulario.value.trim() === '';
 
                     return (
@@ -230,6 +230,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
                 classes={CLASSES_CAMPO_PADRAO}
                 value={urlImagemProduto}
                 onChange={setUrlImagemProduto}
+                pastaDestino="produtos"
                 msgErro={tentouEnviarFormulario && urlImagemProduto.trim() === '' ? "Informe a URL da imagem" : ''}
             />
 

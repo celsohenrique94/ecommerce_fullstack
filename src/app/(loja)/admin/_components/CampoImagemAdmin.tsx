@@ -21,7 +21,7 @@ interface CampoImagemAdminProps {
     value: string;
     onChange: (novaUrl: string) => void;
     msgErro?: string;
-    pastaDestino?: "categorias";
+    pastaDestino?: "categorias" | "produtos";
 }
 
 export function CampoImagemAdmin({
@@ -74,7 +74,7 @@ export function CampoImagemAdmin({
             if (!resposta.ok || !dados.url) {
                 setErroUpload(
                     dados.erro ??
-                        "Não foi possível enviar a imagem agora. Tente novamente ou cole a URL manualmente."
+                    "Não foi possível enviar a imagem agora. Tente novamente ou cole a URL manualmente."
                 );
                 return;
             }

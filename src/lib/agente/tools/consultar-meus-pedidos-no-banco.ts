@@ -11,12 +11,13 @@ import type { FerramentaDoAgente } from "./tipos";
 
 // Mesmo fuso usado por formatarData (America/Sao_Paulo).
 const FUSO_HORARIO_DE_SAO_PAULO = "-03:00";
+const VINTE_E_QUATRO_HORAS_EM_MS = 24 * 60 * 60 * 1000;
 
 const argumentosDaConsulta = z
     .object({
         dataInicio: z.iso.date().optional(),
         dataFim: z.iso.date().optional(),
-        pagina: z.number().int().min(0).optional(),
+        pagina: z.number().int().min(0).max(100).optional(),
     })
     .refine(
         (argumentos) =>
@@ -29,38 +30,51 @@ const argumentosDaConsulta = z
         }
     );
 
-function montarFiltroDosPedidos(
+function montarFiltrosDosPedidos(
     clerkIdDoCliente: string,
     dataInicio?: string,
     dataFim?: string
-): Prisma.pedidoWhereInput {
+): {
+    filtroDosPedidos: Prisma.pedidoWhereInput;
+    filtroPedidosPagos: Prisma.pedidoWhereInput;
+} {
+    const dataLimitePedidosPendentes = new Date(Date.now() - VINTE_E_QUATRO_HORAS_EM_MS);
+    let filtroDeData: Prisma.DateTimeFilter<"pedido"> | undefined;
+
+    if (dataInicio || dataFim) {
+        filtroDeData = {};
+
+        if (dataInicio) {
+            filtroDeData.gte = new Date(
+                `${dataInicio}T00:00:00.000${FUSO_HORARIO_DE_SAO_PAULO}`
+            );
+        }
+
+        if (dataFim) {
+            // 23:59:59.999 garante que o dia final entre inteiro no filtro.
+            filtroDeData.lte = new Date(
+                `${dataFim}T23:59:59.999${FUSO_HORARIO_DE_SAO_PAULO}`
+            );
+        }
+    }
+
+    // Mesma regra da tela /meus-pedidos: oculta pendentes com mais de 24h (sessão Stripe já expirou).
     const filtroDosPedidos: Prisma.pedidoWhereInput = {
         usuario: { clerk_id: clerkIdDoCliente },
-        status: { in: ["PAGO", "PENDENTE"] },
+        OR: [
+            { status: "PAGO" },
+            { status: "PENDENTE", criado_em: { gte: dataLimitePedidosPendentes } },
+        ],
+        ...(filtroDeData ? { criado_em: filtroDeData } : {}),
     };
 
-    if (!dataInicio && !dataFim) {
-        return filtroDosPedidos;
-    }
+    const filtroPedidosPagos: Prisma.pedidoWhereInput = {
+        usuario: { clerk_id: clerkIdDoCliente },
+        status: "PAGO",
+        ...(filtroDeData ? { criado_em: filtroDeData } : {}),
+    };
 
-    const filtroDeData: Prisma.DateTimeFilter<"pedido"> = {};
-
-    if (dataInicio) {
-        filtroDeData.gte = new Date(
-            `${dataInicio}T00:00:00.000${FUSO_HORARIO_DE_SAO_PAULO}`
-        );
-    }
-
-    if (dataFim) {
-        // 23:59:59.999 garante que o dia final entre inteiro no filtro.
-        filtroDeData.lte = new Date(
-            `${dataFim}T23:59:59.999${FUSO_HORARIO_DE_SAO_PAULO}`
-        );
-    }
-
-    filtroDosPedidos.criado_em = filtroDeData;
-
-    return filtroDosPedidos;
+    return { filtroDosPedidos, filtroPedidosPagos };
 }
 
 export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}) {
@@ -73,13 +87,13 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
             return { erro: "O cliente não está logado. Peça para ele entrar na conta." };
         }
 
-        const filtroDosPedidos = montarFiltroDosPedidos(
+        const { filtroDosPedidos, filtroPedidosPagos } = montarFiltrosDosPedidos(
             clerkIdDoCliente,
             dataInicio,
             dataFim
         );
 
-        // Traz a página, o total e a soma dos pagos de uma vez.
+        // Traz a página, o total e a soma exata dos pagos no banco em paralelo.
         const [pedidosDoCliente, totalDePedidos, totalPagoAgregado] = await Promise.all([
             prisma.pedido.findMany({
                 where: filtroDosPedidos,
@@ -109,8 +123,13 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
             }),
             prisma.pedido.count({ where: filtroDosPedidos }),
             prisma.pedido.aggregate({
-                where: { ...filtroDosPedidos, status: "PAGO" },
-                _sum: { total_centavos: true },
+                where: filtroPedidosPagos,
+                _count: { _all: true },
+                _sum: {
+                    total_centavos: true,
+                    frete_centavos: true,
+                    desconto_cupom_centavos: true,
+                },
             }),
         ]);
 
@@ -150,6 +169,9 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
         }));
 
         const totalPagoEmCentavos = totalPagoAgregado._sum.total_centavos ?? 0;
+        const totalFretePagoEmCentavos = totalPagoAgregado._sum.frete_centavos ?? 0;
+        const totalDescontoCupomEmCentavos =
+            totalPagoAgregado._sum.desconto_cupom_centavos ?? 0;
 
         return {
             pedidos: pedidosFormatados,
@@ -158,8 +180,13 @@ export async function consultarMeusPedidosNoBanco(argumentosBrutos: unknown = {}
                 pagina * LIMITE_DE_PEDIDOS_POR_PAGINA + pedidosFormatados.length <
                 totalDePedidos,
             resumo: {
-                // Soma de todos os pedidos pagos do filtro, não só desta página.
+                // Totais exatos somados pelo banco sobre todos os pedidos pagos do filtro (não só desta página).
+                quantidade_pedidos_pagos: totalPagoAgregado._count?._all ?? 0,
                 total_pago_formatado: formatarValor(totalPagoEmCentavos / 100),
+                total_frete_pago_formatado: formatarValor(totalFretePagoEmCentavos / 100),
+                total_desconto_cupom_formatado: formatarValor(
+                    totalDescontoCupomEmCentavos / 100
+                ),
             },
         };
     } catch (erro) {
@@ -174,7 +201,7 @@ export const ferramentaConsultarPedidos: FerramentaDoAgente = {
         function: {
             name: "consultar_pedidos",
             description:
-                "Consulta os pedidos do cliente que está logado, dos mais recentes para os mais antigos. Aceita filtro por período e paginação. Se o resultado tiver temMais=true, ainda há pedidos além desta página.",
+                "SEMPRE chame diretamente quando o cliente perguntar sobre pedidos, entregas ou gastos (nunca pergunte antes se está logado; a ferramenta verifica a sessão). Retorna os pedidos mais recentes, paginação e o campo resumo com totais exatos já somados pelo banco para todos os pedidos pagos do filtro.",
             parameters: {
                 type: "object",
                 properties: {

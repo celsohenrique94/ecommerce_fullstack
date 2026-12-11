@@ -6,7 +6,7 @@ export { validarArquivoImagem } from "./validacao-arquivo-imagem";
 
 const TIMEOUT_UPLOAD_CLOUDINARY_MS = 15_000;
 
-const PASTAS_UPLOAD_PERMITIDAS = ["categorias"] as const;
+const PASTAS_UPLOAD_PERMITIDAS = ["categorias", "produtos"] as const;
 type PastaUploadCloudinary = (typeof PASTAS_UPLOAD_PERMITIDAS)[number];
 
 export function validarPastaUpload(valor: unknown): PastaUploadCloudinary | null | undefined {

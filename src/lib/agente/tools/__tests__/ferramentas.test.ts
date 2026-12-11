@@ -300,12 +300,17 @@ describe("ferramentas do agente", () => {
             expect(mocks.prisma.pedido.findMany).not.toHaveBeenCalled();
         });
 
-        it("consulta apenas os pedidos do cliente logado e devolve o resumo pago", async () => {
+        it("consulta apenas os pedidos do cliente logado e devolve o resumo pago exato", async () => {
             mocks.auth.mockResolvedValue({ userId: "user_123" });
             mocks.prisma.pedido.findMany.mockResolvedValue([criarPedidoDoBanco(7)]);
             mocks.prisma.pedido.count.mockResolvedValue(1);
             mocks.prisma.pedido.aggregate.mockResolvedValue({
-                _sum: { total_centavos: 5000 },
+                _count: { _all: 1 },
+                _sum: {
+                    total_centavos: 5000,
+                    frete_centavos: 1000,
+                    desconto_cupom_centavos: 500,
+                },
             });
 
             const { executores } = criarFerramentas([]);
@@ -322,14 +327,22 @@ describe("ferramentas do agente", () => {
                 }>;
                 totalDePedidos: number;
                 temMais: boolean;
-                resumo: { total_pago_formatado: string };
+                resumo: {
+                    quantidade_pedidos_pagos: number;
+                    total_pago_formatado: string;
+                    total_frete_pago_formatado: string;
+                    total_desconto_cupom_formatado: string;
+                };
             };
 
             expect(mocks.prisma.pedido.findMany).toHaveBeenCalledWith(
                 expect.objectContaining({
                     where: {
                         usuario: { clerk_id: "user_123" },
-                        status: { in: ["PAGO", "PENDENTE"] },
+                        OR: [
+                            { status: "PAGO" },
+                            { status: "PENDENTE", criado_em: { gte: expect.any(Date) } },
+                        ],
                     },
                     skip: 0,
                     take: 6,
@@ -337,7 +350,16 @@ describe("ferramentas do agente", () => {
             );
             expect(mocks.prisma.pedido.aggregate).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: expect.objectContaining({ status: "PAGO" }),
+                    where: {
+                        usuario: { clerk_id: "user_123" },
+                        status: "PAGO",
+                    },
+                    _count: { _all: true },
+                    _sum: {
+                        total_centavos: true,
+                        frete_centavos: true,
+                        desconto_cupom_centavos: true,
+                    },
                 })
             );
             expect(normalizarEspacos(resultado.pedidos[0].total_formatado)).toBe("R$ 50,00");
@@ -356,7 +378,12 @@ describe("ferramentas do agente", () => {
             ).toBe("R$ 50,00");
             expect(resultado.totalDePedidos).toBe(1);
             expect(resultado.temMais).toBe(false);
+            expect(resultado.resumo.quantidade_pedidos_pagos).toBe(1);
             expect(normalizarEspacos(resultado.resumo.total_pago_formatado)).toBe("R$ 50,00");
+            expect(normalizarEspacos(resultado.resumo.total_frete_pago_formatado)).toBe("R$ 10,00");
+            expect(normalizarEspacos(resultado.resumo.total_desconto_cupom_formatado)).toBe(
+                "R$ 5,00"
+            );
         });
 
         it("retorna entrega e frete formatado (pago ou grátis) quando registrados no pedido", async () => {

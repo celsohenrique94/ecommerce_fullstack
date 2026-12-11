@@ -302,6 +302,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
                         classes={CLASSES_CAMPO_PADRAO}
                         value={urlImagemProduto}
                         onChange={setUrlImagemProduto}
+                        pastaDestino="produtos"
                         msgErro={obterErroDoCampo('url_imagem')}
                     />
 

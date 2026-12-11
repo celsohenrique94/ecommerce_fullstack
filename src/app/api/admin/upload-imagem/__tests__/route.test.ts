@@ -87,7 +87,7 @@ describe("POST /api/admin/upload-imagem", () => {
     });
 
     it("retorna 503 amigável quando as credenciais do Cloudinary não estão configuradas", async () => {
-        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => { });
         delete process.env.CLOUDINARY_API_SECRET;
 
         const arquivo = new File(["img"], "foto.webp", { type: "image/webp" });
@@ -146,6 +146,28 @@ describe("POST /api/admin/upload-imagem", () => {
         );
     });
 
+    it("envia a imagem para a pasta produtos com assinatura válida quando informada", async () => {
+        const urlRetornada =
+            "https://res.cloudinary.com/demo/image/upload/v1/produtos/racao.jpg";
+        mocks.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ secure_url: urlRetornada }),
+        });
+
+        const arquivo = new File(["conteudo"], "racao.jpg", { type: "image/jpeg" });
+        const resposta = await POST(criarRequisicaoComArquivo(arquivo, "produtos"));
+
+        expect(resposta.status).toBe(200);
+        expect(await resposta.json()).toEqual({ url: urlRetornada });
+
+        const chamada = mocks.fetch.mock.calls[0][1] as { body: FormData };
+        const timestampEnviado = Number(chamada.body.get("timestamp"));
+        expect(chamada.body.get("folder")).toBe("produtos");
+        expect(chamada.body.get("signature")).toBe(
+            gerarAssinaturaCloudinary(timestampEnviado, "segredo_teste", "produtos")
+        );
+    });
+
     it("recusa pasta de destino fora da lista permitida", async () => {
         const arquivo = new File(["conteudo"], "foto.png", { type: "image/png" });
         const resposta = await POST(criarRequisicaoComArquivo(arquivo, "../outra-pasta"));
@@ -156,7 +178,7 @@ describe("POST /api/admin/upload-imagem", () => {
     });
 
     it("retorna 502 amigável quando o Cloudinary falha", async () => {
-        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => { });
         mocks.fetch.mockResolvedValue({ ok: false, status: 500 });
 
         const arquivo = new File(["conteudo"], "foto.png", { type: "image/png" });

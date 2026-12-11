@@ -287,8 +287,8 @@ describe("CatalogoProduto", () => {
         ).toEqual(["Bifinho", "Ração de Cães"]);
     });
 
-    it("pagina produtos de 12 em 12 com botão Carregar mais e reinicia ao alterar ordenação", () => {
-        const muitosProdutos = Array.from({ length: 15 }, (_, indice) => {
+    it("pagina produtos de 20 em 20 com botão Carregar mais e reinicia ao alterar ordenação", () => {
+        const muitosProdutos = Array.from({ length: 25 }, (_, indice) => {
             const numero = String(indice + 1).padStart(2, "0");
             return {
                 id: indice + 1,
@@ -305,21 +305,21 @@ describe("CatalogoProduto", () => {
         render(<CatalogoProduto produtos={muitosProdutos} categorias={categorias} />);
 
         expect(screen.getByText("Produto 01")).toBeInTheDocument();
-        expect(screen.getByText("Produto 12")).toBeInTheDocument();
-        expect(screen.queryByText("Produto 13")).not.toBeInTheDocument();
-        expect(screen.getByText("Mostrando 12 de 15 produtos")).toBeInTheDocument();
+        expect(screen.getByText("Produto 20")).toBeInTheDocument();
+        expect(screen.queryByText("Produto 21")).not.toBeInTheDocument();
+        expect(screen.getByText("Mostrando 20 de 25 produtos")).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Carregar mais" }));
 
-        expect(screen.getByText("Produto 15")).toBeInTheDocument();
+        expect(screen.getByText("Produto 25")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Carregar mais" })).not.toBeInTheDocument();
 
         fireEvent.change(screen.getByRole("combobox", { name: "Ordenar produtos" }), {
             target: { value: "maior-preco" },
         });
 
-        expect(screen.getByText("Mostrando 12 de 15 produtos")).toBeInTheDocument();
-        expect(screen.getByText("Produto 15")).toBeInTheDocument();
+        expect(screen.getByText("Mostrando 20 de 25 produtos")).toBeInTheDocument();
+        expect(screen.getByText("Produto 25")).toBeInTheDocument();
         expect(screen.queryByText("Produto 01")).not.toBeInTheDocument();
     });
 });

@@ -17,7 +17,7 @@ import { temDesconto } from '@/lib/utils/preco'
 import { CardProduto } from './CardProduto'
 
 const SLUG_OFERTAS = 'ofertas';
-const PRODUTOS_POR_PAGINA = 12;
+const PRODUTOS_POR_PAGINA = 20;
 
 interface Produto {
     id: number;

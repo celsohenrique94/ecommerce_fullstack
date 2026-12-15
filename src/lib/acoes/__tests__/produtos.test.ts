@@ -39,13 +39,12 @@ describe("buscarProdutosPorId", () => {
         expect(mocks.produtoFindMany).not.toHaveBeenCalled();
     });
 
-    it("retorna lista vazia sem lançar exceção quando o banco falha", async () => {
+    it("avisa a falha do banco, para o carrinho não tratar os produtos como removidos", async () => {
         const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
         mocks.produtoFindMany.mockRejectedValue(new Error("db offline"));
 
-        const produtos = await buscarProdutosPorId([1]);
+        await expect(buscarProdutosPorId([1])).rejects.toThrow("db offline");
 
-        expect(produtos).toEqual([]);
         expect(consoleError).toHaveBeenCalled();
         consoleError.mockRestore();
     });

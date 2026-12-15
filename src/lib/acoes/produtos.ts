@@ -28,6 +28,6 @@ export async function buscarProdutosPorId(ids: number[]) {
         });
     } catch (erro) {
         console.error("Erro ao buscar produtos por ID:", erro);
-        return [];
+        throw erro;
     }
 }

@@ -67,7 +67,7 @@ describe("CarrinhoCliente", () => {
         cleanup();
     });
 
-    it("mostra um aviso quando não consegue carregar os produtos", async () => {
+    it("mostra um aviso e mantém os itens quando não consegue carregar os produtos", async () => {
         mocks.buscarProdutosPorId.mockRejectedValue(new Error("banco indisponível"));
 
         render(<CarrinhoCliente />);
@@ -75,6 +75,7 @@ describe("CarrinhoCliente", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Não foi possível carregar os produtos do carrinho."
         );
+        expect(mocks.removerItemCarrinho).not.toHaveBeenCalled();
     });
 
     it("recarrega os produtos quando o cliente tenta novamente", async () => {

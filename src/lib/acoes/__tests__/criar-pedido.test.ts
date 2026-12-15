@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     auth: vi.fn(),
@@ -396,7 +396,7 @@ describe("criarPedido", () => {
         expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
     });
 
-    it("expira a sessão e retorna CUPOM_JA_UTILIZADO em caso de colisão concorrente P2002", async () => {
+    it("retorna CUPOM_JA_UTILIZADO em caso de colisão concorrente P2002", async () => {
         mocks.prisma.cupom.findUnique.mockResolvedValue({
             id: 5,
             codigo: "PET10",
@@ -411,7 +411,6 @@ describe("criarPedido", () => {
         const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, "PET10");
 
         expect(resultado).toEqual({ erro: "CUPOM_JA_UTILIZADO" });
-        expect(mocks.expirarSessaoCheckout).toHaveBeenCalledWith("cs_test_123");
     });
 
     it("retorna GENERICO sem lançar exceção quando o banco falha antes do checkout", async () => {
@@ -425,14 +424,13 @@ describe("criarPedido", () => {
         consoleError.mockRestore();
     });
 
-    it("expira a sessão órfã no Stripe e retorna GENERICO quando o banco cai durante a transação", async () => {
+    it("retorna GENERICO quando o banco cai durante a transação", async () => {
         const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
         mocks.prisma.$transaction.mockRejectedValue(new Error("db caiu na transação"));
         mocks.prisma.pedido.findUnique.mockRejectedValue(new Error("db ainda fora"));
 
         const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
 
-        expect(mocks.expirarSessaoCheckout).toHaveBeenCalledWith("cs_test_123");
         expect(resultado).toEqual({ erro: "GENERICO" });
         consoleError.mockRestore();
     });
@@ -478,5 +476,67 @@ describe("criarPedido", () => {
         expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
         expect(mocks.recuperarSessaoCheckout).toHaveBeenCalledWith("cs_cupom_expirado");
         expect(mocks.criarSessaoCheckout).toHaveBeenCalledTimes(1);
+    });
+
+    describe("nova tentativa depois de falhar a reserva de estoque", () => {
+        const INICIO_DA_PRIMEIRA_TENTATIVA = new Date("2026-12-15T12:00:01Z");
+
+        // Imita a idempotência do Stripe: repetir a chave com os mesmos dados devolve
+        // a resposta original; com dados diferentes, a requisição é recusada.
+        function simularStripeComIdempotencia() {
+            const respostasPorChave = new Map<string, { dados: string; sessao: { id: string; url: string } }>();
+            const sessoesExpiradas = new Set<string>();
+
+            mocks.criarSessaoCheckout.mockImplementation(
+                async (dados: unknown, opcoes: { idempotencyKey: string }) => {
+                    const dadosEnviados = JSON.stringify(dados);
+                    const respostaAnterior = respostasPorChave.get(opcoes.idempotencyKey);
+
+                    if (respostaAnterior) {
+                        if (respostaAnterior.dados !== dadosEnviados) {
+                            throw new Error("StripeIdempotencyError");
+                        }
+                        return respostaAnterior.sessao;
+                    }
+
+                    const id = `cs_${respostasPorChave.size + 1}`;
+                    const sessao = { id, url: `https://checkout.stripe.com/${id}` };
+                    respostasPorChave.set(opcoes.idempotencyKey, { dados: dadosEnviados, sessao });
+                    return sessao;
+                }
+            );
+            mocks.expirarSessaoCheckout.mockImplementation(async (id: string) => {
+                sessoesExpiradas.add(id);
+            });
+
+            return { sessoesExpiradas };
+        }
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ["Date"], now: INICIO_DA_PRIMEIRA_TENTATIVA });
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it.each([
+            { momento: "dentro da mesma janela de 10 segundos", segundosDepois: 5 },
+            { momento: "depois da janela de 10 segundos", segundosDepois: 30 },
+        ])("entrega um link de pagamento válido $momento", async ({ segundosDepois }) => {
+            const { sessoesExpiradas } = simularStripeComIdempotencia();
+
+            transacaoFalsa.produto.updateMany.mockResolvedValueOnce({ count: 0 });
+            const primeiraTentativa = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
+            expect(primeiraTentativa).toEqual({ erro: "ESTOQUE", produto: "Racao Premium" });
+
+            vi.setSystemTime(INICIO_DA_PRIMEIRA_TENTATIVA.getTime() + segundosDepois * 1000);
+            const segundaTentativa = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
+
+            expect(segundaTentativa).toEqual({ url: expect.any(String) });
+            const sessaoDoPedido =
+                transacaoFalsa.pedido.create.mock.calls[0][0].data.stripe_sessao_id;
+            expect(sessoesExpiradas).not.toContain(sessaoDoPedido);
+        });
     });
 });

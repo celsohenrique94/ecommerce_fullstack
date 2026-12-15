@@ -454,7 +454,7 @@ export async function criarPedido(
     } catch (erroAoReservarEstoque) {
         const codigoDoErroPrisma = (erroAoReservarEstoque as { code?: string }).code;
 
-        // Se existe pedido para esta sessão, ela é legítima (ex.: clique duplo) e não pode ser expirada
+        // Se existe pedido para esta sessão, ela é legítima (ex.: clique duplo)
         const pedidoDessaSessao = await prisma.pedido
             .findUnique({
                 where: { stripe_sessao_id: sessaoDeCheckout.id },
@@ -465,11 +465,8 @@ export async function criarPedido(
             return { url: urlDePagamento };
         }
 
-        await stripe.checkout.sessions
-            .expire(sessaoDeCheckout.id)
-            .catch((erroExpirar) => {
-                console.error("Erro ao expirar sessão órfã no Stripe:", erroExpirar);
-            });
+        // A sessão não é expirada aqui: uma nova tentativa na mesma janela de idempotência recebe
+        // esta mesma sessão do Stripe. O cliente não recebeu o link e, sem uso, ela expira sozinha.
 
         // Descartada duplicidade de stripe_sessao_id acima, P2002 vem do índice único parcial uq_pedido_usuario_cupom_ativo em corridas simultâneas.
         if (codigoDoErroPrisma === "P2002" && cupomAplicado) {

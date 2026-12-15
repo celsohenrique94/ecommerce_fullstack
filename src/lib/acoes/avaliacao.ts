@@ -48,14 +48,16 @@ export async function buscarPedidoElegivelParaAvaliacao(
         return null;
     }
 
+    // Com cacheComponents ativo no Next.js 16, connection() marca a execução como dinâmica antes de ler new Date().
+    // Fica fora do try: na pré-renderização ela é interrompida de propósito, e o catch registraria isso como erro.
+    await connection();
+
     try {
         const { userId: idDoUsuarioNoClerk } = await auth();
         if (!idDoUsuarioNoClerk) {
             return null;
         }
 
-        // Com cacheComponents ativo no Next.js 16, connection() marca a execução como dinâmica antes de ler new Date().
-        await connection();
         const dataLimiteParaAvaliacao = calcularDataLimiteParaAvaliacao(new Date());
 
         const usuario = await prisma.usuario.findUnique({

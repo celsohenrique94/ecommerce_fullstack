@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white" alt="Prisma 7" />
-  <img src="https://img.shields.io/badge/Testes_Unitários-424_passando-16a34a?logo=vitest&logoColor=white" alt="424 testes unitários" />
+  <img src="https://img.shields.io/badge/Testes_Unitários-400%2B_passando-16a34a?logo=vitest&logoColor=white" alt="Mais de 400 testes unitários" />
   <img src="https://img.shields.io/badge/Testes_E2E-10_passando-2ead33?logo=playwright&logoColor=white" alt="10 testes E2E" />
 </p>
 
@@ -77,7 +77,7 @@ Este projeto nasceu como um **laboratório prático** com o objetivo de **entend
 Ao longo da evolução do repositório, também aprofundei na prática:
 - **Organização com Git e GitHub:** entregas separadas por funcionalidade (um passo de cada vez) e checagem automática de qualidade toda vez que o código sobe para o GitHub.
 - **Confiabilidade no servidor:** tratamento de quedas de banco ou serviços externos, controle de estoque para evitar vendas duplicadas e garantia de que ações repetidas (como um clique duplo ou um aviso reenviado pelo meio de pagamento) nunca cobrem nem descontem duas vezes.
-- **Testes em dois níveis:** além dos testes individuais (**424 testes unitários**), adicionei pela primeira vez testes que abrem um navegador real e percorrem a loja como um cliente (**10 testes de fluxo completo com Playwright**).
+- **Testes em dois níveis:** além dos testes individuais (**mais de 400 testes unitários**), adicionei pela primeira vez testes que abrem um navegador real e percorrem a loja como um cliente (**10 testes de fluxo completo com Playwright**).
 - **Uso de IA com base em Harness Engineering:** utilizei um agente de IA em parte do desenvolvimento aplicando conceitos iniciais de *Harness Engineering* — criar um ambiente com regras claras do projeto (`CLAUDE.md`, `AGENTS.md`), diretrizes inspiradas nas [recomendações de Andrej Karpathy para programação com IA](https://github.com/multica-ai/andrej-karpathy-skills), roteiro de conferência, alinhamento humano antes de alterar código e travas automáticas (testes, validação de tipos e CI) para guiar o agente e garantir que cada mudança não quebre o restante da loja.
 
 ---
@@ -236,7 +236,7 @@ A loja expõe apenas 4 rotas HTTP diretas, onde existe comunicação com serviç
 - **Tratamento de falhas externas:** se o banco, a consulta de CEP ou o envio de imagem falharem, a loja exibe uma mensagem clara com opção de tentar novamente sem quebrar a página.
 - **Resposta imediata na tela:** ações como favoritar respondem na hora enquanto salvam no banco em segundo plano (desfazendo automaticamente se der erro).
 - **Testes automatizados em dois níveis:**
-  - **424 testes unitários** (76 arquivos) validando cálculos, regras de negócio, rotas e componentes.
+  - **Mais de 400 testes unitários** (76 arquivos) validando cálculos, regras de negócio, rotas e componentes.
   - **10 testes de fluxo completo no navegador (Playwright)** simulando busca, compra, frete, cupom, responsividade no celular e bloqueios de segurança.
 - **Checagem automática na nuvem (GitHub Actions):** a cada envio para o repositório, o GitHub instala o projeto do zero e roda testes, verificação de tipos e padronização de código automaticamente.
 
@@ -253,7 +253,7 @@ A loja expõe apenas 4 rotas HTTP diretas, onde existe comunicação com serviç
 | **Estado e Validação** | Zustand, Zod | Controle do carrinho/favoritos na tela e validação de dados no servidor |
 | **Banco de Dados** | PostgreSQL (Supabase), Prisma 7 | Armazenamento principal, modelagem e histórico de migrations |
 | **Serviços Externos** | Clerk, Stripe, Cloudinary, ViaCEP, Groq | Login, pagamentos, upload de imagens, frete por CEP e assistente de IA |
-| **Testes e Qualidade** | Vitest, Testing Library, Playwright, ESLint, GitHub Actions | 424 testes unitários, 10 testes E2E no navegador e validação automática no push |
+| **Testes e Qualidade** | Vitest, Testing Library, Playwright, ESLint, GitHub Actions | Mais de 400 testes unitários, 10 testes E2E no navegador e validação automática no push |
 
 ---
 
@@ -298,7 +298,7 @@ A loja expõe apenas 4 rotas HTTP diretas, onde existe comunicação com serviç
 | `npm run dev` | Sobe a loja em modo de desenvolvimento (`localhost:3000`) |
 | `npm run build` | Gera a versão otimizada de produção |
 | `npm start` | Inicia a loja usando o build de produção |
-| `npm test` | Roda todos os 424 testes unitários (Vitest) |
+| `npm test` | Roda todos os testes unitários (mais de 400, com Vitest) |
 | `npm run test:e2e` | Compila a loja e roda os 10 testes reais no navegador (Playwright) |
 | `npm run lint` | Verifica regras de padronização de código (ESLint) |
 

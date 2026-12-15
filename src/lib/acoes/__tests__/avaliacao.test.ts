@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     auth: vi.fn(),
+    connection: vi.fn(),
     updateTag: vi.fn(),
     prisma: {
         usuario: { findUnique: vi.fn() },
@@ -19,7 +20,7 @@ vi.mock("next/cache", () => ({
 }));
 
 vi.mock("next/server", () => ({
-    connection: vi.fn(),
+    connection: mocks.connection,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -141,6 +142,17 @@ describe("avaliacao - regras de elegibilidade e criação", () => {
             sucesso: false,
             erro: "Você já avaliou este produto para essa compra.",
         });
+    });
+
+    it("deixa o Next.js tratar a interrupção da pré-renderização, sem registrar como erro", async () => {
+        const interrupcaoDoNext = new Error("connection() rejects when the prerender is complete");
+        mocks.connection.mockRejectedValue(interrupcaoDoNext);
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+        await expect(buscarPedidoElegivelParaAvaliacao(5)).rejects.toBe(interrupcaoDoNext);
+
+        expect(consoleError).not.toHaveBeenCalled();
+        consoleError.mockRestore();
     });
 
     it("retorna falha segura quando o banco falha na verificação de elegibilidade", async () => {

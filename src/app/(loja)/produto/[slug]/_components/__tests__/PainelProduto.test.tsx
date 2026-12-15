@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/image", () => ({
     default: (props: Record<string, unknown>) => {
         const { src, alt } = props;
+        // eslint-disable-next-line @next/next/no-img-element
         return <img src={String(src)} alt={String(alt)} />;
     },
 }));

@@ -50,3 +50,6 @@ next-env.d.ts
 .claude/
 .windsurf/
 skills-lock.json
+
+# documentação local
+/docs/como-funciona.md

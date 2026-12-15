@@ -10,3 +10,12 @@ export function formatarData(data: Date): string {
         timeZone: "America/Sao_Paulo",
     });
 }
+
+// A quantidade de asteriscos é fixa para não revelar o tamanho do nome.
+export function mascararNome(nomeCompleto: string): string {
+    const partesDoNome = nomeCompleto.trim().split(/\s+/);
+    const primeiroEUltimoNome =
+        partesDoNome.length > 1 ? [partesDoNome[0], partesDoNome[partesDoNome.length - 1]] : partesDoNome;
+
+    return primeiroEUltimoNome.map((parte) => `${parte.charAt(0)}****`).join(" ");
+}

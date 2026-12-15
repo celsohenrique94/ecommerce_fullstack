@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { mascararNome } from "@/lib/utils/formatar";
 
 export interface AvaliacaoDoProduto {
     id: number;
@@ -51,7 +52,7 @@ async function consultarAvaliacoesNoBanco(produtoId: number) {
         nota: avaliacao.nota,
         comentario: avaliacao.comentario,
         criadoEm: avaliacao.criado_em,
-        nomeAutor: avaliacao.usuario.nome,
+        nomeAutor: mascararNome(avaliacao.usuario.nome),
     }));
 
     const mediaDasNotas =

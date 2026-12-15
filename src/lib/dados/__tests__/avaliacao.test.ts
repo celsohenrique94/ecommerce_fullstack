@@ -32,7 +32,7 @@ describe("buscarAvaliacoesDoProduto", () => {
         });
     });
 
-    it("retorna lista, média e quantidade quando a consulta funciona", async () => {
+    it("retorna lista, média e quantidade, sem expor o nome completo, quando a consulta funciona", async () => {
         const dataCriacao = new Date("2026-12-01T12:00:00Z");
         mocks.prisma.avaliacao.findMany.mockResolvedValue([
             {
@@ -40,7 +40,7 @@ describe("buscarAvaliacoesDoProduto", () => {
                 nota: 5,
                 comentario: "Ótimo",
                 criado_em: dataCriacao,
-                usuario: { nome: "Ana" },
+                usuario: { nome: "Maria Silva" },
             },
         ]);
         mocks.prisma.avaliacao.aggregate.mockResolvedValue({
@@ -59,7 +59,7 @@ describe("buscarAvaliacoesDoProduto", () => {
                     nota: 5,
                     comentario: "Ótimo",
                     criadoEm: dataCriacao,
-                    nomeAutor: "Ana",
+                    nomeAutor: "M**** S****",
                 },
             ],
             mediaDasNotas: 4.5,

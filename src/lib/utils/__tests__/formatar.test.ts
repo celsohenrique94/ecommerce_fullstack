@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatarData, formatarValor } from "../formatar";
+import { formatarData, formatarValor, mascararNome } from "../formatar";
 
 function normalizarEspacos(texto: string): string {
     return texto.replace(/\u00A0/g, " ");
@@ -27,5 +27,16 @@ describe("formatarData", () => {
         const data = new Date("2026-01-01T02:00:00.000Z");
 
         expect(formatarData(data)).toBe("31 de dezembro de 2025");
+    });
+});
+
+describe("mascararNome", () => {
+    it.each([
+        ["Maria Silva", "M**** S****"],
+        ["Ana", "A****"],
+        ["João da Silva Souza", "J**** S****"],
+        ["  Érica   Lima ", "É**** L****"],
+    ])("mascara %j como %j", (nomeCompleto, nomeMascarado) => {
+        expect(mascararNome(nomeCompleto)).toBe(nomeMascarado);
     });
 });

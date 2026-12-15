@@ -1,51 +1,46 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+    prisma: {
+        $queryRaw: vi.fn(),
+        limite_assistente: { deleteMany: vi.fn() },
+    },
+}));
+
+vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
 
 import { requisicaoEstaPermitida } from "../limite-de-requisicoes";
 
 describe("limite de requisições do chat", () => {
-    afterEach(() => {
-        vi.useRealTimers();
+    beforeEach(() => {
+        vi.resetAllMocks();
+        mocks.prisma.limite_assistente.deleteMany.mockResolvedValue({ count: 0 });
     });
 
-    it("permite até 20 requisições por minuto para o mesmo IP", () => {
-        for (let contagem = 0; contagem < 20; contagem++) {
-            expect(requisicaoEstaPermitida("ip-permitido")).toBe(true);
-        }
+    it("permite a 20ª requisição da janela e bloqueia a 21ª", async () => {
+        mocks.prisma.$queryRaw.mockResolvedValueOnce([{ quantidade: 20 }]);
+        expect(await requisicaoEstaPermitida("ip-a")).toBe(true);
 
-        expect(requisicaoEstaPermitida("ip-permitido")).toBe(false);
+        mocks.prisma.$queryRaw.mockResolvedValueOnce([{ quantidade: 21 }]);
+        expect(await requisicaoEstaPermitida("ip-a")).toBe(false);
     });
 
-    it("libera o IP novamente depois da janela de um minuto", () => {
-        vi.useFakeTimers();
-        vi.setSystemTime(new Date("2026-01-01T12:00:00.000Z"));
+    it("apaga registros vencidos somente quando uma nova janela começa", async () => {
+        mocks.prisma.$queryRaw.mockResolvedValueOnce([{ quantidade: 2 }]);
+        await requisicaoEstaPermitida("ip-a");
+        expect(mocks.prisma.limite_assistente.deleteMany).not.toHaveBeenCalled();
 
-        for (let contagem = 0; contagem < 20; contagem++) {
-            requisicaoEstaPermitida("ip-da-janela");
-        }
-        expect(requisicaoEstaPermitida("ip-da-janela")).toBe(false);
-
-        vi.setSystemTime(new Date("2026-01-01T12:01:00.000Z"));
-
-        expect(requisicaoEstaPermitida("ip-da-janela")).toBe(true);
+        mocks.prisma.$queryRaw.mockResolvedValueOnce([{ quantidade: 1 }]);
+        await requisicaoEstaPermitida("ip-a");
+        expect(mocks.prisma.limite_assistente.deleteMany).toHaveBeenCalledTimes(1);
     });
 
-    it("trata cada IP separadamente", () => {
-        for (let contagem = 0; contagem < 20; contagem++) {
-            requisicaoEstaPermitida("ip-a");
-        }
-        expect(requisicaoEstaPermitida("ip-a")).toBe(false);
+    it("permite a requisição mesmo quando a limpeza dos vencidos falha", async () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        mocks.prisma.$queryRaw.mockResolvedValue([{ quantidade: 1 }]);
+        mocks.prisma.limite_assistente.deleteMany.mockRejectedValue(new Error("falha na limpeza"));
 
-        expect(requisicaoEstaPermitida("ip-b")).toBe(true);
-    });
-
-    it("mantém o funcionamento sob grande volume de IPs distintos sem travar", () => {
-        for (let indice = 0; indice < 1100; indice++) {
-            expect(requisicaoEstaPermitida(`ip-lote-${indice}`)).toBe(true);
-        }
-
-        for (let contagem = 1; contagem < 20; contagem++) {
-            expect(requisicaoEstaPermitida("ip-lote-1099")).toBe(true);
-        }
-        expect(requisicaoEstaPermitida("ip-lote-1099")).toBe(false);
+        expect(await requisicaoEstaPermitida("ip-a")).toBe(true);
+        consoleError.mockRestore();
     });
 });

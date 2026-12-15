@@ -1,50 +1,40 @@
-const JANELA_EM_MILISSEGUNDOS = 60_000;
+import { prisma } from "@/lib/prisma";
+
+const JANELA_EM_SEGUNDOS = 60;
 const MAXIMO_DE_REQUISICOES_POR_JANELA = 20;
-const MAXIMO_DE_REGISTROS_EM_MEMORIA = 1000;
 
-interface RegistroDeRequisicoes {
-    quantidade: number;
-    inicioDaJanela: number;
-}
+export async function requisicaoEstaPermitida(ip: string): Promise<boolean> {
+    // Conta em um único comando para que requisições simultâneas, mesmo em servidores diferentes, não furem o limite.
+    // Usa o relógio do banco e para de somar logo acima do limite, para a quantidade não estourar o SMALLINT.
+    const [{ quantidade }] = await prisma.$queryRaw<{ quantidade: number }[]>`
+        INSERT INTO limite_assistente AS registro (ip, quantidade, inicio_da_janela)
+        VALUES (${ip}, 1, now())
+        ON CONFLICT (ip) DO UPDATE SET
+            quantidade = CASE
+                WHEN registro.inicio_da_janela <= now() - make_interval(secs => ${JANELA_EM_SEGUNDOS}) THEN 1
+                ELSE LEAST(registro.quantidade + 1, ${MAXIMO_DE_REQUISICOES_POR_JANELA + 1})
+            END,
+            inicio_da_janela = CASE
+                WHEN registro.inicio_da_janela <= now() - make_interval(secs => ${JANELA_EM_SEGUNDOS}) THEN now()
+                ELSE registro.inicio_da_janela
+            END
+        RETURNING quantidade`;
 
-const registrosPorIp = new Map<string, RegistroDeRequisicoes>();
-
-export function requisicaoEstaPermitida(ip: string): boolean {
-    const agora = Date.now();
-    const registroAtual = registrosPorIp.get(ip);
-
-    if (!registroAtual || agora - registroAtual.inicioDaJanela >= JANELA_EM_MILISSEGUNDOS) {
-        // Limita uso de memória contra enxurrada de IPs; deletar antes de reinserir move o IP ao fim do Map para a remoção FIFO descartar o mais antigo.
-        if (!registroAtual && registrosPorIp.size >= MAXIMO_DE_REGISTROS_EM_MEMORIA) {
-            removerRegistrosExpirados(agora);
-
-            if (registrosPorIp.size >= MAXIMO_DE_REGISTROS_EM_MEMORIA) {
-                const ipMaisAntigo = registrosPorIp.keys().next().value;
-                if (ipMaisAntigo !== undefined) {
-                    registrosPorIp.delete(ipMaisAntigo);
-                }
-            }
-        }
-
-        registrosPorIp.delete(ip);
-        registrosPorIp.set(ip, { quantidade: 1, inicioDaJanela: agora });
-
-        return true;
+    if (quantidade === 1) {
+        await removerRegistrosExpirados();
     }
 
-    if (registroAtual.quantidade >= MAXIMO_DE_REQUISICOES_POR_JANELA) {
-        return false;
-    }
-
-    registroAtual.quantidade += 1;
-
-    return true;
+    return quantidade <= MAXIMO_DE_REQUISICOES_POR_JANELA;
 }
 
-function removerRegistrosExpirados(agora: number): void {
-    for (const [ip, registro] of registrosPorIp) {
-        if (agora - registro.inicioDaJanela >= JANELA_EM_MILISSEGUNDOS) {
-            registrosPorIp.delete(ip);
-        }
+async function removerRegistrosExpirados(): Promise<void> {
+    try {
+        await prisma.limite_assistente.deleteMany({
+            where: {
+                inicio_da_janela: { lt: new Date(Date.now() - JANELA_EM_SEGUNDOS * 1000) },
+            },
+        });
+    } catch (erro) {
+        console.error("Erro ao limpar registros vencidos do limite do chat:", erro);
     }
 }

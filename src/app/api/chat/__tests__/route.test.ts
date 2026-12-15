@@ -96,13 +96,13 @@ describe("POST /api/chat", () => {
     beforeEach(() => {
         vi.resetAllMocks();
         process.env.GROQ_API_KEY = "chave-de-teste";
-        mocks.requisicaoEstaPermitida.mockReturnValue(true);
+        mocks.requisicaoEstaPermitida.mockResolvedValue(true);
         mocks.ferramentas.executores = {};
         mocks.itensDoCarrinhoRecebidos = [];
     });
 
     it("responde 429 quando o limite de requisições é atingido", async () => {
-        mocks.requisicaoEstaPermitida.mockReturnValue(false);
+        mocks.requisicaoEstaPermitida.mockResolvedValue(false);
 
         const resposta = await POST(
             criarRequisicao({ messages: [{ role: "user", content: "oi" }] })
@@ -110,6 +110,19 @@ describe("POST /api/chat", () => {
 
         expect(resposta.status).toBe(429);
         expect(mocks.criarRespostaDoGroq).not.toHaveBeenCalled();
+    });
+
+    it("responde 500 sem chamar a IA quando não consegue consultar o limite", async () => {
+        const espiaoDeErro = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        mocks.requisicaoEstaPermitida.mockRejectedValue(new Error("banco fora do ar"));
+
+        const resposta = await POST(
+            criarRequisicao({ messages: [{ role: "user", content: "oi" }] })
+        );
+
+        expect(resposta.status).toBe(500);
+        expect(mocks.criarRespostaDoGroq).not.toHaveBeenCalled();
+        espiaoDeErro.mockRestore();
     });
 
     it("responde 400 quando não há mensagens", async () => {

@@ -131,6 +131,12 @@ model avaliacao {
   @@index([usuario_id], map: "idx_avaliacao_usuario_id")
 }
 
+model limite_assistente {
+  ip               String   @id(map: "pk_limite_assistente")
+  quantidade       Int      @db.SmallInt
+  inicio_da_janela DateTime @db.Timestamptz(6)
+}
+
 enum status_pedido {
   PENDENTE
   PAGO

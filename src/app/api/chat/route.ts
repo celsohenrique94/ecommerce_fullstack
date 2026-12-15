@@ -116,14 +116,14 @@ export async function POST(requisicao: Request) {
     const ipDoCliente =
         requisicao.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "desconhecido";
 
-    if (!requisicaoEstaPermitida(ipDoCliente)) {
-        return NextResponse.json(
-            { erro: "Muitas mensagens em pouco tempo. Aguarde um instante." },
-            { status: 429 }
-        );
-    }
-
     try {
+        if (!(await requisicaoEstaPermitida(ipDoCliente))) {
+            return NextResponse.json(
+                { erro: "Muitas mensagens em pouco tempo. Aguarde um instante." },
+                { status: 429 }
+            );
+        }
+
         let corpoBruto: unknown;
         try {
             corpoBruto = await requisicao.json();

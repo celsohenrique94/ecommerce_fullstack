@@ -4,7 +4,7 @@ import {
     VALOR_MINIMO_FRETE_GRATIS_CENTAVOS,
     calcularFreteEmCentavos,
     calcularValorRestanteParaFreteGratis,
-    cepEhValido,
+    cepValido,
     formatarCep,
     limparCep,
     obterDadosFretePorUf,
@@ -14,9 +14,9 @@ describe("utilitários de frete", () => {
     it("limpa, valida e formata CEPs corretamente", () => {
         expect(limparCep("83005-000")).toBe("83005000");
         expect(limparCep("83005000999")).toBe("83005000");
-        expect(cepEhValido("83005-000")).toBe(true);
-        expect(cepEhValido("8300500")).toBe(false);
-        expect(cepEhValido("830050001")).toBe(false);
+        expect(cepValido("83005-000")).toBe(true);
+        expect(cepValido("8300500")).toBe(false);
+        expect(cepValido("830050001")).toBe(false);
         expect(formatarCep("83005")).toBe("83005");
         expect(formatarCep("83005000")).toBe("83005-000");
     });

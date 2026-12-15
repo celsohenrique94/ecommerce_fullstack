@@ -10,7 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import {
     calcularDescontoCupomEmCentavos,
-    codigoCupomEhValido,
+    codigoCupomValido,
     cupomEstaExpirado,
     normalizarCodigoCupom,
 } from "@/lib/utils/cupom";
@@ -137,7 +137,7 @@ export async function criarPedido(
     if (codigoCupomInformado !== undefined && codigoCupomInformado !== "") {
         if (
             typeof codigoCupomInformado !== "string" ||
-            !codigoCupomEhValido(codigoCupomInformado)
+            !codigoCupomValido(codigoCupomInformado)
         ) {
             return { erro: "CUPOM_INVALIDO" };
         }

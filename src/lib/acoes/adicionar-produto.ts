@@ -9,11 +9,11 @@ import {
 } from "@/lib/imagens/url-de-imagem-cloudinary";
 import { prisma } from "@/lib/prisma";
 import {
-    descontoPercentualEhValido,
+    descontoPercentualValido,
     MENSAGEM_DESCONTO_INVALIDO,
 } from "@/lib/utils/preco";
 
-import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "./verificar-admin";
 
 interface DadosNovoProduto {
     nome: string;
@@ -32,7 +32,7 @@ interface InserirProdutoNoBancoParams {
 }
 
 export async function inserirProdutoNoBanco({ novoProduto }: InserirProdutoNoBancoParams) {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return { sucesso: false, erro: "Acesso negado." };
     }
 
@@ -47,7 +47,7 @@ export async function inserirProdutoNoBanco({ novoProduto }: InserirProdutoNoBan
 
         const descontoPercentual = novoProduto.desconto_percentual ?? 0;
 
-        if (!descontoPercentualEhValido(descontoPercentual)) {
+        if (!descontoPercentualValido(descontoPercentual)) {
             return {
                 sucesso: false,
                 campo: "desconto_percentual",

@@ -18,11 +18,11 @@ export function normalizarCodigoCupom(codigo: string): string {
     return codigo.trim().toUpperCase();
 }
 
-export function codigoCupomEhValido(codigo: string): boolean {
+export function codigoCupomValido(codigo: string): boolean {
     return PADRAO_CODIGO_CUPOM.test(normalizarCodigoCupom(codigo));
 }
 
-export function descontoCupomEhValido(descontoPercentual: number): boolean {
+export function descontoCupomValido(descontoPercentual: number): boolean {
     return (
         Number.isInteger(descontoPercentual) &&
         descontoPercentual >= DESCONTO_CUPOM_MINIMO_PERCENTUAL &&
@@ -30,7 +30,7 @@ export function descontoCupomEhValido(descontoPercentual: number): boolean {
     );
 }
 
-export function valorMinimoCupomEhValido(valorMinimoCentavos: number): boolean {
+export function valorMinimoCupomValido(valorMinimoCentavos: number): boolean {
     return Number.isInteger(valorMinimoCentavos) && valorMinimoCentavos >= 0;
 }
 
@@ -89,7 +89,7 @@ export function calcularDescontoCupomEmCentavos(
     subtotalCentavos: number,
     descontoPercentual: number
 ): number {
-    if (subtotalCentavos <= 0 || !descontoCupomEhValido(descontoPercentual)) {
+    if (subtotalCentavos <= 0 || !descontoCupomValido(descontoPercentual)) {
         return 0;
     }
 

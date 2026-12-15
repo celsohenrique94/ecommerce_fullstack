@@ -15,12 +15,12 @@ import { CampoInput } from "@/components/CampoInput";
 import { CLASSES_MENSAGEM_ERRO_FORMULARIO } from "@/components/classes-formulario";
 import { inserirCupomNoBanco } from "@/lib/acoes/adicionar-cupom";
 import {
-    codigoCupomEhValido,
-    descontoCupomEhValido,
+    codigoCupomValido,
+    descontoCupomValido,
     MENSAGEM_CODIGO_CUPOM_INVALIDO,
     MENSAGEM_DESCONTO_CUPOM_INVALIDO,
     MENSAGEM_VALOR_MINIMO_CUPOM_INVALIDO,
-    valorMinimoCupomEhValido,
+    valorMinimoCupomValido,
 } from "@/lib/utils/cupom";
 
 export function InserirDadosCupom() {
@@ -37,13 +37,13 @@ export function InserirDadosCupom() {
     );
     const [estaEnviando, setEstaEnviando] = useState(false);
 
-    const codigoValido = codigoCupomEhValido(codigoCupom);
+    const codigoValido = codigoCupomValido(codigoCupom);
     const descontoValido =
         descontoPercentual.trim() !== "" &&
-        descontoCupomEhValido(Number(descontoPercentual));
+        descontoCupomValido(Number(descontoPercentual));
     const valorMinimoValido =
         valorMinimoCentavos.trim() !== "" &&
-        valorMinimoCupomEhValido(Number(valorMinimoCentavos));
+        valorMinimoCupomValido(Number(valorMinimoCentavos));
 
     async function aoEnviarFormulario(evento: React.SubmitEvent<HTMLFormElement>) {
         evento.preventDefault();

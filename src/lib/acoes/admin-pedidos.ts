@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { type StatusEntrega, validarStatusEntrega } from "@/lib/utils/entrega";
 
-import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "./verificar-admin";
 
 interface ParametrosAtualizarEntrega {
     pedidoId: number;
@@ -19,7 +19,7 @@ export async function atualizarStatusEntregaPedido({
     pedidoId,
     statusEntrega,
 }: ParametrosAtualizarEntrega): Promise<ResultadoAtualizarEntrega> {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return { sucesso: false, erro: "Acesso negado." };
     }
 

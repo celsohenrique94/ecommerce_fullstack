@@ -2,37 +2,37 @@ import { describe, expect, it } from "vitest";
 
 import {
     calcularDescontoCupomEmCentavos,
-    codigoCupomEhValido,
+    codigoCupomValido,
     converterDataFimDoDiaSaoPaulo,
     cupomEstaExpirado,
-    descontoCupomEhValido,
+    descontoCupomValido,
     formatarDataParaInputDate,
     normalizarCodigoCupom,
-    valorMinimoCupomEhValido,
+    valorMinimoCupomValido,
 } from "../cupom";
 
 describe("utilitários de cupom", () => {
     it("normaliza e valida códigos de cupom", () => {
         expect(normalizarCodigoCupom("  bemvindo10  ")).toBe("BEMVINDO10");
-        expect(codigoCupomEhValido("PET-15_OK")).toBe(true);
-        expect(codigoCupomEhValido("AB")).toBe(false);
-        expect(codigoCupomEhValido("COM ESPACO")).toBe(false);
-        expect(codigoCupomEhValido("CUPOM@10")).toBe(false);
+        expect(codigoCupomValido("PET-15_OK")).toBe(true);
+        expect(codigoCupomValido("AB")).toBe(false);
+        expect(codigoCupomValido("COM ESPACO")).toBe(false);
+        expect(codigoCupomValido("CUPOM@10")).toBe(false);
     });
 
     it("valida desconto percentual inteiro de 1 a 20", () => {
-        expect(descontoCupomEhValido(1)).toBe(true);
-        expect(descontoCupomEhValido(20)).toBe(true);
-        expect(descontoCupomEhValido(0)).toBe(false);
-        expect(descontoCupomEhValido(21)).toBe(false);
-        expect(descontoCupomEhValido(10.5)).toBe(false);
+        expect(descontoCupomValido(1)).toBe(true);
+        expect(descontoCupomValido(20)).toBe(true);
+        expect(descontoCupomValido(0)).toBe(false);
+        expect(descontoCupomValido(21)).toBe(false);
+        expect(descontoCupomValido(10.5)).toBe(false);
     });
 
     it("valida valor mínimo em centavos inteiro >= 0", () => {
-        expect(valorMinimoCupomEhValido(0)).toBe(true);
-        expect(valorMinimoCupomEhValido(10000)).toBe(true);
-        expect(valorMinimoCupomEhValido(-1)).toBe(false);
-        expect(valorMinimoCupomEhValido(10.5)).toBe(false);
+        expect(valorMinimoCupomValido(0)).toBe(true);
+        expect(valorMinimoCupomValido(10000)).toBe(true);
+        expect(valorMinimoCupomValido(-1)).toBe(false);
+        expect(valorMinimoCupomValido(10.5)).toBe(false);
     });
 
     it("converte data YYYY-MM-DD para fim do dia em São Paulo e rejeita datas inválidas", () => {

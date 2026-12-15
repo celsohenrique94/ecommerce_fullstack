@@ -58,7 +58,7 @@ export function limparCep(cep: string): string {
     return cep.replace(/\D/g, "").slice(0, 8);
 }
 
-export function cepEhValido(cep: string): boolean {
+export function cepValido(cep: string): boolean {
     return /^\d{8}$/.test(cep.replace(/\D/g, ""));
 }
 

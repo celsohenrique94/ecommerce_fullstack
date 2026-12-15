@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { usuarioLogadoEhAdministrador } from "@/lib/acoes/verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "@/lib/acoes/verificar-admin";
 import {
     enviarImagemParaCloudinary,
     validarArquivoImagem,
@@ -8,7 +8,7 @@ import {
 } from "@/lib/imagens/upload-cloudinary";
 
 export async function POST(requisicao: Request) {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return NextResponse.json({ erro: "Acesso negado." }, { status: 403 });
     }
 

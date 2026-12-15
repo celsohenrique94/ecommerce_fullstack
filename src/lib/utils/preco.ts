@@ -4,7 +4,7 @@ export const DESCONTO_MAXIMO_PERCENTUAL = 65;
 export const MENSAGEM_DESCONTO_INVALIDO =
     "Informe um desconto inteiro entre 0 e 65.";
 
-export function descontoPercentualEhValido(descontoPercentual: number): boolean {
+export function descontoPercentualValido(descontoPercentual: number): boolean {
     return (
         Number.isInteger(descontoPercentual) &&
         descontoPercentual >= DESCONTO_MINIMO_PERCENTUAL &&

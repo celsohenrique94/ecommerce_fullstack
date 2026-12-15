@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
  * são chamadas por POST direto e não passam por essa verificação.
  * Por isso cada action administrativa precisa confirmar a permissão aqui.
  */
-export async function usuarioLogadoEhAdministrador(): Promise<boolean> {
+export async function usuarioPossuiPermissaoDeAdmin(): Promise<boolean> {
     const { userId } = await auth();
 
     if (!userId) return false;

@@ -14,7 +14,7 @@ import { CampoInputText, type CampoInputTextProps } from "@/components/CampoInpu
 import { CLASSES_MENSAGEM_ERRO_FORMULARIO } from "@/components/classes-formulario";
 import { inserirProdutoNoBanco } from "@/lib/acoes/adicionar-produto";
 import {
-    descontoPercentualEhValido,
+    descontoPercentualValido,
     MENSAGEM_DESCONTO_INVALIDO,
 } from "@/lib/utils/preco";
 
@@ -130,16 +130,16 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
         setTentouEnviarFormulario(true);
         setErroDoServidor(null);
 
-        const descontoEhValido =
+        const descontoValido =
             descontoPercentual.trim() !== '' &&
-            descontoPercentualEhValido(Number(descontoPercentual));
+            descontoPercentualValido(Number(descontoPercentual));
 
         const existeCampoObrigatorioVazio =
             !nomeProduto.trim() ||
             !slugProduto.trim() ||
             !descricaoProduto.trim() ||
             !precoEmReais ||
-            !descontoEhValido ||
+            !descontoValido ||
             !quantidadeEmEstoque ||
             !urlImagemProduto.trim() ||
             !categoriaSelecionadaId ||
@@ -186,7 +186,7 @@ export function InserirDadosProduto({ categorias }: InserirDadosProdutoProps) {
                     const campoInvalido =
                         campoFormulario.infoInput.id === "desconto"
                             ? campoFormulario.value.trim() === '' ||
-                            !descontoPercentualEhValido(Number(campoFormulario.value))
+                            !descontoPercentualValido(Number(campoFormulario.value))
                             : campoFormulario.value.trim() === '';
 
                     return (

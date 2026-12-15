@@ -26,7 +26,7 @@ export function assinarMensagemDoAssistente(conteudo: string): string {
         .digest("hex");
 }
 
-export function assinaturaDaMensagemEhValida(
+export function assinaturaDaMensagemValida(
     conteudo: string,
     assinatura: unknown
 ): boolean {

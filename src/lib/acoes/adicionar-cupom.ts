@@ -5,18 +5,18 @@ import { updateTag } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
-    codigoCupomEhValido,
+    codigoCupomValido,
     converterDataFimDoDiaSaoPaulo,
-    descontoCupomEhValido,
+    descontoCupomValido,
     MENSAGEM_CODIGO_CUPOM_INVALIDO,
     MENSAGEM_DATA_VALIDADE_INVALIDA,
     MENSAGEM_DESCONTO_CUPOM_INVALIDO,
     MENSAGEM_VALOR_MINIMO_CUPOM_INVALIDO,
     normalizarCodigoCupom,
-    valorMinimoCupomEhValido,
+    valorMinimoCupomValido,
 } from "@/lib/utils/cupom";
 
-import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "./verificar-admin";
 
 export interface DadosNovoCupom {
     codigo: string;
@@ -31,7 +31,7 @@ interface InserirCupomNoBancoParams {
 }
 
 export async function inserirCupomNoBanco({ novoCupom }: InserirCupomNoBancoParams) {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return { sucesso: false, erro: "Acesso negado." };
     }
 
@@ -40,7 +40,7 @@ export async function inserirCupomNoBanco({ novoCupom }: InserirCupomNoBancoPara
         const valorMinimoCentavos = novoCupom.valor_minimo_centavos ?? 0;
         const dataValidadeTexto = novoCupom.valido_ate?.trim() ?? "";
 
-        if (!codigoCupomEhValido(codigoLimpo)) {
+        if (!codigoCupomValido(codigoLimpo)) {
             return {
                 sucesso: false,
                 campo: "codigo",
@@ -48,7 +48,7 @@ export async function inserirCupomNoBanco({ novoCupom }: InserirCupomNoBancoPara
             };
         }
 
-        if (!descontoCupomEhValido(novoCupom.desconto_percentual)) {
+        if (!descontoCupomValido(novoCupom.desconto_percentual)) {
             return {
                 sucesso: false,
                 campo: "desconto_percentual",
@@ -56,7 +56,7 @@ export async function inserirCupomNoBanco({ novoCupom }: InserirCupomNoBancoPara
             };
         }
 
-        if (!valorMinimoCupomEhValido(valorMinimoCentavos)) {
+        if (!valorMinimoCupomValido(valorMinimoCentavos)) {
             return {
                 sucesso: false,
                 campo: "valor_minimo_centavos",

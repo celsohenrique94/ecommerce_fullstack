@@ -15,13 +15,13 @@ import { CampoInput } from "@/components/CampoInput";
 import { CampoInputSelect } from "@/components/CampoInputSelect";
 import { EditarRegistroCupom } from "@/lib/acoes/editar-cupom";
 import {
-    codigoCupomEhValido,
-    descontoCupomEhValido,
+    codigoCupomValido,
+    descontoCupomValido,
     MENSAGEM_CODIGO_CUPOM_INVALIDO,
     MENSAGEM_DESCONTO_CUPOM_INVALIDO,
     MENSAGEM_VALOR_MINIMO_CUPOM_INVALIDO,
     normalizarCodigoCupom,
-    valorMinimoCupomEhValido,
+    valorMinimoCupomValido,
 } from "@/lib/utils/cupom";
 
 interface Cupom {
@@ -86,7 +86,7 @@ export function AlterarDadosCupom({ cupons }: AlterarDadosCupomProps) {
 
         if (!cupomSelecionado || !houveAlteracao || estaEnviando) return;
 
-        if (!codigoCupomEhValido(codigoCupom)) {
+        if (!codigoCupomValido(codigoCupom)) {
             setErroFormulario({ campo: "codigo", mensagem: MENSAGEM_CODIGO_CUPOM_INVALIDO });
             setMensagemSucesso("");
             return;
@@ -94,7 +94,7 @@ export function AlterarDadosCupom({ cupons }: AlterarDadosCupomProps) {
 
         if (
             descontoPercentual.trim() === "" ||
-            !descontoCupomEhValido(Number(descontoPercentual))
+            !descontoCupomValido(Number(descontoPercentual))
         ) {
             setErroFormulario({
                 campo: "desconto_percentual",
@@ -106,7 +106,7 @@ export function AlterarDadosCupom({ cupons }: AlterarDadosCupomProps) {
 
         if (
             valorMinimoCentavos.trim() === "" ||
-            !valorMinimoCupomEhValido(Number(valorMinimoCentavos))
+            !valorMinimoCupomValido(Number(valorMinimoCentavos))
         ) {
             setErroFormulario({
                 campo: "valor_minimo_centavos",

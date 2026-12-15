@@ -9,7 +9,7 @@ import {
 } from "@/lib/imagens/url-de-imagem-cloudinary";
 import { prisma } from "@/lib/prisma";
 
-import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "./verificar-admin";
 
 interface DadosCategoria {
     id: number;
@@ -29,7 +29,7 @@ interface CamposAlterados {
 }
 
 export async function EditarRegistroCategoria({ categoriaSelecionada }: ParametrosEditarCategoria) {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return { sucesso: false, erro: "Acesso negado." };
     }
 

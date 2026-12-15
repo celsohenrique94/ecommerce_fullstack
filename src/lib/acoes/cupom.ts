@@ -4,7 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 
 import { prisma } from "@/lib/prisma";
 import {
-    codigoCupomEhValido,
+    codigoCupomValido,
     cupomEstaExpirado,
     normalizarCodigoCupom,
 } from "@/lib/utils/cupom";
@@ -34,7 +34,7 @@ export async function validarCupomParaCarrinho(
 ): Promise<ResultadoValidacaoCupom> {
     if (
         typeof codigoInformado !== "string" ||
-        !codigoCupomEhValido(codigoInformado) ||
+        !codigoCupomValido(codigoInformado) ||
         !Number.isInteger(subtotalCentavos) ||
         subtotalCentavos <= 0
     ) {

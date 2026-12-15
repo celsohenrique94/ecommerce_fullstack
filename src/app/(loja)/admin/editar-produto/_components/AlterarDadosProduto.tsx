@@ -14,7 +14,7 @@ import { CampoInputSelect } from "@/components/CampoInputSelect";
 import { CampoInputText } from "@/components/CampoInputText";
 import { EditarRegistroProduto } from "@/lib/acoes/editar-produto";
 import {
-    descontoPercentualEhValido,
+    descontoPercentualValido,
     MENSAGEM_DESCONTO_INVALIDO,
 } from "@/lib/utils/preco";
 
@@ -172,7 +172,7 @@ export function AlterarDadosProduto({ produtos, categorias }: ProdutoProps) {
 
         if (
             descontoPercentual.trim() === '' ||
-            !descontoPercentualEhValido(Number(descontoPercentual))
+            !descontoPercentualValido(Number(descontoPercentual))
         ) {
             setErroFormulario({
                 campo: 'desconto_percentual',

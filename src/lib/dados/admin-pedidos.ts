@@ -1,4 +1,4 @@
-import { usuarioLogadoEhAdministrador } from "@/lib/acoes/verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "@/lib/acoes/verificar-admin";
 import { prisma } from "@/lib/prisma";
 import { LIMITE_ESTOQUE_BAIXO, type StatusEntrega } from "@/lib/utils/entrega";
 
@@ -45,7 +45,7 @@ export interface PedidoAdminSerializado {
 }
 
 export async function buscarResumoAdministracao(): Promise<ResumoAdministracao> {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         throw new Error("Acesso negado.");
     }
 
@@ -101,7 +101,7 @@ export async function buscarResumoAdministracao(): Promise<ResumoAdministracao> 
 }
 
 export async function buscarPedidosParaAdministracao(): Promise<PedidoAdminSerializado[]> {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         throw new Error("Acesso negado.");
     }
 

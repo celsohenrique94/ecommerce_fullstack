@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-    usuarioLogadoEhAdministrador: vi.fn(),
+    usuarioPossuiPermissaoDeAdmin: vi.fn(),
     prisma: {
         pedido: {
             findUnique: vi.fn(),
@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../verificar-admin", () => ({
-    usuarioLogadoEhAdministrador: mocks.usuarioLogadoEhAdministrador,
+    usuarioPossuiPermissaoDeAdmin: mocks.usuarioPossuiPermissaoDeAdmin,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -35,11 +35,11 @@ import { atualizarStatusEntregaPedido } from "../admin-pedidos";
 describe("atualizarStatusEntregaPedido", () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        mocks.usuarioLogadoEhAdministrador.mockResolvedValue(true);
+        mocks.usuarioPossuiPermissaoDeAdmin.mockResolvedValue(true);
     });
 
     it("nega acesso quando o usuário não é administrador", async () => {
-        mocks.usuarioLogadoEhAdministrador.mockResolvedValue(false);
+        mocks.usuarioPossuiPermissaoDeAdmin.mockResolvedValue(false);
 
         const resultado = await atualizarStatusEntregaPedido({
             pedidoId: 10,

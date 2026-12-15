@@ -9,11 +9,11 @@ import {
 } from "@/lib/imagens/url-de-imagem-cloudinary";
 import { prisma } from "@/lib/prisma";
 import {
-    descontoPercentualEhValido,
+    descontoPercentualValido,
     MENSAGEM_DESCONTO_INVALIDO,
 } from "@/lib/utils/preco";
 
-import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "./verificar-admin";
 
 export interface DadosProdutoEditavel {
     id: number;
@@ -80,7 +80,7 @@ function detalhesSaoIguais(
 export async function EditarRegistroProduto({
     produtoSelecionado,
 }: ParametrosEditarProduto) {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return { sucesso: false, erro: "Acesso negado." };
     }
 
@@ -116,7 +116,7 @@ export async function EditarRegistroProduto({
         if (!Number.isInteger(produtoSelecionado.preco_centavos) || produtoSelecionado.preco_centavos <= 0) {
             return { sucesso: false, campo: "preco_centavos", erro: "O preço deve ser um número inteiro maior que zero." };
         }
-        if (!descontoPercentualEhValido(produtoSelecionado.desconto_percentual)) {
+        if (!descontoPercentualValido(produtoSelecionado.desconto_percentual)) {
             return { sucesso: false, campo: "desconto_percentual", erro: MENSAGEM_DESCONTO_INVALIDO };
         }
         if (!Number.isInteger(produtoSelecionado.estoque) || produtoSelecionado.estoque < 0) {

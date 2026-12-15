@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
     calcularPrecoComDesconto,
-    descontoPercentualEhValido,
+    descontoPercentualValido,
     temDesconto,
 } from "../preco";
 
@@ -69,17 +69,17 @@ describe("temDesconto", () => {
     });
 });
 
-describe("descontoPercentualEhValido", () => {
+describe("descontoPercentualValido", () => {
     it("aceita inteiros entre 0 e 65", () => {
-        expect(descontoPercentualEhValido(0)).toBe(true);
-        expect(descontoPercentualEhValido(25)).toBe(true);
-        expect(descontoPercentualEhValido(65)).toBe(true);
+        expect(descontoPercentualValido(0)).toBe(true);
+        expect(descontoPercentualValido(25)).toBe(true);
+        expect(descontoPercentualValido(65)).toBe(true);
     });
 
     it("rejeita valores negativos, acima de 65, decimais e NaN", () => {
-        expect(descontoPercentualEhValido(-1)).toBe(false);
-        expect(descontoPercentualEhValido(66)).toBe(false);
-        expect(descontoPercentualEhValido(10.5)).toBe(false);
-        expect(descontoPercentualEhValido(Number.NaN)).toBe(false);
+        expect(descontoPercentualValido(-1)).toBe(false);
+        expect(descontoPercentualValido(66)).toBe(false);
+        expect(descontoPercentualValido(10.5)).toBe(false);
+        expect(descontoPercentualValido(Number.NaN)).toBe(false);
     });
 });

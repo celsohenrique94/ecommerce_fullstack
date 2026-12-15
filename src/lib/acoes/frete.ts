@@ -2,7 +2,7 @@
 
 import { consultarEnderecoNoViaCep } from "@/lib/dados/cep";
 import {
-    cepEhValido,
+    cepValido,
     limparCep,
     obterDadosFretePorUf,
     type RegiaoBrasil,
@@ -28,7 +28,7 @@ export type ResultadoConsultaFrete =
 export async function consultarFretePorCep(
     cepInformado: string
 ): Promise<ResultadoConsultaFrete> {
-    if (typeof cepInformado !== "string" || !cepEhValido(cepInformado)) {
+    if (typeof cepInformado !== "string" || !cepValido(cepInformado)) {
         return {
             sucesso: false,
             codigo: "CEP_INVALIDO",

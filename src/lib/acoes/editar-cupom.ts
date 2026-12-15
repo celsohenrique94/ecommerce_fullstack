@@ -5,19 +5,19 @@ import { updateTag } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
-    codigoCupomEhValido,
+    codigoCupomValido,
     converterDataFimDoDiaSaoPaulo,
-    descontoCupomEhValido,
+    descontoCupomValido,
     formatarDataParaInputDate,
     MENSAGEM_CODIGO_CUPOM_INVALIDO,
     MENSAGEM_DATA_VALIDADE_INVALIDA,
     MENSAGEM_DESCONTO_CUPOM_INVALIDO,
     MENSAGEM_VALOR_MINIMO_CUPOM_INVALIDO,
     normalizarCodigoCupom,
-    valorMinimoCupomEhValido,
+    valorMinimoCupomValido,
 } from "@/lib/utils/cupom";
 
-import { usuarioLogadoEhAdministrador } from "./verificar-admin";
+import { usuarioPossuiPermissaoDeAdmin } from "./verificar-admin";
 
 export interface DadosCupomEditavel {
     id: number;
@@ -41,7 +41,7 @@ interface CamposAlterados {
 }
 
 export async function EditarRegistroCupom({ cupomSelecionado }: ParametrosEditarCupom) {
-    if (!(await usuarioLogadoEhAdministrador())) {
+    if (!(await usuarioPossuiPermissaoDeAdmin())) {
         return { sucesso: false, erro: "Acesso negado." };
     }
 
@@ -53,7 +53,7 @@ export async function EditarRegistroCupom({ cupomSelecionado }: ParametrosEditar
         const codigoLimpo = normalizarCodigoCupom(cupomSelecionado.codigo);
         const dataValidadeTexto = cupomSelecionado.valido_ate?.trim() ?? "";
 
-        if (!codigoCupomEhValido(codigoLimpo)) {
+        if (!codigoCupomValido(codigoLimpo)) {
             return {
                 sucesso: false,
                 campo: "codigo",
@@ -61,7 +61,7 @@ export async function EditarRegistroCupom({ cupomSelecionado }: ParametrosEditar
             };
         }
 
-        if (!descontoCupomEhValido(cupomSelecionado.desconto_percentual)) {
+        if (!descontoCupomValido(cupomSelecionado.desconto_percentual)) {
             return {
                 sucesso: false,
                 campo: "desconto_percentual",
@@ -69,7 +69,7 @@ export async function EditarRegistroCupom({ cupomSelecionado }: ParametrosEditar
             };
         }
 
-        if (!valorMinimoCupomEhValido(cupomSelecionado.valor_minimo_centavos)) {
+        if (!valorMinimoCupomValido(cupomSelecionado.valor_minimo_centavos)) {
             return {
                 sucesso: false,
                 campo: "valor_minimo_centavos",

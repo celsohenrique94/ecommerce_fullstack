@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
-    assinaturaDaMensagemEhValida,
+    assinaturaDaMensagemValida,
     assinarMensagemDoAssistente,
 } from "@/lib/agente/assinatura-de-mensagem";
 import { carregarPromptDoSistema } from "@/lib/agente/carregar-prompt";
@@ -87,7 +87,7 @@ function descreverErroDaFerramenta(erro: unknown): string {
     return "Não foi possível executar esta ação agora.";
 }
 
-function mensagemEhValidaParaOHistorico(
+function mensagemValidaParaOHistorico(
     mensagem: unknown
 ): mensagem is MensagemDoHistorico {
     if (!mensagem || typeof mensagem !== "object") {
@@ -109,7 +109,7 @@ function mensagemEhValidaParaOHistorico(
     }
 
     // Mensagens do assistente só entram se tiverem sido assinadas pelo servidor.
-    return assinaturaDaMensagemEhValida(content, assinatura);
+    return assinaturaDaMensagemValida(content, assinatura);
 }
 
 export async function POST(requisicao: Request) {
@@ -152,7 +152,7 @@ export async function POST(requisicao: Request) {
         }
 
         const mensagensValidasParaOHistorico = (mensagensRecebidas as unknown[])
-            .filter(mensagemEhValidaParaOHistorico)
+            .filter(mensagemValidaParaOHistorico)
             .map((mensagem) => ({
                 role: mensagem.role,
                 content: mensagem.content,

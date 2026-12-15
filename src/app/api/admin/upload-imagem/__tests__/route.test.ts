@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-    usuarioLogadoEhAdministrador: vi.fn(),
+    usuarioPossuiPermissaoDeAdmin: vi.fn(),
     fetch: vi.fn(),
 }));
 
 vi.mock("@/lib/acoes/verificar-admin", () => ({
-    usuarioLogadoEhAdministrador: mocks.usuarioLogadoEhAdministrador,
+    usuarioPossuiPermissaoDeAdmin: mocks.usuarioPossuiPermissaoDeAdmin,
 }));
 
 import { gerarAssinaturaCloudinary } from "@/lib/imagens/upload-cloudinary";
@@ -39,7 +39,7 @@ describe("POST /api/admin/upload-imagem", () => {
     beforeEach(() => {
         vi.resetAllMocks();
         vi.stubGlobal("fetch", mocks.fetch);
-        mocks.usuarioLogadoEhAdministrador.mockResolvedValue(true);
+        mocks.usuarioPossuiPermissaoDeAdmin.mockResolvedValue(true);
         process.env.CLOUDINARY_CLOUD_NAME = "demo";
         process.env.CLOUDINARY_API_KEY = "chave_teste";
         process.env.CLOUDINARY_API_SECRET = "segredo_teste";
@@ -53,7 +53,7 @@ describe("POST /api/admin/upload-imagem", () => {
     });
 
     it("nega acesso quando o usuário não é administrador", async () => {
-        mocks.usuarioLogadoEhAdministrador.mockResolvedValue(false);
+        mocks.usuarioPossuiPermissaoDeAdmin.mockResolvedValue(false);
 
         const arquivo = new File(["abc"], "foto.png", { type: "image/png" });
         const resposta = await POST(criarRequisicaoComArquivo(arquivo));

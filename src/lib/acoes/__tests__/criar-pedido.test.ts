@@ -478,6 +478,153 @@ describe("criarPedido", () => {
         expect(mocks.criarSessaoCheckout).toHaveBeenCalledTimes(1);
     });
 
+    it("pede login quando o cliente não está autenticado", async () => {
+        mocks.auth.mockResolvedValue({ userId: null });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ erro: "NAO_AUTENTICADO" });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { codigo: "CEP_NAO_ENCONTRADO", erroEsperado: "CEP_NAO_ENCONTRADO" },
+        { codigo: "INDISPONIVEL", erroEsperado: "FRETE_INDISPONIVEL" },
+    ])("retorna $erroEsperado quando a consulta de frete responde $codigo", async ({ codigo, erroEsperado }) => {
+        mocks.consultarFretePorCep.mockResolvedValue({ sucesso: false, codigo, erro: "" });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ erro: erroEsperado });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("recusa o carrinho quando um dos produtos foi desativado", async () => {
+        const resultado = await criarPedido(
+            [
+                { id: 1, quantidade: 1 },
+                { id: 2, quantidade: 1 },
+            ],
+            CEP_VALIDO
+        );
+
+        expect(resultado).toEqual({ erro: "PRODUTO_INDISPONIVEL" });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("avisa a falta de estoque sem abrir o pagamento", async () => {
+        const resultado = await criarPedido([{ id: 1, quantidade: 11 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ erro: "ESTOQUE", produto: "Racao Premium" });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { situacao: "não existe", codigo: "PET10", cupom: null, erroEsperado: "CUPOM_INVALIDO" },
+        { situacao: "tem código malformado", codigo: "a!", cupom: {}, erroEsperado: "CUPOM_INVALIDO" },
+        { situacao: "está inativo", codigo: "PET10", cupom: { ativo: false }, erroEsperado: "CUPOM_INVALIDO" },
+        {
+            situacao: "está vencido",
+            codigo: "PET10",
+            cupom: { valido_ate: new Date("2020-01-01T00:00:00Z") },
+            erroEsperado: "CUPOM_EXPIRADO",
+        },
+        {
+            situacao: "exige um valor maior que o do carrinho",
+            codigo: "PET10",
+            cupom: { valor_minimo_centavos: 5001 },
+            erroEsperado: "CUPOM_VALOR_MINIMO",
+        },
+    ])("recusa o cupom que $situacao", async ({ codigo, cupom, erroEsperado }) => {
+        mocks.prisma.cupom.findUnique.mockResolvedValue(
+            cupom && {
+                id: 5,
+                codigo: "PET10",
+                desconto_percentual: 10,
+                valor_minimo_centavos: 0,
+                valido_ate: null,
+                ativo: true,
+                ...cupom,
+            }
+        );
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, codigo);
+
+        expect(resultado).toEqual({ erro: erroEsperado });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("usa o estoque devolvido pela reserva expirada para aceitar o novo pedido", async () => {
+        mocks.prisma.produto.findMany
+            .mockResolvedValueOnce([{ ...produtoDoBanco, estoque: 0 }])
+            .mockResolvedValueOnce([{ ...produtoDoBanco, estoque: 2 }]);
+        mocks.prisma.pedido.findMany.mockResolvedValue([pedidoPendenteComMesmoCarrinho]);
+        mocks.recuperarSessaoCheckout.mockResolvedValue({ status: "expired" });
+        transacaoFalsa.pedido.findUnique.mockResolvedValue(pedidoPendenteComMesmoCarrinho);
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 2 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+    });
+
+    it("confirma o pagamento do pedido que já usou o cupom e recusa o novo uso", async () => {
+        mocks.prisma.cupom.findUnique.mockResolvedValue({
+            id: 5,
+            codigo: "PET10",
+            desconto_percentual: 10,
+            valor_minimo_centavos: 0,
+            valido_ate: null,
+            ativo: true,
+        });
+        mocks.prisma.pedido.findFirst.mockResolvedValueOnce({
+            id: 88,
+            status: "PENDENTE",
+            stripe_sessao_id: "cs_cupom_pago",
+        });
+        mocks.recuperarSessaoCheckout.mockResolvedValue({
+            status: "complete",
+            payment_status: "paid",
+        });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO, "PET10");
+
+        expect(resultado).toEqual({ erro: "CUPOM_JA_UTILIZADO" });
+        expect(mocks.prisma.pedido.updateMany).toHaveBeenCalledWith({
+            where: { stripe_sessao_id: "cs_cupom_pago", status: "PENDENTE" },
+            data: { status: "PAGO" },
+        });
+        expect(mocks.criarSessaoCheckout).not.toHaveBeenCalled();
+    });
+
+    it("entrega o mesmo link no clique duplo, quando o pedido da sessão já foi gravado", async () => {
+        transacaoFalsa.pedido.create.mockRejectedValue({ code: "P2002" });
+        mocks.prisma.pedido.findUnique.mockResolvedValue({ id: 50 });
+
+        const resultado = await criarPedido([{ id: 1, quantidade: 1 }], CEP_VALIDO);
+
+        expect(resultado).toEqual({ url: URL_DA_SESSAO_STRIPE });
+    });
+
+    it("baixa o estoque na ordem dos ids, para duas compras simultâneas não se travarem", async () => {
+        mocks.prisma.produto.findMany.mockResolvedValue([
+            { ...produtoDoBanco, id: 2 },
+            produtoDoBanco,
+        ]);
+
+        await criarPedido(
+            [
+                { id: 2, quantidade: 1 },
+                { id: 1, quantidade: 3 },
+            ],
+            CEP_VALIDO
+        );
+
+        const idsNaOrdemDaBaixa = transacaoFalsa.produto.updateMany.mock.calls.map(
+            ([{ where }]) => where.id
+        );
+        expect(idsNaOrdemDaBaixa).toEqual([1, 2]);
+    });
+
     describe("nova tentativa depois de falhar a reserva de estoque", () => {
         const INICIO_DA_PRIMEIRA_TENTATIVA = new Date("2026-12-15T12:00:01Z");
 

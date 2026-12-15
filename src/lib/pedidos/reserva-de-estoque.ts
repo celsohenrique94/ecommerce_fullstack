@@ -1,3 +1,5 @@
+import { updateTag } from "next/cache";
+
 import { prisma } from "@/lib/prisma";
 
 export interface EnderecoEntregaConfirmado {
@@ -78,4 +80,16 @@ export async function cancelarReservaDoPedido(stripeSessaoId: string): Promise<b
 
         return true;
     });
+}
+
+// Só para Server Actions: updateTag não funciona em Route Handlers (o webhook do Stripe usa revalidateTag).
+export async function liberarReservaEInvalidarCache(stripeSessaoId: string): Promise<boolean> {
+    const estoqueFoiDevolvido = await cancelarReservaDoPedido(stripeSessaoId);
+
+    if (estoqueFoiDevolvido) {
+        updateTag("produtos");
+        updateTag("produto");
+    }
+
+    return estoqueFoiDevolvido;
 }

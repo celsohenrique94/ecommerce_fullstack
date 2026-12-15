@@ -1,9 +1,8 @@
 "use server"
 
 import { auth } from "@clerk/nextjs/server";
-import { updateTag } from "next/cache";
 
-import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
+import { confirmarPagamentoDoPedido, liberarReservaEInvalidarCache } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
@@ -24,17 +23,6 @@ async function buscarPedidoDoUsuarioLogado(idDoPedido: number) {
     });
 
     return { pedido };
-}
-
-async function liberarReservaEInvalidarCache(stripeSessaoId: string): Promise<boolean> {
-    const estoqueFoiDevolvido = await cancelarReservaDoPedido(stripeSessaoId);
-
-    if (estoqueFoiDevolvido) {
-        updateTag("produtos");
-        updateTag("produto");
-    }
-
-    return estoqueFoiDevolvido;
 }
 
 export async function retomarPagamento(idDoPedido: number): Promise<ResultadoDeRetomarPagamento> {

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { auth } from "@clerk/nextjs/server";
 import { updateTag } from "next/cache";
 
-import { cancelarReservaDoPedido, confirmarPagamentoDoPedido } from "@/lib/pedidos/reserva-de-estoque";
+import { confirmarPagamentoDoPedido, liberarReservaEInvalidarCache } from "@/lib/pedidos/reserva-de-estoque";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import {
@@ -234,14 +234,12 @@ export async function criarPedido(
 
         // Sessão expirada sem webhook: devolve a reserva antes de criar outro pedido.
         if (sessaoJaExistente.status === "expired") {
-            const estoqueFoiDevolvido = await cancelarReservaDoPedido(
+            const estoqueFoiDevolvido = await liberarReservaEInvalidarCache(
                 pedidoPendente.stripe_sessao_id
             );
 
             if (estoqueFoiDevolvido) {
                 algumaReservaExpiradaFoiLiberada = true;
-                updateTag("produtos");
-                updateTag("produto");
             }
         }
     }
@@ -269,14 +267,12 @@ export async function criarPedido(
                 );
 
                 if (sessaoDoCupom.status === "expired") {
-                    const estoqueFoiDevolvido = await cancelarReservaDoPedido(
+                    const estoqueFoiDevolvido = await liberarReservaEInvalidarCache(
                         pedidoComMesmoCupom.stripe_sessao_id
                     );
 
                     if (estoqueFoiDevolvido) {
                         algumaReservaExpiradaFoiLiberada = true;
-                        updateTag("produtos");
-                        updateTag("produto");
                     }
                     cupomFoiLiberado = true;
                 } else if (
